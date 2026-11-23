@@ -6,12 +6,12 @@
   <h3>{{ _("{name}'s turn 1", name=name) }}</h3>
   {% set total = r.n %}
   <p class="small muted">{% if side.forced %}{{ _("Set by you (the bot plays every later turn)") }}{% else %}{{ _("What the search played, out of {n}", n=total) }}{% endif %}</p>
-  {% for line, k in side.chosen %}<div class="opt two"><span class="small prob">{{ k }}/{{ total }}</span><div class="bar sky"><i style="width: {{ (100 * k / total)|round(1) }}%"></i><span>{{ line|line_label }}</span></div></div>{% endfor %}
+  {% for line, k in side.chosen %}<div class="opt two"><span class="small prob">{{ k }}/{{ total }}</span><div class="bar sky"><i style="width: {{ (100 * k / total)|round(1) }}%"></i><span>{{ line|line_label|gimmick_first }}</span></div></div>{% endfor %}
   {% if side.table %}
   <details><summary class="small">{{ _("The search's candidates") }}</summary>
   <div class="scroll"><table class="tbl">
     <tr><th>{{ _("line") }}</th><th class="num" title="{{ _("the search's score for the line, as a win chance, averaged over the samples it came up in") }}">{{ _("win value") }}</th><th class="num">{{ _("came up") }}</th><th class="num">{{ _("played") }}</th></tr>
-    {% for t in side.table %}<tr><td class="small">{{ t.line|line_label }}</td><td class="num">{{ ((t.q + 1) / 2)|pct }}</td><td class="num">{{ t.seen }}</td><td class="num">{{ t.chosen or '' }}</td></tr>{% endfor %}
+    {% for t in side.table %}<tr><td class="small">{{ t.line|line_label|gimmick_first }}</td><td class="num">{{ ((t.q + 1) / 2)|pct }}</td><td class="num">{{ t.seen }}</td><td class="num">{{ t.chosen or '' }}</td></tr>{% endfor %}
   </table></div></details>
   {% endif %}
 </div>
@@ -27,10 +27,10 @@
     <p>{{ NA }}: {{ bring(r.opt_a) }}</p>
     <p>{{ NB }}: {{ bring(r.opt_b) }}</p>
   </div>
-  {% for key in ('a', 'b') %}{% set nm = NA if key == 'a' else NB %}{% if r.policy and r.policy[key] %}<p class="small"><span class="tag">{{ _("Fast Mode") }}</span> {{ _("{name} played in Fast Mode (no search).", name=nm) }}</p>{% endif %}
-  {% if r.turn2 and r.turn2[key] %}<p class="small"><span class="tag">{{ _("turn 2 set") }}</span> {{ nm }}: {{ r.turn2[key].line|line_label }} <span class="muted">{{ _("(applied in {k} of {n})", k=r.turn2[key].applied, n=r.n) }}</span></p>{% endif %}{% endfor %}
+  {% for key in ('a', 'b') %}{% set nm = NA if key == 'a' else NB %}{% if r.policy and r.policy[key] %}<p class="small"><span class="tag">{{ _("No-Search Mode") }}</span> {{ _("{name} played without search.", name=nm) }}</p>{% endif %}
+  {% if r.turn2 and r.turn2[key] %}<p class="small"><span class="tag">{{ _("turn 2 set") }}</span> {{ nm }}: {{ r.turn2[key].line|line_label|gimmick_first }} <span class="muted">{{ _("(applied in {k} of {n})", k=r.turn2[key].applied, n=r.n) }}</span></p>{% endif %}{% endfor %}
   {% if r.full %}<p><span class="chip t-agree">{{ _("{name} won {k} of {n}", name=NA, k=r.a_won, n=r.n) }}</span> <span class="muted small">({{ (r.a_won / r.n)|pct }})</span></p>{% endif %}
-  {% if not r.src %}{% elif r.cell is not none %}<p class="small">{{ _("In the preview plan's games, {name} wins {pct}", name=NA, pct=r.cell|pct) }} <span class="muted">{{ _("(a fast read: Fast Mode games, not searched)") }}</span></p>
+  {% if not r.src %}{% elif r.cell is not none %}<p class="small">{{ _("In the preview plan's games, {name} wins {pct}", name=NA, pct=r.cell|pct) }} <span class="muted">{{ _("(a fast read: games without search)") }}</span></p>
   {% endif %}
   <div class="grid2">
     {{ searched(NA, r.sides.a) }}
@@ -42,7 +42,7 @@
   <div class="scroll"><table class="tbl">
     <tr><th>{{ _("{name} played", name=NA) }}</th><th>{{ _("{name} played", name=NB) }}</th><th class="num">{{ _("times") }}</th>{% if r.full %}<th class="num">{{ _("{name} won", name=NA) }}</th><th class="num">{{ _("turns") }}</th>{% endif %}<th class="num" title="{{ _("the first move of the turn was {name}'s", name=NA) }}">{{ _("{name} first", name=NA) }}</th>
       <th>{{ _("{name} lost", name=NA) }}</th><th>{{ _("{name} lost", name=NB) }}</th><th>{{ _("{name} HP after", name=NA) }}</th><th>{{ _("{name} HP after", name=NB) }}</th></tr>
-    {% for p in r.pairs %}<tr><td class="small">{{ p.a|line_label }}</td><td class="small">{{ p.b|line_label }}</td><td class="num">{{ p.n }}</td>{% if r.full %}<td class="num"><b>{{ p.a_won }}/{{ p.n }}</b></td><td class="num">{{ p.turns }}</td>{% endif %}<td class="num">{{ p.a_first|pct }}</td>
+    {% for p in r.pairs %}<tr><td class="small">{{ p.a|line_label|gimmick_first }}</td><td class="small">{{ p.b|line_label|gimmick_first }}</td><td class="num">{{ p.n }}</td>{% if r.full %}<td class="num"><b>{{ p.a_won }}/{{ p.n }}</b></td><td class="num">{{ p.turns }}</td>{% endif %}<td class="num">{{ p.a_first|pct }}</td>
       <td class="small">{{ kos(p.b_kos) }}</td><td class="small">{{ kos(p.a_kos) }}</td><td class="small">{{ hp(p.a_hp) }}</td><td class="small">{{ hp(p.b_hp) }}</td></tr>{% endfor %}
   </table></div>
   <p class="small muted">{{ _("HP: average when out (fainted = 0%).") }}</p>

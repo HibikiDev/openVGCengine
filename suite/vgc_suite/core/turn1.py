@@ -99,7 +99,8 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
     from vgc_suite.formats import CURRENT, FORMATS, engine
     from vgc_trainer.showdown.agent import Agent
     from vgc_trainer.showdown.buddy_client import BuddyClient
-    from vgc_trainer.showdown.live_search import SEARCH_ARMS, LiveSearch
+    from vgc_trainer.showdown.live_search import SEARCH_ARMS
+    from vgc_suite.core.bundle import live_search as bundle_live_search
     from .bundle import live_arm, path as pinned
     clients = []
     for name, sheet, bring, fz, raw in ((f"t1A{tag}", a, bring_a, force[0], policy[0]), (f"t1B{tag}", b, bring_b, force[1], policy[1])):
@@ -112,10 +113,10 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
         c.force_bring = list(bring)
         c.stop_after_turn = None if full else 1
         c.force_turns = ({1: fz[0], **({2: fz[2]} if len(fz) > 2 and fz[2] else {})}) if fz else None
-        c.live_search = LiveSearch(c.agent, 8, 8, seed=seed)
+        c.live_search = bundle_live_search(c.agent, seed)
         c.live_search.load_reply_policy(str(pinned("reply_policy")))
         c.live_search.load_foe_preview(str(pinned("preview_head")))
-        c.search_arms = [live_arm()]
+        c.search_arms = [live_arm("turn1")]
         if raw:
             c.live_search = None
         clients.append(c)
@@ -250,5 +251,5 @@ def turn1_lab(a: list[dict], b: list[dict], bring_a: list[int], bring_b: list[in
         if fz and len(fz) > 3 and fz[2]:
             used = sum(1 for g in games if any(e.get("turn") == 2 and e.get("forced") for e in g[tkey]))
             t2[key] = {"line": " · ".join(fz[3]), "applied": used}
-    return {"n": len(games), "arm": live_arm()["name"], "turn2": t2, "policy": {"a": policy_a, "b": policy_b}, "sides": sides, "pairs": by_pair, "full": full, "a_won": sum(g["won"] for g in games),
+    return {"n": len(games), "arm": live_arm("turn1")["name"], "turn2": t2, "policy": {"a": policy_a, "b": policy_b}, "sides": sides, "pairs": by_pair, "full": full, "a_won": sum(g["won"] for g in games),
             "examples": [{k: g[k] for k in ("lines", "trace", "trace_b", "me", "a_name", "b_name", "won", "turns", "game")} for g in games]}

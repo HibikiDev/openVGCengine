@@ -75,6 +75,32 @@ def relabel_masks(m: torch.Tensor, own: torch.Tensor, foe: torch.Tensor, perm: t
     return m
 
 
+
+
+_CALC_MY, _CALC_TH = 2 * 16 * 7, 2 * 4 * 2 * 2
+_CALC_FOE_FEAT = [1, 0, 2, 4, 3, 6, 5]
+
+
+def relabel_calc(calc: torch.Tensor, own: torch.Tensor, foe: torch.Tensor, perm: torch.Tensor | None = None) -> torch.Tensor:
+
+
+
+    b = calc.shape[0]
+    perm = (torch.as_tensor(_FOE_PERM, device=calc.device) if perm is None else perm)[:16]
+    feat = torch.as_tensor(_CALC_FOE_FEAT, device=calc.device)
+    my = calc[:, :_CALC_MY].reshape(b, 2, 16, 7)
+    th = calc[:, _CALC_MY:_CALC_MY + _CALC_TH].reshape(b, 2, 4, 2, 2)
+    sp = calc[:, _CALC_MY + _CALC_TH:].reshape(b, 2, 2)
+    o4, f4 = own.view(-1, 1, 1, 1), foe.view(-1, 1, 1, 1)
+    my = torch.where(o4, my.flip(1), my)
+    my = torch.where(f4, my[:, :, perm][..., feat], my)
+    th = torch.where(foe.view(-1, 1, 1, 1, 1), th.flip(1), th)
+    th = torch.where(own.view(-1, 1, 1, 1, 1), th.flip(3), th)
+    sp = torch.where(own.view(-1, 1, 1), sp.flip(1), sp)
+    sp = torch.where(foe.view(-1, 1, 1), sp.flip(2), sp)
+    return torch.cat([my.reshape(b, -1), th.reshape(b, -1), sp.reshape(b, -1)], 1)
+
+
 def relabel_actions(a: torch.Tensor, own: torch.Tensor, foe: torch.Tensor) -> torch.Tensor:
 
     a = torch.where(own[:, None, None], a.flip(1), a)
@@ -121,23 +147,28 @@ class CanonicalPolicy(nn.Module):
         return own & self.canon_on, foe & self.canon_on
 
     def act(self, inputs, bits, mega_allowed, min_switches, generator=None, temperature: float = 1.0, repeat: int = 1):
-        field, ids, feats, hist, bring = inputs
+        field, ids, feats, hist, bring = inputs[:5]
         own, foe = self._flips(feats)
         f, h = relabel_obs(feats, hist, own, foe)
+        calc = (relabel_calc(inputs[5], own, foe, self.foe_perm),) if len(inputs) > 5 else ()
 
         r_own, r_foe = (own, foe) if repeat == 1 else (own.repeat_interleave(repeat), foe.repeat_interleave(repeat))
         masks = (relabel_masks(bits, r_own, r_foe, self.foe_perm), relabel_masks(mega_allowed, r_own, r_foe, self.foe_perm))
         extra = {} if repeat == 1 else {"repeat": repeat}
-        s = self.inner.act((field, ids, f, h, bring), *masks, min_switches, generator, temperature, **extra)
+        s = self.inner.act((field, ids, f, h, bring) + calc, *masks, min_switches, generator, temperature, **extra)
         out = dict(s)
         out["c_actions"] = s["actions"]
         out["actions"] = relabel_actions(s["actions"], r_own, r_foe)
         out["c_mon_features"], out["c_history"], out["flip_own"], out["flip_foe"] = f, h, own, foe
+        if calc:
+            out["c_calc"] = calc[0]
         return out
 
-    def values(self, field, mon_ids, mon_features, history, bring=None):
+    def values(self, field, mon_ids, mon_features, history, bring=None, calc=None):
         own, foe = self._flips(mon_features)
         f, h = relabel_obs(mon_features, history, own, foe)
+        if calc is not None:
+            return self.inner.values(field, mon_ids, f, h, bring, relabel_calc(calc, own, foe, self.foe_perm))
         return self.inner.values(field, mon_ids, f, h, bring)
 
     def forward(self, *a, **k):

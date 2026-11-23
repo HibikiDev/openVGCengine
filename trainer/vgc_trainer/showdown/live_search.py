@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import json
 import random
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -77,17 +78,89 @@ def _corpus() -> list[list[dict]]:
     return _CORPUS
 
 
+def _usage_data(fmt: str, cutoff: int) -> dict | None:
+
+    import gzip
+    try:
+        files = json.loads((USAGE / "manifest.json").read_text(encoding="utf8"))["files"]
+        entry = next(e for e in files if e["format"] == fmt and e.get("cutoff", 1630) == cutoff)
+        return json.loads(gzip.decompress((USAGE / entry["file"]).read_bytes()))["data"]
+    except (OSError, ValueError, StopIteration, KeyError):
+        return None
+
+
+SPREAD_CUTOFFS = (1760, 1630)
+SPREAD_MIN_WEIGHT = 300.0
+_PRIOR: dict[str, list[list[dict]]] = {}
+
+
+def usage_prior(fmt: str | None) -> list[list[dict]]:
+
+
+
+
+
+
+
+    from ..formats import CURRENT, base_id
+    fmt = base_id(fmt or CURRENT)
+    if fmt in _PRIOR:
+        return _PRIOR[fmt]
+    sets: list[dict] = []
+    chosen: dict[str, int] = {}
+    for cutoff in SPREAD_CUTOFFS:
+        queues = [d for d in [_usage_data(fmt + "bo3", cutoff) or _usage_data(fmt, cutoff)] if d]
+        if not queues:
+            continue
+        shares: dict[str, dict[str, float]] = {}
+        weight: dict[str, float] = defaultdict(float)
+        for d in queues:
+            for species, v in d.items():
+                sp = {k: w for k, w in (v.get("Spreads") or {}).items() if isinstance(w, (int, float)) and w > 0}
+                tot = sum(sp.values())
+                if not tot:
+                    continue
+                weight[species] += tot / 6 / len(queues)
+                acc = shares.setdefault(species, {})
+                for k, w in sp.items():
+                    acc[k] = acc.get(k, 0.0) + w / tot / len(queues)
+        for species, acc in shares.items():
+            if species in chosen or (weight[species] < SPREAD_MIN_WEIGHT and cutoff != SPREAD_CUTOFFS[-1]):
+                continue
+            chosen[species] = cutoff
+            for key, w in sorted(acc.items(), key=lambda kv: -kv[1]):
+                nature, _, stats = key.partition(":")
+                try:
+                    vals = [int(x) for x in stats.split("/")]
+                except ValueError:
+                    continue
+                if len(vals) == 6:
+                    sets.append({"species": species, "nature": nature, "evs": dict(zip(("hp", "atk", "def", "spa", "spd", "spe"), vals)),
+                                 "_w": w})
+    _PRIOR[fmt] = [sets] if sets else []
+    return _PRIOR[fmt]
+
+
+def spread_source(fmt: str | None) -> list[list[dict]]:
+
+
+
+
+    if fmt not in _SOURCE:
+        _SOURCE[fmt] = usage_prior(fmt)
+    return _SOURCE[fmt]
+
+
+_SOURCE: dict[str | None, list[list[dict]]] = {}
+
+
 def usage_corpus(fmt: str, top: int = 20, scale: int = 20) -> list[list[dict]]:
 
 
 
 
-    import gzip
-    try:
-        files = json.loads((USAGE / "manifest.json").read_text(encoding="utf8"))["files"]
-        entry = next(e for e in files if e["format"] == fmt)
-        data = json.loads(gzip.decompress((USAGE / entry["file"]).read_bytes()))["data"]
-    except (OSError, ValueError, StopIteration, KeyError):
+    data = _usage_data(fmt, 1630)
+    if data is None:
         return []
     sets = []
     for species, v in data.items():
@@ -340,7 +413,7 @@ class LiveSearch:
         if key not in self._guesses:
             if len(self._guesses) > 64:
                 self._guesses.clear()
-            self._guesses[key] = guessed_spreads(env.teams, _corpus_for(t.fmt))
+            self._guesses[key] = guessed_spreads(env.teams, spread_source(t.fmt))
 
 
             for k, team in enumerate(env.teams):
@@ -442,7 +515,7 @@ class LiveSearch:
         if key not in self._guesses:
             if len(self._guesses) > 64:
                 self._guesses.clear()
-            self._guesses[key] = guessed_spreads(env.teams, _corpus_for(t.fmt))
+            self._guesses[key] = guessed_spreads(env.teams, spread_source(t.fmt))
         return env, side
 
     @staticmethod
@@ -617,6 +690,21 @@ SEARCH_ARMS = {
     "S256": {"name": "S256", "min_margin": 0.05, "reply_mode": "top", "robust": 0.25, "reply_temp": 1.0, "reply_policy": True,
              "distinct": True, "margin": 0.05, "soft_temp": 0.02, "rollouts": 8, "rollout_len": 2, "rollout_mix": 0.5,
              "rollout_dedupe": "save", "rollout_trigger": 0.15, "samples": 256},
+
+
+
+    "S256r2": {"name": "S256r2", "min_margin": 0.05, "reply_mode": "top", "robust": 0.25, "reply_temp": 1.0, "reply_policy": True,
+               "distinct": True, "margin": 0.05, "soft_temp": 0.02, "rollouts": 2, "rollout_len": 2, "rollout_mix": 0.5,
+               "rollout_dedupe": "save", "rollout_trigger": 0.15, "samples": 256},
+
+
+    "GOLD": {"name": "GOLD", "min_margin": 0.05, "reply_mode": "top", "robust": 0.25, "reply_temp": 1.0, "reply_policy": True,
+             "distinct": True, "margin": 0.05, "soft_temp": 0.02, "rollouts": 8, "rollout_len": 2, "rollout_mix": 0.5,
+             "rollout_dedupe": "save", "rollout_trigger": 0.15, "samples": 256, "k": 16, "m": 16, "seeds": 4},
+
+
+    "S256n": {"name": "S256n", "min_margin": 0.05, "reply_mode": "top", "robust": 0.25, "reply_temp": 1.0, "reply_policy": True,
+              "distinct": True, "margin": 0.05, "soft_temp": 0.02, "samples": 256},
 
 
 

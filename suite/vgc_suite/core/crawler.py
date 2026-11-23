@@ -224,7 +224,7 @@ class Crawl:
 
         import torch
         from vgc_trainer.search import OneStepSearch
-        from .bundle import live_searcher
+        from .bundle import live_arm, live_searcher
         pol, bc, dev = _models(self.ckpt, self.device)
         from vgc_suite.formats import FORMATS, engine
         efmt = engine(self.data.get("format"))
@@ -252,10 +252,10 @@ class Crawl:
                 if closed:
                     from vgc_trainer.closed_worlds import ClosedSheetSearch
 
-                    srch = ClosedSheetSearch(env, efmt, lambda w: live_searcher(pol, w, dev, sseed, bc, max_roots=1, hidden="true"), sseed)
+                    srch = ClosedSheetSearch(env, efmt, lambda w: live_searcher(pol, w, dev, sseed, bc, arm=live_arm("crawler"), max_roots=1, hidden="true"), sseed)
                     srch.world.sync(side, np.array([0]))
                 else:
-                    srch = live_searcher(pol, env, dev, sseed, bc, max_roots=1)
+                    srch = live_searcher(pol, env, dev, sseed, bc, arm=live_arm("crawler"), max_roots=1)
                 draws, _ = srch._sample(side, np.array([0]), 256, 1.0)
                 cands, q, _ = srch.evaluate(side, np.array([0]))
                 q1 = getattr(srch, "_last_q1", None)

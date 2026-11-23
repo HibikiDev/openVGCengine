@@ -79,13 +79,13 @@ away. Real spreads are more exact when you know them.
 | **Battle Lab → Series vs a field** | Best-of-three series against every team of a field, as real games to replay. | Studying games, not just numbers. |
 | **Battle Lab → Preview Advisor** | Two teams in, a bring-and-lead plan out: what to bring, what they'll likely bring, how it plays. | Team preview decisions. |
 | **Battle Lab → Line Crawler** | One game, turn by turn: you pick both sides' moves with the bot's view of each, and keep every branch. | Exploring a line; "what if they had switched?" |
-| **Replays → Analyzer** | A replay turn by turn, with where the model would have played differently and how likely it thought each option was. *Searched* and *Deep* run the bot's search on every turn: which choices cost the most, and how much of the game the dice decided. Takes a replay link or id, a downloaded replay, or anything you drop into the install's `replays` folder. | Reviewing your own games. |
+| **Replays → Analyzer** | A replay turn by turn, with where the model would have played differently and how likely it thought each option was. Searched, it runs the bot's search on every turn: which choices cost the most, and how much of the game the dice decided. Takes a replay link or id, a downloaded replay, or anything you drop into the install's `replays` folder. | Reviewing your own games. |
 | **Buckets** | Named, saved sets of teams - say, the field you expect at an event - each weighted by how often you expect it. Open team sheets are enough: no EVs needed. | The "against" field for the Deep Dive, Series, the buddy. |
 | **Buddy** | The training buddy's control panel (below). | Practice. |
 
-**Quick and searched modes.** Most tools have a fast mode (the network's instinct, thousands of games in a moment) and a searched
-mode (every game played the way the bot plays for real, with its search - slower, and more trustworthy for close matchups).
-Searched modes want a GPU: without one the app says so, and they start switched off.
+**One searched mode.** With a GPU, every tool plays the way the bot plays for real, with its search - there's no mode to pick.
+Without a GPU the tools run in No-Search Mode (the network's instinct: much faster, a rough first read) unless you tick Search
+Mode, which works on the CPU too but makes for long runs; the app says so on every tool page.
 
 ## The training buddy
 

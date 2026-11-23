@@ -6,13 +6,13 @@ The models openVGCengine ships. The weights aren't in the repo: they're in each 
 
 | File | What it does | Trained on |
 |---|---|---|
-| `ckpt_<update>.pt` | **The policy.** Picks the four to bring, the leads, and every turn's moves and switches, and estimates who is winning. About 5.6M parameters, plus a 0.8M preview network. | Self-play only: reinforcement learning (PPO) on the engine, against a league of its own earlier versions and fixed opponents, over more than 1.5 billion games. No human games. |
-| `reply_policy.pt` | **The reply model.** Predicts what a human would click, so the search plans against people. Same network, fine-tuned. | About 2.2 million decisions from public Showdown replays of Reg M formats. |
+| `ckpt_<update>.pt` | **The policy.** Picks the four to bring, the leads, and every turn's moves and switches, and estimates who is winning. About 20.6M parameters, plus a 0.8M preview network. | Self-play only: reinforcement learning (PPO) on the engine, against a league of its own earlier versions and fixed opponents, over about 89 million games. No human games. |
+| `reply_policy.pt` | **The reply model.** Predicts what a human would click, so the search plans against people. An earlier, smaller policy (5.6M parameters), fine-tuned. | About 2.2 million decisions from public Showdown replays of Reg M formats. |
 | `preview_head.pt` | **The preview model.** Predicts which four a human opponent brings. | Team previews from the same public replays. |
 
 ## Formats
 
-Every VGC format Showdown offers from VGC 2013 on, except Champions Reg M-A and M-B. Reg M-C has had the most training. The older formats and Scarlet / Violet were added later and have had less.
+Every VGC format Showdown offers from VGC 2013 on, except Champions Reg M-A and M-B. Since 0.3.0 the policy trains on all of them in about equal shares. Compared with the model in 0.2.5 and earlier, which trained mostly on Reg M-C, it plays the older formats and Scarlet / Violet better and Reg M-C a little worse.
 
 ## What it's for
 

@@ -28,7 +28,7 @@
   <ul class="recent">
   {% for j in recent %}
     <li><span class="chip {{ 't-agree' if j.status == 'done' else ('t-strong' if j.status == 'error' else 't-close') }}">{{ _(j.status) }}</span>
-      {% set fv = favorites().get(j.id) if favorites is defined else none %}<a href="/job/{{ j.id }}">{{ tool_title(j.tool) }}</a>{% if fv %} <span style="color: var(--sun, #e0a800)">★</span>{% if fv.note %} <b class="small">{{ fv.note }}</b>{% endif %}{% endif %} <span class="muted small">{{ j.created|ago }}</span></li>
+      {% set fv = favorites().get(j.id) if favorites is defined else none %}<a href="/job/{{ j.id }}">{{ tool_title(j.tool) }}</a>{% if fv %} <span style="color: var(--sun, #e0a800)">★</span>{% if fv.note %} <b class="small">{{ fv.note }}</b>{% endif %}{% endif %} <span class="muted small">{{ j.created|ago }}{% if show_took and j.status == 'done' and j.started and j.finished %} · {{ _("took {t}", t=(j.finished - j.started)|took) }}{% endif %}</span></li>
   {% endfor %}
   </ul>
 </div>

@@ -15,7 +15,7 @@ if str(ROOT / "trainer/scripts") not in sys.path:
 
 from vgc_trainer.search import guessed_spreads
 from vgc_trainer.showdown.sheets import playable_sheet
-from vgc_trainer.showdown.live_search import _corpus
+from vgc_trainer.showdown.live_search import spread_source
 from vgc_trainer.showdown.teams import base_megas, parse_paste
 
 from .positions import with_spreads
@@ -29,7 +29,7 @@ def lookup_team(spec: str) -> list[dict]:
         from vgc_trainer.showdown.teams import load_team
         sets = load_team(spec)
     if any(not any((s.get("evs") or {}).values()) for s in sets):
-        sets = with_spreads(sets, guessed_spreads([sets], _corpus())[0])
+        sets = with_spreads(sets, guessed_spreads([sets], spread_source(None))[0])
     return playable_sheet(sets)
 
 
@@ -52,8 +52,7 @@ def read_team(spec: str, fmt: str | None = None) -> list[dict]:
         sets = [dict(s, nature="") if s.get("nature") == "Serious" and not any((s.get("evs") or {}).values()) else s for s in sets]
 
     if any(not any((s.get("evs") or {}).values()) for s in sets):
-        from vgc_trainer.showdown.live_search import usage_corpus
-        sets = with_spreads(sets, guessed_spreads([sets], usage_corpus(efmt))[0])
+        sets = with_spreads(sets, guessed_spreads([sets], spread_source(efmt))[0])
     sets = validated_sets(json.dumps(sets), efmt)
 
     ve.BattlePool(1).register_team((list(sets) * 6)[:6], efmt)

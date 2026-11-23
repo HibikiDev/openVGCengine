@@ -1,0 +1,256 @@
+
+
+
+
+
+<!doctype html>
+<html lang="{{ lang() if lang() in languages else 'en' }}"><head><meta charset="utf-8">
+{% set NA = _(r.ids.a) if r.ids is defined and "\n" not in r.ids.a else _("Team A") %}{% set NB = _(r.ids.b) if r.ids is defined and "\n" not in r.ids.b else _("Team B") %}
+<title>{{ NA }} vs {{ NB }} · {{ _("report") }}</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { background: var(--mist); }
+  .rep-wrap { max-width: 1240px; margin: 0 auto; padding: 18px; }
+  .rep-tools { display: flex; gap: 8px; justify-content: flex-end; margin: 18px 0 6px; }
+  .rep-tools .btn { padding: 3px 12px; font-size: .85rem; }
+  .rep-page { width: 1200px; box-sizing: border-box; padding: 34px 44px 22px; background: linear-gradient(180deg, #fffdf9, var(--cream));
+    border: 4px solid var(--bark); border-radius: 26px; color: var(--ink); font-family: var(--body); }
+  .rep-brand { font-family: var(--head); font-size: .95rem; color: var(--caramel); letter-spacing: .05em; text-transform: uppercase; }
+  .rep-page h1 { font-family: var(--head); font-size: 2.3rem; margin: 2px 0 2px; color: var(--bark); }
+  .rep-page h2 { font-family: var(--head); font-size: 1.7rem; margin: 2px 0 14px; color: var(--bark); }
+  .rep-sub { color: var(--stone); font-size: 1.05rem; margin: 0 0 16px; }
+  .rep-page .pkm-n { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }
+  .rep-page .pkm img { display: inline !important; height: 30px; max-height: 30px; margin: -.3em .2em -.3em 0; }
+  .rep-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin: 10px 0 18px; }
+  .rep-team { border-radius: 18px; padding: 12px 16px; }
+  .rep-team.a { background: rgba(183, 216, 249, .55); } .rep-team.b { background: rgba(250, 168, 166, .45); text-align: right; }
+  .rep-team .nm { font-family: var(--head); font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+  .rep-team .six-grid { column-gap: 1em; row-gap: 6px; } .rep-team.b .six-grid { justify-content: end; }
+  .rep-vs { font-family: var(--head); font-size: 1.6rem; color: var(--stone); }
+  .rep-call { font-family: var(--head); font-size: 1.6rem; text-align: center; margin: 4px 0 8px; }
+  .rep-bar { display: flex; height: 46px; border-radius: 999px; overflow: hidden; border: 3px solid var(--bark); font-family: var(--head); font-size: 1.3rem; }
+  .rep-bar > div { display: flex; align-items: center; padding: 0 18px; box-sizing: border-box; min-width: 5em; }
+  .rep-bar .a { background: var(--sky); } .rep-bar .b { background: var(--blush); flex: 1; justify-content: flex-end; }
+  .rep-chips { display: flex; gap: 10px; justify-content: center; margin: 12px 0 18px; flex-wrap: wrap; font-size: 1.05rem; }
+  .rep-chips span { border-radius: 999px; padding: 4px 14px; border: 2px solid var(--sand); }
+  .rep-chips .a { background: var(--sky); } .rep-chips .b { background: var(--blush); } .rep-chips .g3 { background: var(--sun); }
+  .rep-games { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1.05rem; }
+  .rep-games td { background: rgba(255, 255, 255, .75); padding: 8px 12px; vertical-align: middle; }
+  .rep-games td:first-child { border-radius: 14px 0 0 14px; font-family: var(--head); font-size: 1.2rem; }
+  .rep-games td:last-child { border-radius: 0 14px 14px 0; text-align: right; }
+  .rep-games .pct { font-family: var(--head); font-size: 1.25rem; text-align: center; border-radius: 10px; }
+  .rep-games .often { color: var(--stone); font-size: .9rem; }
+  .four .lead .pkm img { height: 40px; max-height: 40px; } .four .back { color: var(--stone); font-size: .9rem; }
+  .four .back .pkm img { height: 24px; max-height: 24px; }
+  .rep-t1 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .rep-t1h { grid-column: 1 / -1; font-family: var(--head); font-size: 1.15rem; margin-top: 6px; }
+  .rep-log { background: #fff; border: 2px solid var(--mist); border-radius: 14px; padding: 10px 14px; font-size: 1rem; }
+  .rep-log .who { font-family: var(--head); font-weight: 700; margin-bottom: 4px; }
+  .rep-log .ln { margin: 3px 0; } .rep-log .alt { color: var(--stone); font-size: .9rem; margin-top: 6px; }
+  .rep-log .pc { float: right; font-family: var(--head); color: var(--caramel); }
+  .rep-log .mega { background: var(--honey); border-radius: 6px; padding: 0 6px; font-size: .8rem; font-weight: 700; }
+  .rep-mx { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
+  .rep-mx th { font-weight: 400; padding: 2px 4px; text-align: center; }
+  .rep-mx .pkm-n { display: none !important; } .rep-mx .pkm img { height: 28px; max-height: 28px; margin: 0; }
+  .rep-mx .bk .pkm img { height: 20px; max-height: 20px; } .rep-mx .bk { opacity: .85; }
+  .rep-mx td.c { width: 74px; height: 48px; text-align: center; font-family: var(--head); font-size: 1.15rem; border-radius: 10px; }
+  .rep-mx .best { outline: 4px solid var(--bark); outline-offset: -4px; }
+  .rep-mx .corner { font-size: .85rem; color: var(--stone); text-align: left; }
+  .rep-note { color: var(--stone); font-size: .95rem; margin: 10px 0 0; }
+  .rep-adapt { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rep-adapt > div { border-radius: 18px; padding: 14px 18px; font-size: 1.05rem; }
+  .rep-adapt .a { background: rgba(183, 216, 249, .5); } .rep-adapt .b { background: rgba(250, 168, 166, .4); }
+  .rep-adapt h3 { font-family: var(--head); margin: 0 0 8px; }
+  .rep-adapt .k { display: inline-block; border-radius: 8px; padding: 0 8px; font-weight: 700; font-size: .9rem; }
+  .rep-adapt .k.l { background: var(--blush); } .rep-adapt .k.w { background: var(--sprout); }
+  .adj { margin-top: 4px; font-size: .85rem; color: var(--stone); }
+  .adj .k, .lead-blk .k { display: inline-block; border-radius: 6px; padding: 0 6px; font-weight: 700; font-size: .75rem; color: var(--ink); }
+  .adj .k.w { background: var(--sprout); } .adj .k.l { background: var(--blush); }
+  .adj .pkm img { height: 24px; max-height: 24px; }
+  .adj > div + div { margin-top: 3px; }
+  .adj .bk { font-size: .8rem; opacity: .85; margin-left: 6px; } .adj .bk .pkm img { height: 20px; max-height: 20px; }
+  .lead-blk { border-top: 2px dashed rgba(124, 95, 74, .25); padding-top: 8px; margin-top: 8px; }
+  .lead-blk:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .lead-blk .lh { font-family: var(--head); font-size: 1.05rem; margin-bottom: 4px; }
+  .lead-blk .lh-bk { font-family: var(--body, inherit); font-size: .8rem; opacity: .85; margin-top: 1px; }
+  .lead-blk .lh-bk .pkm img { height: 20px; max-height: 20px; }
+  .lead-blk p { margin: 6px 0 4px; }
+  .rep-logs { display: grid; gap: 14px; margin-bottom: 8px; }
+  .rep-lg { background: #fff; border: 2px solid var(--mist); border-radius: 14px; padding: 8px 10px; }
+  .rep-turn { font-family: var(--head); font-weight: 700; font-size: .95rem; margin: 8px 0 3px; color: var(--bark); }
+  .rep-lg .ev { font-size: .85rem; } .rep-lg .ev .pkm img { height: 24px; max-height: 24px; }
+  .rep-page .ev.us { background: rgba(183, 216, 249, .45); } .rep-page .ev.them { background: rgba(250, 168, 166, .35); }
+  .rep-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-top: 22px; padding-top: 12px;
+    border-top: 2px dashed var(--sand); font-size: .95rem; color: var(--stone); }
+  .rep-cta { font-family: var(--head); color: var(--bark); font-size: 1.05rem; text-align: right; }
+  .rep-cta b { color: var(--caramel); }
+</style></head>
+<body><main class="rep-wrap">
+<script>window.NO_ICON_TEXT = {{ [NA, NB]|tojson }};  // (team names stay text: sprites.js)</script>
+<p style="margin: 0"><a class="btn alt" href="/job/{{ job.id }}" style="padding: 3px 14px">{{ _("← Back to results") }}</a></p>
+{% set o = r.overall %}{% set S0 = r.bo3 if r.bo3 and r.bo3.series else none %}
+{% set p = S0.score if S0 else o.score %}
+{% macro four(f) %}<div class="four"><div class="lead">{{ f.lead|names(' ') }}</div><div class="back">{{ f.back|names(' · ') }}</div></div>{% endmacro %}
+{% macro adj(side, gno, prev) %}
+{% set pk = prev|sort|join(' + ') if prev else '' %}
+{% set D = S0.after_game_lead[side][gno|string] if S0 and S0.after_game_lead is defined and S0.after_game_lead[side] and (gno|string) in S0.after_game_lead[side] else none %}
+{% set AG = D[pk] if D and pk in D else none %}
+{% if AG and gno > 1 %}{% set w = AG.won.fours[0] if AG.won else none %}{% set l = AG.lost.fours[0] if AG.lost else none %}
+  <div class="adj">{% if w and l and w.lead == l.lead and w.back == l.back %}{{ _("the same four after winning or losing game {n}", n=gno - 1) }}
+  {% else %}{% if w %}<div><span class="k w">{{ _("won game {n}", n=gno - 1) }}</span> {{ w.lead|names(' + ') }}{% if w.back %}<div class="bk">{{ w.back|names(' · ') }}</div>{% endif %}</div>{% endif %}{% if l %}<div><span class="k l">{{ _("lost game {n}", n=gno - 1) }}</span> {{ l.lead|names(' + ') }}{% if l.back %}<div class="bk">{{ l.back|names(' · ') }}</div>{% endif %}</div>{% endif %}{% endif %}</div>
+{% endif %}{% endmacro %}
+{% macro foot() %}<div class="rep-foot"><div>{{ _("Simulated with the openVGCengine bot playing both teams{fmt}.", fmt=(" · " ~ r.format_name|replace('-', '‑')|replace(' ', ' ')) if r.format_name else "") }}</div>
+  <div class="rep-cta">{{ _("Run these analyses yourself with <b>openVGCengine</b>")|safe }}<br>{{ _("open-source · open-weights · free") }} · github.com/HibikiDev/openVGCengine</div></div>{% endmacro %}
+{% macro logline(team, part) %}{% set who, act = (part.split(': ', 1) + [''])[:2] %}{% set mega = '+mega' in act %}{% set act = act|replace(' +mega', '') %}
+  <div class="ln">{% if mega %}<span class="mega">{{ _("Mega") }}</span> {% endif %}{% if act.startswith('switch ') %}{{ _("{mon} switches to {to}", mon=who, to=act[7:]) }}{% elif ' -> ' in act %}{% set mv, tg = act.split(' -> ', 1) %}{{ _("{mon} uses {move} on {target}", mon=who, move=mv, target=tg) }}{% else %}{{ _("{mon} uses {move}", mon=who, move=act) }}{% endif %}</div>{% endmacro %}
+{% macro log(team, lines) %}<div class="rep-log"><div class="who">{{ team }}</div>
+  {% if lines %}<span class="pc">{{ lines[0].share|pct }}</span>{% for part in (lines[0].line|line_label).split(' · ') %}{{ logline(team, part) }}{% endfor %}
+  {% if lines|length > 1 %}<div class="alt">{{ _("otherwise ({pct}):", pct=lines[1].share|pct) }} {% for part in (lines[1].line|line_label).split(' · ') %}{{ logline(team, part) }}{% endfor %}</div>{% endif %}{% endif %}</div>{% endmacro %}
+
+
+<div class="rep-tools"><button class="btn alt" data-shot="p1" data-how="copy">{{ _("copy image") }}</button><button class="btn" data-shot="p1" data-how="save">{{ _("save image") }}</button></div>
+<section class="rep-page" id="p1">
+  <div class="rep-brand">{{ _("Head-to-head prediction") }}</div>
+  <h1>{{ NA }} <span style="color: var(--stone)">vs</span> {{ NB }}</h1>
+  <div class="rep-teams"><div class="rep-team a"><div class="nm">{{ NA }}</div>{{ r.species.a|six }}</div><div class="rep-vs">vs</div>
+    <div class="rep-team b"><div class="nm">{{ NB }}</div>{{ r.species.b|six }}</div></div>
+  <div class="rep-call">{% if S0 %}{{ _("Who wins the best-of-three?") }}{% else %}{{ _("Who wins a game?") }}{% endif %}</div>
+  <div class="rep-bar"><div class="a" style="width: {{ (p * 100)|round(1) }}%">{{ NA }} {{ p|pct }}</div><div class="b">{{ (1 - p)|pct }} {{ NB }}</div></div>
+  {% if S0 and S0.scorelines %}{% set L = S0.scorelines %}<div class="rep-chips">
+    <span class="a">{{ NA }} 2–0 · {{ L['2-0']|pct }}</span><span class="a">{{ NA }} 2–1 · {{ L['2-1']|pct }}</span>
+    <span class="b">{{ NB }} 2–1 · {{ L['1-2']|pct }}</span><span class="b">{{ NB }} 2–0 · {{ L['0-2']|pct }}</span>
+    <span class="g3">{{ _("goes to game 3 · {pct}", pct=S0.to_g3|pct) }}</span></div>{% endif %}
+  {% set G = (S0.games|selectattr('fours_a', 'defined')|list) if S0 else [] %}
+  {% if G %}<h2 style="font-size: 1.35rem; margin: 6px 0 0">{{ _("The likeliest team preview, game by game") }}</h2>
+  <table class="rep-games">{% for g in G if g.fours_a and g.fours_b %}{% set fa, fb = g.fours_a[0], g.fours_b[0] %}
+    <tr><td>{{ _("Game {n}", n=g.game) }}</td><td>{{ four(fa) }}<div class="often">{{ _("{pct} of games", pct=fa.share|pct) }}</div>{{ adj("a", g.game, loop.previtem.fours_a[0].lead if loop.previtem else none) }}</td>
+      <td class="pct" style="background: {{ g.score|heat }}">{{ NA }}<br>{{ g.score|pct }}</td>
+      <td>{{ four(fb) }}<div class="often">{{ _("{pct} of games", pct=fb.share|pct) }}</div>{{ adj("b", g.game, loop.previtem.fours_b[0].lead if loop.previtem else none) }}</td></tr>{% endfor %}</table>
+  <p class="rep-note">{{ _("Games 2 and 3: what each side brings after winning or losing the game before with the four in the row above.") }}</p>{% endif %}
+  {{ foot() }}
+</section>
+
+
+{% set T = [] %}{% for g in G if g.fours_a and g.fours_b %}{% for pl in r.plans or [] if pl.a == g.fours_a[0].lead|sort|join(' + ') and pl.b == g.fours_b[0].lead|sort|join(' + ') %}{% if loop.first %}{% set _x = T.append((g.game, g.fours_a[0].lead, g.fours_b[0].lead, pl)) %}{% endif %}{% endfor %}{% endfor %}
+{% if not T %}{% for pl in (r.plans or [])[:3] %}{% set _x = T.append((none, pl.a.split(' + '), pl.b.split(' + '), pl)) %}{% endfor %}{% endif %}
+{% if T %}
+<div class="rep-tools"><button class="btn alt" data-shot="p2" data-how="copy">{{ _("copy image") }}</button><button class="btn" data-shot="p2" data-how="save">{{ _("save image") }}</button></div>
+<section class="rep-page" id="p2">
+  <div class="rep-brand">{{ NA }} vs {{ NB }}</div>
+  <h2>{{ _("Turn 1 - what each side does") }}</h2>
+  {% if r.t1_logs %}
+
+  <div class="rep-logs" style="grid-template-columns: repeat({{ r.t1_logs|length }}, 1fr)">{% for L in r.t1_logs %}{% set pl = (T|selectattr(0, 'equalto', L.game)|list or [none])[0] %}
+    <div class="rep-lg"><div class="rep-t1h">{{ _("Game {n}", n=L.game) }}{% if pl %} <span style="color: var(--stone); font-size: .9rem">· {{ _("{name} wins {pct} from here", name=NA, pct=pl[3].score|pct) }}</span>{% endif %}</div>
+      {% for t in t1_view(L, NA, NB) %}<div class="rep-turn">{{ _("Start") if t.turn == 0 else _("Turn {n}", n=t.turn) }}</div>
+        <div class="events">{% for e in t.events %}<div class="ev {{ e.side or '' }} k-{{ e.kind }}">{{ e | ev_text | mons }}</div>{% endfor %}</div>{% endfor %}
+    </div>{% endfor %}</div>
+  <p class="rep-note">{{ _("Each column: one turn 1 the bot played between the likeliest leads of that game - the most common opening among several tries.") }}</p>
+  {% else %}
+  {% for gno, la, lb, pl in T %}<div class="rep-t1"><div class="rep-t1h">{% if gno %}{{ _("Game {n}", n=gno) }} · {% endif %}{{ la|names(' + ') }} <span style="color: var(--stone)">vs</span> {{ lb|names(' + ') }}
+      <span style="color: var(--stone); font-size: .9rem">· {{ _("{name} wins {pct} from here", name=NA, pct=pl.score|pct) }}</span></div>
+    {{ log(NA, pl.lines.a) }}{{ log(NB, pl.lines.b) }}</div>{% endfor %}
+  <p class="rep-note">{{ _("The percentage is how often that side opens this way when these leads meet.") }}</p>{% endif %}
+  {{ foot() }}
+</section>{% endif %}
+
+
+{% if r.matrix and r.matrix.matrix %}{% set mx = r.matrix %}{% set er, ec = mx.equilibrium.mine, mx.equilibrium.theirs %}
+{% set bi = er.index(er|max) %}{% set bj = ec.index(ec|max) %}
+<div class="rep-tools"><button class="btn alt" data-shot="p3" data-how="copy">{{ _("copy image") }}</button><button class="btn" data-shot="p3" data-how="save">{{ _("save image") }}</button></div>
+<section class="rep-page" id="p3">
+  <div class="rep-brand">{{ NA }} vs {{ NB }}</div>
+  <h2>{{ _("Every bring against every bring") }}</h2>
+  <p class="rep-sub">{{ _("Each square: {a}'s chance to win a game when {a} brings the row and {b} the column. Framed: the bring each side should favour.", a=NA, b=NB) }}</p>
+  <table class="rep-mx"><tr><th class="corner">{{ NA }} ↓<br>{{ NB }} →</th>{% for t in mx.their_options %}<th{% if loop.index0 == bj %} style="background: rgba(250,168,166,.5); border-radius: 10px"{% endif %}><div>{{ t.lead|names(' ') }}</div><div class="bk">{{ t.back|names(' ') }}</div></th>{% endfor %}</tr>
+    {% for row in mx.matrix %}{% set i = loop.index0 %}{% set m = mx.my_options[i] %}<tr><th{% if i == bi %} style="background: rgba(183,216,249,.6); border-radius: 10px"{% endif %}><div>{{ m.lead|names(' ') }}</div><div class="bk">{{ m.back|names(' ') }}</div></th>
+      {% for v in row %}<td class="c{{ ' best' if i == bi and loop.index0 == bj }}" style="background: {{ v|heat }}">{{ v|pct }}</td>{% endfor %}</tr>{% endfor %}</table>
+  <p class="rep-note">{{ _("Brings tried: each side's likeliest picks plus the strongest alternatives found by testing all 15 possible fours. If both sides keep adjusting, the matchup settles around {pct} for {a}.", pct=mx.equilibrium.value|pct, a=NA) }}</p>
+  {{ foot() }}
+</section>{% endif %}
+
+
+{% if S0 and (S0.after_lead is defined and (S0.after_lead.a or S0.after_lead.b)) %}
+<div class="rep-tools"><button class="btn alt" data-shot="p4" data-how="copy">{{ _("copy image") }}</button><button class="btn" data-shot="p4" data-how="save">{{ _("save image") }}</button></div>
+<section class="rep-page" id="p4">
+  <div class="rep-brand">{{ NA }} vs {{ NB }}</div>
+  <h2>{{ _("Games 2 and 3 - how each side adjusts") }}</h2>
+  <div class="rep-adapt">{% for side, nm in (("a", NA), ("b", NB)) %}<div class="{{ side }}"><h3>{{ nm }}</h3>
+    {% for X in S0.after_lead[side] %}<div class="lead-blk"><div class="lh">{{ _("Leading with {lead}", lead=X.lead|names(' + ')) }}{% if X.four is defined and X.four.back %}<div class="lh-bk">{{ X.four.back|names(' · ') }}</div>{% endif %}</div>
+      {% if X.lost %}<p><span class="k l">{{ _("after a loss") }}</span> {% if X.lost.kept_lead == 0 %}{{ _("switches to:") }}{% else %}{{ _("keeps it {pct} of the time; most often brings:", pct=X.lost.kept_lead|pct) }}{% endif %}</p>
+        {{ four(X.lost.fours[0]) }}<p class="rep-note">{{ _("{pct} of the time, winning {win} of those games", pct=X.lost.fours[0].share|pct, win=X.lost.fours[0].score|pct) }}</p>{% endif %}
+      {% if X.won %}<p><span class="k w">{{ _("after a win") }}</span> {% if X.won.kept_lead >= 0.995 %}{{ _("always keeps it:") }}{% else %}{{ _("keeps it {pct} of the time; most often brings:", pct=X.won.kept_lead|pct) }}{% endif %}</p>
+        {{ four(X.won.fours[0]) }}<p class="rep-note">{{ _("{pct} of the time, winning {win} of those games", pct=X.won.fours[0].share|pct, win=X.won.fours[0].score|pct) }}</p>{% endif %}
+    </div>{% endfor %}
+  </div>{% endfor %}</div>
+  {{ foot() }}
+</section>{% endif %}
+<p class="small muted" style="margin-top: 16px"><a href="/job/{{ job.id }}">{{ _("back to the full result") }}</a></p>
+</main>
+<script src="/static/sprites.js"></script>
+<script>
+// Each page as a PNG (user 11-22): the page cloned with its computed styles, its icons and the dashboard's fonts inlined, drawn
+// through an SVG foreignObject - no outside library, works offline. "copy" puts it on the clipboard, "save" downloads it.
+(() => {
+  const toData = async url => {
+    try { const b = await (await fetch(url)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }
+    catch (e) { return url; }
+  };
+  let fontCss = null;
+  const fonts = async () => {
+    if (fontCss !== null) return fontCss;
+    try {
+      let css = await (await fetch("/static/fonts/fonts.css")).text();
+      const urls = [...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m => m[1]))];
+      for (const u of urls) css = css.split(u).join(await toData(new URL(u, location.origin + "/static/fonts/").href));
+      fontCss = css;
+    } catch (e) { fontCss = ""; }
+    return fontCss;
+  };
+  const inline = (from, to) => {
+    const cs = getComputedStyle(from);
+    let s = "";
+    for (const k of cs) s += `${k}:${cs.getPropertyValue(k)};`;
+    to.setAttribute("style", s);
+    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i]));
+  };
+  const shot = async el => {
+    const r = el.getBoundingClientRect(), w = Math.ceil(r.width), h = Math.ceil(r.height);
+    const clone = el.cloneNode(true);
+    inline(el, clone);
+    clone.style.margin = "0";
+    await Promise.all([...clone.querySelectorAll("img")].map(async im => { im.removeAttribute("loading"); im.src = await toData(im.src); }));
+    const css = (await fonts()).replace(/</g, "\\3c ");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><style>${css}</style><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(clone)}</foreignObject></svg>`;
+    const img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    const k = 2, cv = document.createElement("canvas");
+    cv.width = w * k; cv.height = h * k;
+    const g = cv.getContext("2d");
+    g.scale(k, k);
+    g.drawImage(img, 0, 0);
+    return await new Promise(ok => cv.toBlob(ok, "image/png"));
+  };
+  document.querySelectorAll("[data-shot]").forEach(btn => btn.addEventListener("click", async () => {
+    const was = btn.textContent;
+    btn.textContent = "…";
+    try {
+      const blob = await shot(document.getElementById(btn.dataset.shot));
+      let how = btn.dataset.how;
+      if (how === "copy") {
+        try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); btn.textContent = {{ _("✓ copied")|tojson }}; }
+        catch (e) { how = "save"; }  // (no clipboard for images here: a download instead)
+      }
+      if (how === "save") {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = `head-to-head-${btn.dataset.shot}.png`; a.click();
+        btn.textContent = {{ _("✓ saved")|tojson }};
+      }
+    } catch (e) { console.error(e); btn.textContent = {{ _("could not make the image")|tojson }}; }
+    setTimeout(() => { btn.textContent = was; }, 1800);
+  }));
+})();
+</script>
+</body></html>

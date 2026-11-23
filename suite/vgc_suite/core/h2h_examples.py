@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LOCAL_PORT = 8000
+T1_PORT: int | None = None
 
 
 def ensure_local_server(port: int = LOCAL_PORT) -> str | None:
@@ -32,11 +33,12 @@ PREVIEW_HEAD = None
 
 
 async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, device: str, seed: int, port: int,
-                bo3: bool = False, progress=None, g1_bring_a: list[int] | None = None, fmt: str | None = None) -> list[dict]:
+                bo3: bool = False, progress=None, g1_bring_a: list[int] | None = None, fmt: str | None = None, mixes=None) -> list[dict]:
     from vgc_suite.formats import CURRENT, FORMATS, engine
     from vgc_trainer.showdown.agent import Agent
     from vgc_trainer.showdown.buddy_client import BuddyClient
-    from vgc_trainer.showdown.live_search import SEARCH_ARMS, LiveSearch
+    from vgc_trainer.showdown.live_search import SEARCH_ARMS
+    from vgc_suite.core.bundle import live_search as bundle_live_search
 
 
 
@@ -60,11 +62,11 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
             c.lead_arms = ["v3"]
             c.lead_preview = c.agent.load_preview_head(str(PREVIEW_HEAD or pinned_("preview_head")))
         if deep:
-            c.live_search = LiveSearch(c.agent, 8, 8, seed=seed)
+            c.live_search = bundle_live_search(c.agent, seed)
             from .bundle import live_arm, path as pinned
             c.live_search.load_reply_policy(str(BC_POLICY or pinned("reply_policy")))
             c.live_search.load_foe_preview(str(PREVIEW_HEAD or pinned("preview_head")))
-            c.search_arms = [live_arm()]
+            c.search_arms = [live_arm("examples")]
 
             c.closed_sheet_search = efmt is not None and not FORMATS[efmt].open_sheets
         clients.append(c)
@@ -74,8 +76,21 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
     await cb.connect()
     out = []
     last = -1e9
+
+    if mixes is not None:
+        from vgc_trainer.showdown.sheets import lead_rule_v3
+
+        from .h2h import matrix_pick
+
+    def draw(side: int, rng) -> list[int]:
+        fours, w, _ = mixes[side]
+        return [int(x) for x in fours[rng.choices(range(len(w)), weights=list(w))[0]]]
+
     try:
         for g in range(n):
+            if mixes is not None:
+                pick_rng, hist = random.Random(seed * 1000 + g), [[], []]
+                ca.force_bring, cb.force_bring = draw(0, pick_rng), draw(1, pick_rng)
             if progress is not None:
                 progress(i18n.t("Example series {n} of {total}", n=g + 1, total=n) if bo3
                          else i18n.t("Example game {n} of {total}", n=g + 1, total=n), g, n, "examples")
@@ -106,6 +121,14 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
                 wins[0 if ra.winner == ca.username else 1] += 1 if ra.winner else 0
                 if not bo3 or max(wins) >= 2 or game >= 3:
                     break
+                if mixes is not None:
+
+
+                    for side, (c, bt) in enumerate(((ca, battle_a), (cb, battle_b))):
+                        hist[side].append({"lead": [int(i) for i in (bt.bring or [])[:2]], "won": ra.winner == c.username, "chaos": 0.0})
+                        kw = lead_rule_v3(hist[side], pick_rng.random())
+                        got = matrix_pick(mixes[side][0], mixes[side][2], kw)
+                        c.force_bring = got if got is not None else (None if kw else draw(side, pick_rng))
 
                 game += 1
                 battle_a = await asyncio.wait_for(ca.new_battle.get(), 180)
@@ -147,7 +170,10 @@ def game_summary(lines: list[str]) -> dict:
 
 def play_examples(a: list[dict], b: list[dict], ckpt: Path, n: int = 3, deep: bool = False, device: str = "cpu", seed: int = 0,
                   port: int = LOCAL_PORT, bo3: bool = False, progress=None, g1_bring_a: list[int] | None = None,
-                  fmt: str | None = None) -> list[dict]:
+                  fmt: str | None = None, mixes=None) -> list[dict]:
+
+
+
 
 
 
@@ -157,7 +183,7 @@ def play_examples(a: list[dict], b: list[dict], ckpt: Path, n: int = 3, deep: bo
     if missing:
         return [{"error": f"example games unavailable: {missing}"}]
     try:
-        return asyncio.run(asyncio.wait_for(_play(a, b, ckpt, n, deep, device, seed, port, bo3, progress, g1_bring_a, fmt),
+        return asyncio.run(asyncio.wait_for(_play(a, b, ckpt, n, deep, device, seed, port, bo3, progress, g1_bring_a, fmt, mixes),
                                             60 + n * (2700 if bo3 else 900)))
     except Exception as e:
         return [{"error": f"example games unavailable ({type(e).__name__}: {e}) - is the local Showdown server running?"}]

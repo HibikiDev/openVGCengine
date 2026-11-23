@@ -470,7 +470,7 @@ class SelfPlayRunner:
         searcher = None
         if self.deep:
             from .h2h import make_searcher
-            searcher = make_searcher(pilot, env, self.dev, seed)
+            searcher = make_searcher(pilot, env, self.dev, seed, tool="tournament")
 
         def on_finish(status):
             for i in np.flatnonzero((status >= 0) | (status == -3)):

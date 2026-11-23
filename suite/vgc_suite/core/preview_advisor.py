@@ -98,7 +98,8 @@ def _top(p: np.ndarray, k: int, extra: np.ndarray | None, k_extra: int) -> np.nd
 
 
 def advise(agent: Agent, mine: list[dict], theirs: list[dict], k: int = 5, games: int = 64, seed: int = 0, k_human: int | None = None,
-           all_rows: bool = False, screen: int = 64, answers: int = 0, progress=None, screen_keep: int = 3, fmt: str | None = None) -> dict:
+           all_rows: bool = False, screen: int = 64, answers: int = 0, progress=None, screen_keep: int = 3, fmt: str | None = None,
+           searched: dict | None = None) -> dict:
 
 
 
@@ -128,8 +129,20 @@ def advise(agent: Agent, mine: list[dict], theirs: list[dict], k: int = 5, games
         top_me = o.top_me = np.concatenate([top_me, np.array(extra, dtype=top_me.dtype)]) if extra else top_me
     km, kf = len(top_me), len(top_foe)
     say(i18n.t("Bring matrix: {mine} x {theirs} brings", mine=len(o.top_me), theirs=len(o.top_foe)))
-    m = play_matrix(agent, mine, theirs, o, games, seed)
-    se = np.sqrt(m * (1 - m) / max(games, 1))
+    if searched is not None:
+
+
+
+        from .deep import STAGE1, STAGE2, Matchup
+        mm = Matchup(agent, mine, theirs, seed, fmt, options=o, arm=searched)
+        mm.stage1(lambda d, t: say(i18n.t("Searched matrix: {done} of {total} games", done=d, total=t), d, t, "search"))
+        mm.stage2(lambda d, t: say(i18n.t("Refining the cells that decide it: {done} of {total} games", done=d, total=t), d, t, "refine"))
+        m, played = mm.matrix(), mm.played
+        se = np.sqrt(m * (1 - m) / np.maximum(played, 1))
+        games = int(played.max())
+    else:
+        m = play_matrix(agent, mine, theirs, o, games, seed)
+        se = np.sqrt(m * (1 - m) / max(games, 1))
     foe_mix = p_foe[top_foe] / p_foe[top_foe].sum()
     vs_pred = m @ foe_mix
     worst = m.min(1)
@@ -166,6 +179,9 @@ def advise(agent: Agent, mine: list[dict], theirs: list[dict], k: int = 5, games
     rep["theirs_view"].update(best_response=int(np.argmax(b["vs_predicted"])), safest=int(np.argmax(b["worst_case"])),
                               **({"best_vs_human": int(np.argmax(b["vs_human"]))} if "vs_human" in b else {}))
     rep["all_rows"] = bool(all_rows)
+    if searched is not None:
+        rep["searched"] = {"arm": searched.get("name", "?"), "stage1": STAGE1, "stage2": STAGE2, "refined": mm.refined,
+                           "games": int(played.sum()), "played": played.tolist(), "passes": list(mm.passes)}
 
 
     rep["summary"] = derive(agent, mine, theirs, o, m, games, seed)

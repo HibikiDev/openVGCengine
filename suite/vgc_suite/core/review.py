@@ -31,7 +31,8 @@ from .positions import walk
 
 SWING = 0.10
 BAND = 0.05
-TIERS = {"fast": 0, "standard": 4, "deep": 8}
+SEARCHES = 8
+TIERS = {"fast": 0, "standard": SEARCHES, "deep": SEARCHES}
 
 
 REVIEW_VERSION = 8
@@ -60,7 +61,11 @@ class _TurnCache:
             ck = str(ckpt)
         text = "\n".join(log.lines)
         self.file = CACHE / f"{hashlib.sha1(text.encode('utf8')).hexdigest()[:20]}.json"
-        self.base = hashlib.sha1(json.dumps([REVIEW_VERSION, ck, eng, n, own or {}], sort_keys=True, default=str).encode()).hexdigest()[:16]
+        from . import bundle
+
+
+        arm = [bundle.live_arm("analyze")["name"]]
+        self.base = hashlib.sha1(json.dumps([REVIEW_VERSION, ck, eng, n, own or {}] + arm, sort_keys=True, default=str).encode()).hexdigest()[:16]
         try:
             self.data = json.loads(self.file.read_text(encoding="utf8"))
         except (OSError, ValueError):
@@ -160,7 +165,7 @@ def search_turn(d, side: str, ls, n: int, key: str, agent=None) -> dict:
     from vgc_suite.core.positions import closed_world, tracked_request
     from .bundle import live_arm
     foe = "p2" if side == "p1" else "p1"
-    arm = live_arm()
+    arm = live_arm("analyze")
     runs = []
     for i in range(n):
         s = _seed(key, i)
@@ -196,14 +201,13 @@ def _alternatives(d, foe: str, log, closed: bool, fits: dict | None = None) -> l
 
 
     import copy
-    from collections import Counter as _C
-    from vgc_trainer.search import _spread
+    from vgc_trainer.search import guessed_spreads, spread_weights
     from vgc_trainer.showdown import belief
-    from vgc_trainer.showdown.live_search import _corpus_for
+    from vgc_trainer.showdown.live_search import spread_source
     sheet = d.sheets.get(foe) if d.sheets else None
     if not sheet:
         return []
-    corpus = _corpus_for(d.tracker.fmt if d.tracker is not None else None)
+    corpus = spread_source(d.tracker.fmt if d.tracker is not None else None)
     facts = None
     if closed:
         ev = belief.Evidence(log.fmt)
@@ -220,9 +224,10 @@ def _alternatives(d, foe: str, log, closed: bool, fits: dict | None = None) -> l
         if i is None:
             continue
         st = sheet[i]
-        counts = _C(_spread(s) for team in corpus for s in team if s.get("species") == st["species"]
-                    and (not (closed is False and st.get("nature")) or s.get("nature") == st.get("nature")))
-        ranked = [sp for sp, _ in counts.most_common(2)]
+
+        counts = spread_weights(corpus, st, st.get("nature") if closed is False and st.get("nature") else None)
+        first = guessed_spreads([[st]], corpus)[0][0]
+        ranked = [first] + [sp for sp, _ in counts.most_common(3) if sp != first][:1]
         ft = (fits or {}).get(i)
         if ft is not None:
             ranked = [ft.guess] + [sp for sp, _ in ft.posterior if sp != ft.guess][:1]

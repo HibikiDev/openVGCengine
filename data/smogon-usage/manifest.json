@@ -2,8 +2,9 @@
  "credit": "Usage statistics by Smogon (smogon.com/stats), computed from Pokemon Showdown's ladder games (pokemonshowdown.com). Redistributed one file per format (long tails of spreads and teammates trimmed), so that each user needn't download them; newer months come with a new release.",
  "source": "https://www.smogon.com/stats/",
  "cutoff": 1630,
+ "high_cutoff": 1760,
  "month_rule": "the current regulation's newest month; a past format's month with the most battles",
- "trim": "per species: the spreads covering 99% of its spread weight (at most 200), its 60 heaviest teammates; all else as published",
+ "trim": "per species: the spreads covering 99% of its spread weight (at most 200) and each nature's 3 heaviest, its 60 heaviest teammates; all else as published",
  "files": [
   {
    "format": "gen9championsvgc2026regmc",
@@ -13,8 +14,8 @@
    "battles": 1649648,
    "source_format": "gen9championsvgc2026regmc",
    "url": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmc-1630.json",
-   "sha256": "9febdf10b59ab5f49b0d99e6da88948ff270feee3764458d63eb7c8640413289",
-   "bytes": 1173395
+   "sha256": "f706d90498fea555341cd4d61c544ca4173ab72f4808d2dc518da1bfb4948a69",
+   "bytes": 1266285
   },
   {
    "format": "gen9championsvgc2026regmcbo3",
@@ -24,8 +25,8 @@
    "battles": 262609,
    "source_format": "gen9championsvgc2026regmcbo3",
    "url": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmcbo3-1630.json",
-   "sha256": "daaf4854b9fff55e41490da58c60e796c7bf6ffe6010fcfa0569d53f9fd3e8ad",
-   "bytes": 602614
+   "sha256": "08aa2d641ff79f2942afe665726c0d6498e86541e1b299bd8076bf7d4bc46fe0",
+   "bytes": 649519
   },
   {
    "format": "gen5vgc2013",
@@ -35,8 +36,8 @@
    "battles": 9765,
    "source_format": "gen5vgc2013",
    "url": "https://www.smogon.com/stats/2025-01/chaos/gen5vgc2013-1630.json",
-   "sha256": "62ac7c39f3591eeedf271141e6e965ee94e5fcad91e00909059ff05e28e8ac1e",
-   "bytes": 158621
+   "sha256": "95f999595a50db0bd13d608833fee091143226db4e2ad695eb4501e10acbc8fe",
+   "bytes": 169941
   },
   {
    "format": "gen6vgc2014",
@@ -46,8 +47,8 @@
    "battles": 49294,
    "source_format": "vgc2014",
    "url": "https://www.smogon.com/stats/2014-12/chaos/vgc2014-1630.json",
-   "sha256": "d6c1a261629eebb9bb974a86800e200ff955ceae369f5cfa03f3cd56d0bffe13",
-   "bytes": 372493
+   "sha256": "3046a017fe4ec1da5af086decf8a607514853a50225aa011e4c58dab80a9e5bc",
+   "bytes": 399036
   },
   {
    "format": "gen6vgc2015",
@@ -57,8 +58,8 @@
    "battles": 597516,
    "source_format": "vgc2015",
    "url": "https://www.smogon.com/stats/2015-01/chaos/vgc2015-1630.json",
-   "sha256": "0fc52ac306a1698f559d6bef83ee3b9a5b2c9066f9478c29ac5c636979e5c77f",
-   "bytes": 1187429
+   "sha256": "c542edadfc6d5995c7aa4aeb7d5892a044393208c36d95b6446d841d14431506",
+   "bytes": 1291987
   },
   {
    "format": "gen6vgc2016",
@@ -68,8 +69,8 @@
    "battles": 586521,
    "source_format": "vgc2016",
    "url": "https://www.smogon.com/stats/2016-01/chaos/vgc2016-1630.json",
-   "sha256": "61e7463696b687b160bef6e3b70381a7d731c0de5d172dddde3312ec3b62d212",
-   "bytes": 977715
+   "sha256": "8ec57b60c372bbeba7333f4eb3300256512fe4d7c14aee6e256c6a5fe181266c",
+   "bytes": 1077364
   },
   {
    "format": "gen7vgc2017",
@@ -79,8 +80,8 @@
    "battles": 1718442,
    "source_format": "gen7vgc2017",
    "url": "https://www.smogon.com/stats/2016-12/chaos/gen7vgc2017-1630.json",
-   "sha256": "14ea9e5378820e44ab38136f6f160cb57265ea4dca7e5e03d4656d05f7ae32da",
-   "bytes": 818728
+   "sha256": "f7ce3e6a4efee1882039dc3caef841bbe926aae2c04dcbc6f17547a67352d462",
+   "bytes": 907581
   },
   {
    "format": "gen7vgc2018",
@@ -90,8 +91,8 @@
    "battles": 797153,
    "source_format": "gen7vgc2018",
    "url": "https://www.smogon.com/stats/2017-12/chaos/gen7vgc2018-1630.json",
-   "sha256": "f95c051de2f0f1f2b802c5f7e86721a2aaae8ea382ec8f47191ffb68a670ebb5",
-   "bytes": 1033817
+   "sha256": "af9f1a53a6e08ced2b53e8eb4ffb5c6d76893c53d9922e986752fa3dab87fceb",
+   "bytes": 1117068
   },
   {
    "format": "gen7vgc2019",
@@ -101,8 +102,8 @@
    "battles": 435860,
    "source_format": "gen7vgc2019ultraseries",
    "url": "https://www.smogon.com/stats/2019-04/chaos/gen7vgc2019ultraseries-1630.json",
-   "sha256": "bf61ba7a3f8250f086643e565770183036061d5a67821cfbe855d1fab3591871",
-   "bytes": 556991
+   "sha256": "e5a3008105a86be973fdd01afb499756d880014ef716e9c62cdd49ffee37c9a2",
+   "bytes": 613534
   },
   {
    "format": "gen8vgc2020",
@@ -112,8 +113,8 @@
    "battles": 1908450,
    "source_format": "gen8vgc2020",
    "url": "https://www.smogon.com/stats/2020-07/chaos/gen8vgc2020-1630.json",
-   "sha256": "592862b11100c502003dbc0105f90d2660f4903981a0926cb6f6a4079b62c5d5",
-   "bytes": 797776
+   "sha256": "7de1d5ae8c0751664af14d42b6506a8f17b063c00b1cda3db6c8d4e8cf2297ad",
+   "bytes": 888175
   },
   {
    "format": "gen8vgc2021",
@@ -123,8 +124,8 @@
    "battles": 1883573,
    "source_format": "gen8vgc2021",
    "url": "https://www.smogon.com/stats/2020-11/chaos/gen8vgc2021-1630.json",
-   "sha256": "82be8195735bf33cca91327925e50b2d838466635abb102768380c27dedc65a7",
-   "bytes": 844779
+   "sha256": "81261464961adb1a685389c6b5c18c7ddcb9cca8b295c165522aec5f20296e98",
+   "bytes": 936624
   },
   {
    "format": "gen8vgc2022",
@@ -134,8 +135,8 @@
    "battles": 1048455,
    "source_format": "gen8vgc2022",
    "url": "https://www.smogon.com/stats/2022-05/chaos/gen8vgc2022-1630.json",
-   "sha256": "f40221d64c46d3c9dafedb547d2e0f0d913274a01d301af312bf785a0bb4443b",
-   "bytes": 510165
+   "sha256": "391de37841e13bba0ffb07bd6b7d1c8d3cb593d87bd273688ae18400524305e2",
+   "bytes": 580662
   },
   {
    "format": "gen9vgc2023regc",
@@ -145,8 +146,8 @@
    "battles": 1488248,
    "source_format": "gen9vgc2023regulationc",
    "url": "https://www.smogon.com/stats/2023-04/chaos/gen9vgc2023regulationc-1630.json",
-   "sha256": "9aeaa52bcfa4e86f76faae32575556ba61b33f758ed4eb631c60550ab829baa5",
-   "bytes": 701163
+   "sha256": "a26284a2805907ddba30ac65d9e4b271b2ad7f0ff90851ff64bef035cc1dbc92",
+   "bytes": 758851
   },
   {
    "format": "gen9vgc2023regd",
@@ -156,8 +157,8 @@
    "battles": 1579371,
    "source_format": "gen9vgc2023regulationd",
    "url": "https://www.smogon.com/stats/2023-07/chaos/gen9vgc2023regulationd-1630.json",
-   "sha256": "cd7e0ccdfb1917a01b2975af9f6f2dd2b9d0b75b4b9a401cf12f963846289b02",
-   "bytes": 794692
+   "sha256": "6a197d6d7baf3de99bf406acf94203a29c945fad54764208b23e3aa9945bf933",
+   "bytes": 860509
   },
   {
    "format": "gen9vgc2024regg",
@@ -167,8 +168,8 @@
    "battles": 1356475,
    "source_format": "gen9vgc2024regg",
    "url": "https://www.smogon.com/stats/2024-04/chaos/gen9vgc2024regg-1630.json",
-   "sha256": "2c9358dfad080a20fc7fb4a0070d11596e24b9e465a817bf631e0234a93d7939",
-   "bytes": 1390709
+   "sha256": "a2f7bd875b3f9a3621f7287476907174e85bda208555771a646dfe5644f2150d",
+   "bytes": 1496000
   },
   {
    "format": "gen9vgc2025regi",
@@ -178,8 +179,30 @@
    "battles": 1298593,
    "source_format": "gen9vgc2025regi",
    "url": "https://www.smogon.com/stats/2025-05/chaos/gen9vgc2025regi-1630.json",
-   "sha256": "52b31fb2feab4aac1954c4cd6220b5dcb5c503a6d76bbbad80a8092d4c3609fc",
-   "bytes": 1273039
+   "sha256": "7f726d5f51707fc8ab020883f472c37e7851c1b4f2007e7c1a1826811fca7645",
+   "bytes": 1385738
+  },
+  {
+   "format": "gen9championsvgc2026regmc",
+   "file": "gen9championsvgc2026regmc-1760-2026-10.json.gz",
+   "month": "2026-10",
+   "cutoff": 1760,
+   "battles": 1649648,
+   "source_format": "gen9championsvgc2026regmc",
+   "url": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmc-1760.json",
+   "sha256": "e02c518edb5cfc4878b8618939ba51967962d88f0627f4e5da5717ad7d2d99ef",
+   "bytes": 930218
+  },
+  {
+   "format": "gen9championsvgc2026regmcbo3",
+   "file": "gen9championsvgc2026regmcbo3-1760-2026-10.json.gz",
+   "month": "2026-10",
+   "cutoff": 1760,
+   "battles": 262609,
+   "source_format": "gen9championsvgc2026regmcbo3",
+   "url": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmcbo3-1760.json",
+   "sha256": "74e51dbeef1badf872b4935ef391e3fa256201722a21c2520e24f74b164bc922",
+   "bytes": 428154
   }
  ]
 }

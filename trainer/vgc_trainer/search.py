@@ -48,41 +48,122 @@ def spread_corpus(env) -> list[list[dict]]:
 
 
 
-    from .env import DEFAULT_TEAMS
-    if DEFAULT_TEAMS.exists():
-        return load_teams()
-    from .showdown.live_search import _corpus_for
+
+    from .showdown.live_search import spread_source
     out: list[list[dict]] = []
     for fmt in dict.fromkeys(getattr(env, "formats", None) or [None]):
-        out += _corpus_for(fmt)
+        out += spread_source(fmt)
     return out
+
+
+def spread_family(spread: tuple[str, tuple[int, ...]]) -> tuple[str, tuple[int, ...]]:
+
+
+
+    nature, vals = spread
+    small = 2 if max(vals, default=0) <= 32 else 12
+    return nature, tuple(v if v > small else 0 for v in vals)
+
+
+def _sid(name: str) -> str:
+
+    return "".join(ch for ch in name.lower() if ch.isascii() and ch.isalnum())
+
+
+def _mega_keys(st: dict) -> list[str]:
+
+
+    item = (st.get("item") or "").strip()
+    low = item.lower()
+    if not low.endswith(("ite", "ite x", "ite y", "ite z")) or low in ("eviolite", "meteorite"):
+        return []
+    root = (st.get("species") or "").split("-")[0]
+    letter = item[-1].upper() if low[-2:] in (" x", " y", " z") else ""
+    return [f"{root}-Mega-{letter}"] if letter else [f"{root}-Mega"]
+
+
+def _lookup(st: dict, have) -> list[str]:
+
+
+
+    sp = st.get("species") or ""
+    out = [_sid(k) for k in _mega_keys(st)] + [_sid(sp), _sid(sp.split("-")[0])]
+    if not any(k in have for k in out):
+        out += sorted(k for k in have if k.startswith((_sid(sp) + "mega", _sid(sp.split("-")[0]) + "mega")))[:1]
+    return list(dict.fromkeys(out))
+
+
+def spread_weights(corpus: list[list[dict]], st: dict, nature: str | None = None) -> Counter:
+
+
+
+    keys = _lookup(st, _spread_index(corpus)[0])
+    found: dict[str, Counter] = {}
+    for t in corpus:
+        for s in t:
+            if _sid(s.get("species") or "") in keys and (nature is None or s.get("nature") == nature):
+                found.setdefault(_sid(s["species"]) + ("|w" if "_w" in s else ""), Counter())[_spread(s)] += float(s.get("_w", 1))
+    return next((found[k + "|w"] for k in keys if k + "|w" in found), None) or found.get(_sid(st.get("species") or "")) or Counter()
+
+
+_INDEX: list = []
+
+
+def _spread_index(corpus: list[list[dict]]) -> tuple[dict[str, Counter], dict[str, Counter]]:
+
+
+    for (ref, n), idx in _INDEX:
+        if ref is corpus and n == len(corpus):
+            return idx
+    weighted: dict[str, Counter] = defaultdict(Counter)
+    plain: dict[str, Counter] = defaultdict(Counter)
+    for t in corpus:
+        for st in t:
+            if "_w" in st:
+                weighted[_sid(st["species"])][_spread(st)] += float(st["_w"])
+            else:
+                plain[_sid(st["species"])][_spread(st)] += 1
+    _INDEX.insert(0, ((corpus, len(corpus)), (weighted, plain)))
+    del _INDEX[8:]
+    return weighted, plain
 
 
 def guessed_spreads(teams: list[list[dict]], corpus: list[list[dict]]) -> list[list[tuple[str, tuple[int, ...]]]]:
 
 
 
-    by_species: dict[str, Counter] = defaultdict(Counter)
-    by_nature: dict[tuple[str, str], Counter] = defaultdict(Counter)
-    for t in corpus:
-        for st in t:
-            by_species[st["species"]][_spread(st)] += 1
-            by_nature[st["species"], _spread(st)[0]][_spread(st)] += 1
 
-    def most_common(c: Counter, own: tuple) -> tuple | None:
-        c = c.copy()
-        c[own] -= 1
-        c = +c
-        return c.most_common(1)[0][0] if c else None
+
+
+    weighted, plain = _spread_index(corpus)
+
+    def pick(c: Counter, nature: str | None) -> tuple | None:
+        c = +Counter({s: w for s, w in c.items() if nature is None or s[0] == nature})
+        if not c:
+            return None
+        fam: Counter = Counter()
+        for s, w in c.items():
+            fam[spread_family(s)] += w
+        top = max(fam.values())
+        best = next(f for f, w in fam.items() if w == top)
+        members = [(s, w) for s, w in c.items() if spread_family(s) == best]
+        return max(members, key=lambda sw: sw[1])[0]
 
     out = []
     for t in teams:
         row = []
         for st in t:
             own, nature = _spread(st), st.get("nature")
-            guess = most_common(by_nature[st["species"], nature], own) if nature else None
+            keys = _lookup(st, weighted)
+            lad = next((weighted[k] for k in keys if weighted.get(k)), Counter())
+            c = plain[_sid(st["species"])].copy()
+            c[own] -= 1
+            cor = +c
+
+
+            guess = (pick(lad, nature) or pick(cor, nature)) if nature else None
             if guess is None:
-                guess = most_common(by_species[st["species"]], own) or FALLBACK_SPREAD
+                guess = pick(lad, None) or pick(cor, None) or FALLBACK_SPREAD
                 if nature:
                     guess = (nature, guess[1])
             row.append(guess)
@@ -105,9 +186,61 @@ def gimmicks_compatible(codes: np.ndarray, v: np.ndarray) -> bool:
     return int(codes[0, v[0, 0]]) >> 2 != int(codes[1, v[1, 0]]) >> 2
 
 
+_CHUNKS: dict[str, int] = {}
+MIN_CHUNK = 256
+
+
+def _tier(gib: float, fp32: bool) -> int:
+
+    s = 2.0 if fp32 else 1.0
+    return 4096 if gib >= 7.5 * s else 2048 if gib >= 5.5 * s else 1024
+
+
+def auto_chunk(dev: torch.device) -> int:
+
+
+
+
+
+
+
+    import os
+    if dev.type not in ("cuda", "xpu", "mps"):
+        return 4096
+    key = str(dev)
+    if key not in _CHUNKS:
+        cap = os.environ.get("VGC_GPU_GB")
+        try:
+            if dev.type == "cuda":
+                total = torch.cuda.get_device_properties(dev).total_memory / 2**30
+            elif dev.type == "xpu":
+                total = torch.xpu.get_device_properties(dev).total_memory / 2**30
+            else:
+                total = torch.mps.recommended_max_memory() / 2**30
+        except (AttributeError, RuntimeError):
+            total = 8.0
+        gib = total
+        if cap and dev.type == "cuda":
+            gib = min(total, float(cap))
+            torch.cuda.set_per_process_memory_fraction(min(1.0, gib / total), dev.index if dev.index is not None else torch.cuda.current_device())
+        _CHUNKS[key] = _tier(gib, fp32=dev.type != "cuda")
+    return _CHUNKS[key]
+
+
+def shrink_chunks() -> bool:
+
+
+    shrunk = False
+    for k, v in list(_CHUNKS.items()):
+        if v > MIN_CHUNK:
+            _CHUNKS[k] = max(MIN_CHUNK, v // 2)
+            shrunk = True
+    return shrunk
+
+
 class OneStepSearch:
     def __init__(self, model: torch.nn.Module, env: VecEnv, dev: torch.device, k: int = 8, m: int = 8, samples: int = 32,
-                 shaping: float = 0.5, seed: int = 0, chunk: int = 4096, replies: str = "self", max_roots: int | None = None,
+                 shaping: float = 0.5, seed: int = 0, chunk: int | None = None, replies: str = "self", max_roots: int | None = None,
                  spreads: str = "true", score: str = "both", crn: bool = True, finish_switch: bool = True, hidden: str = "true",
                  preview: torch.nn.Module | None = None, greedy_column: bool = False, cand_temp: float = 1.0,
                  protect_variants: bool = False, inject_protect: bool = False, seeds: int = 1, reply_mode: str = "sample",
@@ -115,7 +248,7 @@ class OneStepSearch:
                  depth2_mix: float = 0.0, reply_policy: torch.nn.Module | None = None, rollout_fix: bool = False,
                  rollout_len: int = 1, br_column: bool = False, br_top: int = 3, br_weight: float | None = None,
                  br_max_cols: int = 96, rollout_dedupe: str = "off", rollout_trigger: float | None = None,
-                 slot_variants: int = 0):
+                 slot_variants: int = 0, value_model: torch.nn.Module | None = None):
 
 
 
@@ -169,8 +302,11 @@ class OneStepSearch:
 
 
         self.model, self.env, self.dev, self.replies = model, env, dev, replies
+
+
+        self.vmodel = value_model if value_model is not None else model
         self.score_mode, self.crn, self.finish_switch = score, crn, finish_switch
-        self.k, self.m, self.samples, self.shaping, self.chunk = k, m, samples, shaping, chunk
+        self.k, self.m, self.samples, self.shaping, self.chunk = k, m, samples, shaping, chunk if chunk is not None else auto_chunk(dev)
         if seeds < 1 or reply_mode not in ("sample", "top") or not 0.0 <= robust <= 1.0:
             raise ValueError(f"bad search options: seeds={seeds}, reply_mode={reply_mode}, robust={robust}")
         self.seeds, self.reply_mode, self.robust, self.top_draws = seeds, reply_mode, robust, top_draws
@@ -627,7 +763,7 @@ class OneStepSearch:
             v = torch.zeros(x[0].shape[0], device=self.dev)
             if self.score_mode in ("both", "value"):
                 with amp(self.dev):
-                    v = self.model.values(*x).float()
+                    v = self.vmodel.values(*x).float()
             if self.score_mode == "phi":
                 v = v + potential(x[2].float(), self.shaping or 1.0)
             elif self.score_mode == "both" and self.shaping:
@@ -756,7 +892,7 @@ class OneStepSearch:
                 x = [torch.from_numpy(arr[sl]).to(self.dev) for arr in (obs.field, obs.mon_ids, obs.mon_features, obs.history)]
                 x.append(torch.from_numpy(b_live[side][sl]).to(self.dev))
                 with amp(self.dev):
-                    v[sl] = self.model.values(*x).float().cpu().numpy()
+                    v[sl] = self.vmodel.values(*x).float().cpu().numpy()
             st2 = self.status2[: len(live)]
             acc += np.where(st2 == side, 1.0, np.where(st2 == foe, -1.0, np.where(st2 == 2, 0.0, v)))
         out = score.copy()
@@ -860,7 +996,7 @@ class OneStepSearch:
                 x = [torch.from_numpy(arr[sl]).to(self.dev) for arr in (obs.field, obs.mon_ids, obs.mon_features, obs.history)]
                 x.append(torch.from_numpy(b_live[side][sl]).to(self.dev))
                 with amp(self.dev):
-                    v[sl] = self.model.values(*x).float().cpu().numpy()
+                    v[sl] = self.vmodel.values(*x).float().cpu().numpy()
             fin = st2[: len(rows)]
             acc[pick] += np.where(fin == side, 1.0, np.where(fin == foe, -1.0, np.where(fin == 2, 0.0, v)))
         out = score.copy()
@@ -896,7 +1032,7 @@ class OneStepSearch:
             v = torch.zeros(x[0].shape[0], device=self.dev)
             if self.score_mode in ("both", "value"):
                 with amp(self.dev):
-                    v = self.model.values(*x).float()
+                    v = self.vmodel.values(*x).float()
             if self.score_mode == "phi":
                 v = v + potential(x[2].float(), self.shaping or 1.0)
             elif self.score_mode == "both" and self.shaping:

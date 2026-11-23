@@ -1,0 +1,112 @@
+
+
+
+
+
+{% set S0 = r.bo3 if r.bo3 and r.bo3.series else none %}
+{% set p = S0.score if S0 else o.score %}{% set ci = S0.ci if S0 else o.ci %}
+{% set close = ci[0] <= 0.5 <= ci[1] %}
+{% set fav_a = p >= 0.5 %}
+{% macro four(f) %}<span class="pf"><span class="pf-lead">{{ f.lead|names(' ') }}</span><span class="pf-back">{{ f.back|names(' ') }}</span></span>{% endmacro %}
+{% macro t1(line) %}{% for part in (line|line_label).split(' · ') %}<div class="pt1">{{ part|replace(' -> ', ' → ')|gimmick_first }}</div>{% endfor %}{% endmacro %}
+{% macro plan_for(la, lb) %}{% for pl in r.plans or [] if pl.a == la|sort|join(' + ') and pl.b == lb|sort|join(' + ') %}{% if loop.first %}
+  <div class="pg-t1"><div>{{ t1(pl.lines.a[0].line) if pl.lines.a }}</div><div>{{ t1(pl.lines.b[0].line) if pl.lines.b }}</div></div>{% endif %}{% endfor %}{% endmacro %}
+<div class="card flat pred" id="summary">
+  <div class="pred-top">
+    <h3>{{ _("Prediction") }}</h3>
+    <span class="pred-btns" data-no-shot>{% if job is defined and job %}<a class="btn" href="/job/{{ job.id }}/report">{{ _("shareable report") }}</a> {% endif %}<button class="btn alt" type="button" id="sum-img">{{ _("copy as image") }}</button></span>
+  </div>
+  <div class="pred-head">
+    <div class="pred-team a"><div class="pred-name">{{ NA }}</div>{{ r.species.a|six }}</div>
+    <div class="pred-vs">{{ _("vs") }}</div>
+    <div class="pred-team b"><div class="pred-name">{{ NB }}</div>{{ r.species.b|six }}</div>
+  </div>
+  <div class="pred-bar" title="{{ _('95%: {lo}–{hi}', lo=ci[0]|pct, hi=ci[1]|pct) }}">
+    <div class="pa" style="width: {{ (p * 100)|round(1) }}%"><b>{{ p|pct }}</b></div><div class="pb"><b>{{ (1 - p)|pct }}</b></div>
+  </div>
+  <p class="pred-call">{% if close %}{{ _("<b>Too close to call</b> - {what}, 95%: {lo}–{hi} for {name}", what=_("best-of-three series") if S0 else _("single games"), lo=ci[0]|pct, hi=ci[1]|pct, name=NA|e)|safe }}
+    {% else %}{{ _("<b>{name}</b> favoured - {what}, 95%: {lo}–{hi}", name=(NA if fav_a else NB)|e, what=_("best-of-three series") if S0 else _("single games"), lo=(ci[0] if fav_a else 1 - ci[1])|pct, hi=(ci[1] if fav_a else 1 - ci[0])|pct)|safe }}{% endif %}</p>
+  {% if S0 and S0.scorelines %}{% set L = S0.scorelines %}
+  <div class="pred-lines">
+    <span class="pl a"><b>2–0</b> {{ L['2-0']|pct }}</span><span class="pl a"><b>2–1</b> {{ L['2-1']|pct }}</span>
+    <span class="pl b"><b>1–2</b> {{ L['1-2']|pct }}</span><span class="pl b"><b>0–2</b> {{ L['0-2']|pct }}</span>
+    <span class="pl g3">{{ _("{pct} go to game 3", pct=S0.to_g3|pct) }}</span>
+  </div>{% endif %}
+  {% if S0 %}{% set G = S0.games|selectattr('fours_a', 'defined')|list %}
+  {% if G %}<div class="pred-games">{% for g in G if g.fours_a and g.fours_b %}{% set fa, fb = g.fours_a[0], g.fours_b[0] %}
+    <div class="pg">
+      <div class="pg-h"><b>{{ _("Game {n}", n=g.game) }}</b><span class="pg-s" style="background: {{ g.score|heat }}">{{ NA }} {{ g.score|pct }}</span></div>
+      <div class="pg-f"><div>{{ four(fa) }}<div class="pg-p">{{ fa.share|pct }}</div></div><div class="pg-vs">{{ _("vs") }}</div><div>{{ four(fb) }}<div class="pg-p">{{ fb.share|pct }}</div></div></div>
+      {{ plan_for(fa.lead, fb.lead) }}
+    </div>{% endfor %}</div>
+  <p class="pred-note">{{ _("Each game: the four each side brings most, how often, and turn 1 when those leads meet.") }}</p>{% endif %}
+
+
+  {% if S0.after_lead is defined and (S0.after_lead.a or S0.after_lead.b) %}<div class="pred-adapt">{% for side, nm in (("a", NA), ("b", NB)) %}{% set X = S0.after_lead[side][0] if S0.after_lead[side] else none %}
+    <div class="pa-side {{ side }}"><div class="pa-name">{{ nm }}</div>{% if X %}
+      <div class="pa-row">{{ _("leading with") }} {% if X.four is defined %}{{ four(X.four) }}{% else %}{{ X.lead|names(' + ') }}{% endif %}</div>
+      {% if X.lost %}<div class="pa-row"><span class="pa-k lost">{{ _("after a loss") }}</span> {% if X.lost.kept_lead == 0 %}{{ _("switches to") }}{% else %}{{ _("keeps it {pct}, else", pct=X.lost.kept_lead|pct) }}{% endif %} {{ four(X.lost.fours[0]) }}</div>{% endif %}
+      {% if X.won %}<div class="pa-row"><span class="pa-k won">{{ _("after a win") }}</span> {% if X.won.kept_lead >= 0.995 %}{{ _("always keeps it") }}{% else %}{{ _("keeps it {pct}", pct=X.won.kept_lead|pct) }}{% endif %}</div>{% endif %}
+    {% endif %}</div>{% endfor %}</div>{% elif S0.after is defined %}<p class="pred-note">{{ _("How each side adjusts between games is shown for runs from 22 Nov on - run this matchup again to see it.") }}</p>{% endif %}{% endif %}
+  {% if r.matrix and r.matrix.summary %}{% set mx = r.matrix %}{% set eqb = mx.equilibrium.theirs %}{% set jb = eqb.index(eqb|max) if eqb else none %}
+  <div class="pred-adapt-both"><span class="pa-k">{{ _("both adapt") }}</span> {{ four(mx.my_options[mx.summary.recommended.row]) }}{% if jb is not none %} <span class="muted">{{ _("vs") }}</span> {{ four(mx.their_options[jb]) }}{% endif %}
+    <span>{{ _("settles around {pct} for {name}", pct=mx.equilibrium.value|pct, name=NA) }}</span></div>{% endif %}
+  <p class="pred-foot">{{ _("The bot piloting both teams ({mode}): how it plays the matchup, not how two humans would.", mode=_("Search Mode") if r.deep else _("No-Search Mode")) }}{% if r.format_name %} · {{ r.format_name }}{% endif %} · openVGCengine</p>
+</div>
+<script>
+// "copy as image" (user 11-22): the card as a PNG - cloned with every computed style inlined and every sprite inlined as a data URL,
+// drawn through an SVG foreignObject onto a canvas (no outside library: works offline in the app). The clipboard where the page may
+// write images, else a download. Buttons marked data-no-shot stay out of the picture.
+(() => {
+  const btn = document.getElementById("sum-img"), card = document.getElementById("summary");
+  if (!btn || !card) return;
+  const dataUrl = async src => {
+    try { const b = await (await fetch(src)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }
+    catch (e) { return src; }
+  };
+  const inline = (from, to) => {
+    const cs = getComputedStyle(from);
+    let s = "";
+    for (const k of cs) s += `${k}:${cs.getPropertyValue(k)};`;
+    to.setAttribute("style", s);
+    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i]));
+  };
+  btn.addEventListener("click", async () => {
+    const was = btn.textContent;
+    btn.textContent = "…";
+    try {
+      const r = card.getBoundingClientRect(), w = Math.ceil(r.width), h = Math.ceil(r.height);
+      const clone = card.cloneNode(true);
+      inline(card, clone);
+      clone.querySelectorAll("[data-no-shot], script").forEach(e => e.remove());
+      clone.style.margin = "0";
+      await Promise.all([...clone.querySelectorAll("img")].map(async im => { im.removeAttribute("loading"); im.src = await dataUrl(im.src); }));
+      const xml = new XMLSerializer().serializeToString(clone);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      await img.decode();
+      const k = Math.max(2, window.devicePixelRatio || 1), cv = document.createElement("canvas");
+      cv.width = w * k; cv.height = h * k;
+      const g = cv.getContext("2d");
+      g.scale(k, k);
+      g.fillStyle = getComputedStyle(document.body).backgroundColor || "#fcfcfc";
+      g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0);
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        btn.textContent = "✓ {{ _('copied')|e }}";
+      } catch (e) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "head-to-head.png"; a.click();
+        btn.textContent = "✓ {{ _('saved')|e }}";
+      }
+    } catch (e) {
+      btn.textContent = "{{ _('could not make the image')|e }}";
+      console.error(e);
+    }
+    setTimeout(() => { btn.textContent = was; }, 1800);
+  });
+})();
+</script>

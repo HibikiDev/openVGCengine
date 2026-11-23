@@ -1,0 +1,16 @@
+
+
+<div class="card">
+  <h1>{{ _("Turn-1 plays for the brings sheet") }}</h1>
+  <p class="muted small">{{ _("{n} turn-1 games a team", n=r.n) }}{% if r.arm %} · {{ _("searched") }}{% endif %}{% if r.model %} · {{ _("model {model}", model=r.model) }}{% endif %}
+    · <a href="/job/{{ r.dd }}">{{ _("the Deep Dive") }}</a> · <a href="/job/{{ r.dd }}/brings-print" target="_blank" rel="noopener">{{ _("the brings sheet") }}</a></p>
+  {% macro four(o) %}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> <b>{{ o.lead|names(' + ') }}</b></div><div><span class="mx-k">{{ _("back") }}</span> {{ o.back|names(' + ') }}</div></div>{% endmacro %}
+  <div class="scroll"><table class="tbl">
+    <tr><th>{{ _("team") }}</th><th>{{ _("their recommended") }}</th><th>{{ _("your recommended") }}</th><th>{{ _("your turn 1 (how often)") }}</th><th>{{ _("their turn 1 (how often)") }}</th></tr>
+    {% for x in r.rows %}<tr><td class="small"><b>{{ x.opp|team_id }}</b></td><td class="small">{{ four(x.theirs) }}</td><td class="small">{{ four(x.mine) }}</td>
+      {% if x.error %}<td colspan="2" class="small muted">{{ x.error }}</td>{% else %}
+      <td class="small">{% for t in x.a %}<div><b>{{ t.line }}</b> <span class="muted">{{ (t.chosen / x.n)|pct }}</span></div>{% endfor %}</td>
+      <td class="small">{% for t in x.b[:3] %}<div>{{ t.line }} <span class="muted">{{ (t.chosen / x.n)|pct }}</span></div>{% endfor %}</td>{% endif %}</tr>{% endfor %}
+  </table></div>
+  <p class="small muted">{{ _("Each team: turn 1 played many times with your recommended four against theirs, both sides searched. A line is what both active Pokémon did; the percentage is how often the search chose it.") }}</p>
+</div>

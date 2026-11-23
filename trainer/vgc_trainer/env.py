@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import time
+
 import numpy as np
 import torch
 import vgc_engine as ve
@@ -112,6 +114,7 @@ class Observation:
     mon_ids: np.ndarray
     mon_features: np.ndarray
     history: np.ndarray
+    calc: np.ndarray | None = None
 
     @staticmethod
     def empty(n: int) -> "Observation":
@@ -206,6 +209,9 @@ def read_masks(pool, m: Masks) -> None:
 
 SHEETS_OPEN = contextvars.ContextVar("sheets_open", default=False)
 
+
+CALC_ON = contextvars.ContextVar("calc_on", default=False)
+
 class VecEnv:
 
 
@@ -251,6 +257,8 @@ class VecEnv:
         self.games_finished = 0
         self.engine_errors: list[str] = []
         self.reset_battles(np.arange(n))
+        if CALC_ON.get():
+            self.enable_calc()
 
     def choose_bring(self, k: int) -> np.ndarray:
 
@@ -274,12 +282,45 @@ class VecEnv:
         )
         if self.open_sheets:
             self.pool.set_open_sheets([int(i) for i in idx], True)
+        if getattr(self, "calc_guesses", None) is not None:
+            self._set_guesses(idx)
+
+    def enable_calc(self) -> None:
+
+
+
+        if not hasattr(self.pool, "calc"):
+            raise RuntimeError("enable_calc: this engine build has no computed inputs (engine-catalog 779709e6 or later)")
+        from .calc_guess import guess_tables
+        self.calc_guesses = guess_tables(self.teams, self.formats)
+        for o in self.obs:
+            o.calc = np.zeros((self.n, ve.CALC_FEATURES), np.float32)
+        self.calc_seconds, self.calc_calls, self.calc_slow = 0.0, 0, 0
+        self._set_guesses(np.arange(self.n))
+
+    def _set_guesses(self, idx: np.ndarray) -> None:
+        for side in (0, 1):
+            foe = 1 - side
+            rows = [[self.calc_guesses[self.pairs[i, foe]][int(r)] for r in self.bring[i, foe]] for i in idx]
+            self.pool.set_guesses([int(i) for i in idx], side, rows)
 
     def refresh(self) -> None:
 
         for side in (0, 1):
             o = self.obs[side]
             self.pool.observe(side, o.field, o.mon_ids, o.mon_features, o.history)
+            if o.calc is not None:
+                t0 = time.perf_counter()
+                self.pool.calc(side, o.calc)
+                dt = time.perf_counter() - t0
+                self.calc_seconds += dt
+
+
+
+                if self.calc_calls > 20 and dt > max(2.0, 20 * self.calc_seconds / self.calc_calls):
+                    self.calc_slow += 1
+                    print(f"calc: slow call {dt:.1f} s (mean {self.calc_seconds / self.calc_calls:.3f} s) on side {side}", flush=True)
+                self.calc_calls += 1
         m = self.masks
         read_masks(self.pool, self.masks)
         self.pool.status(self.status)

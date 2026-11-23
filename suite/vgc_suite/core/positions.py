@@ -22,7 +22,7 @@ import numpy as np
 import vgc_engine as ve
 
 from vgc_trainer.search import STATS, guessed_spreads
-from vgc_trainer.showdown.live_search import _corpus_for, _outcome_seq, usage_corpus
+from vgc_trainer.showdown.live_search import _outcome_seq
 from vgc_trainer.showdown.requests import (KIND_MEGA, PASS_ACTION, SWITCH_BASE, TARGET_ALLY, TARGET_FOE_A, TARGET_FOE_B, TARGET_SELF,
                                            RequestMasks)
 from vgc_trainer.showdown.sheets import CLOSED_SHEET_FORMATS, base_format, playable_sheet
@@ -387,14 +387,10 @@ def replay_regulation(log: ReplayLog) -> str:
 
 def _spread_corpus(fmt: str | None) -> list[list[dict]]:
 
-    if fmt is None or fmt not in CLOSED_SHEET_FORMATS:
-        return _corpus_for(fmt)
-    if fmt not in _USAGE:
-        _USAGE[fmt] = usage_corpus(fmt)
-    return _USAGE[fmt]
+    from vgc_trainer.showdown.live_search import spread_source
+    return spread_source(fmt)
 
 
-_USAGE: dict[str, list[list[dict]]] = {}
 
 
 _PRIORS: dict = {}

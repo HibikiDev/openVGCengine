@@ -22,11 +22,7 @@ from vgc_trainer.showdown.sheets import base_format
 
 BOTS = {"practice": {"label": "PracticeBot (local server)", "profiles": "trainer/runs/buddy_profiles.json",
                      "results": "trainer/runs/buddy_results.jsonl", "series_pages": False}}
-try:
-    from .team_stats import BUDDY_LIVE
-    BOTS = {"live": BUDDY_LIVE, **BOTS}
-except ImportError:
-    pass
+
 NOTES = "trainer/runs/buddy_notes.jsonl"
 KEEP = 200
 

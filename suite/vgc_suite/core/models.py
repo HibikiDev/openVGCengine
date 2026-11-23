@@ -25,6 +25,18 @@ def newest_checkpoint() -> Path:
         p = None
     if p is not None:
         if p.is_dir():
+
+
+            man = p / "manifest.json"
+            if man.exists():
+                try:
+                    named = [n for n in json.loads(man.read_text(encoding="utf8")).get("files", {}) if n.startswith("ckpt_")]
+                except (OSError, ValueError):
+                    named = []
+                if named:
+                    if not (p / named[0]).exists():
+                        raise FileNotFoundError(f"{man} names {named[0]}, which isn't in {p}")
+                    return p / named[0]
             cks = sorted(p.glob("ckpt_*.pt"), key=lambda c: int(c.stem.split("_")[1]))
             if not cks:
                 raise FileNotFoundError(f"suite/pins.json pins the checkpoint folder {p}, which has no ckpt_*.pt")

@@ -37,12 +37,17 @@ def _names(sheet: list[dict]) -> list[str]:
 BC_POLICY = None
 
 
-def make_searcher(pilot, env, dev, seed: int):
+def make_searcher(pilot, env, dev, seed: int, arm: dict | None = None, tool: str | None = None):
 
 
 
 
 
+
+    from .bundle import live_arm
+    if arm is None and tool is None:
+        raise ValueError("make_searcher needs an arm or the calling tool's name")
+    arm = arm or live_arm(tool)
     from vgc_trainer.model import load_policy
     from vgc_suite.formats import FORMATS
     from .bundle import live_searcher, path as pinned
@@ -59,7 +64,7 @@ def make_searcher(pilot, env, dev, seed: int):
 
         if pilot.preview is None:
             raise ValueError("the tools' search needs the policy's preview head (the client's view samples the opponent's unseen mons)")
-        return ClosedSheetSearch(env, closed[0], lambda world: live_searcher(pilot.policy, world, dev, seed, bc, hidden="sample",
+        return ClosedSheetSearch(env, closed[0], lambda world: live_searcher(pilot.policy, world, dev, seed, bc, arm=arm, hidden="sample",
                                                                              preview=pilot.preview), seed)
 
 
@@ -67,7 +72,7 @@ def make_searcher(pilot, env, dev, seed: int):
 
     if pilot.preview is None:
         raise ValueError("the tools' search needs the policy's preview head (the client's view samples the opponent's unseen mons)")
-    return live_searcher(pilot.policy, env, dev, seed, bc, hidden="sample", spreads="guess", preview=pilot.preview)
+    return live_searcher(pilot.policy, env, dev, seed, bc, arm=arm, hidden="sample", spreads="guess", preview=pilot.preview)
 
 
 def _backs(back: np.ndarray, lead: tuple[int, int], rng) -> list[int]:
@@ -102,8 +107,36 @@ def _bring_outside(lead: np.ndarray, back: np.ndarray, excluded: list[set], rng)
     return None if best is None else [best[0], best[1], *_backs(back, best, rng)]
 
 
+def _mix(brings: list[list[int]], weights: list[float], values) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+
+
+
+    w = np.clip(np.asarray(weights, float), 0, None)
+    return np.asarray(brings, np.int64), w / w.sum(), np.asarray(values, float)
+
+
+def matrix_pick(fours: np.ndarray, val: np.ndarray, kw: dict) -> list[int] | None:
+
+
+
+
+    if "force_lead" in kw:
+        f = [int(v) for v in kw["force_lead"]]
+        ks = [k for k in range(len(fours)) if set(fours[k][:2].tolist()) == set(f)]
+        return [f[0], f[1], *(int(x) for x in fours[max(ks, key=lambda k: val[k])][2:])] if ks else None
+    if "avoid_leads" in kw:
+        avoid = [set(int(u) for u in v) for v in kw["avoid_leads"]]
+        ks = [k for k in range(len(fours)) if set(fours[k][:2].tolist()) not in avoid]
+        return [int(x) for x in fours[max(ks, key=lambda k: val[k])]] if ks else None
+    return None
+
+
 def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.device, bring_temp: float = 1.0,
-             deep: bool = False, bo3: bool = False, progress=None, fmt: str | None = None) -> dict:
+             deep: bool = False, bo3: bool = False, progress=None, fmt: str | None = None,
+             brings: list[tuple[np.ndarray, np.ndarray]] | None = None) -> dict:
+
+
+
 
 
 
@@ -163,6 +196,11 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
             lead, back, _ = pilot.preview(x)
             lead, back = lead.float() / bring_temp, back.float() / bring_temp
             bring = sample_bring(lead, back, gen)[0].cpu().numpy().reshape(len(idx), 2, 4).astype(np.int64)
+        if brings is not None:
+            for j in range(len(idx)):
+                for side in (0, 1):
+                    fours, w, _ = brings[int(pairs[j, side])]
+                    bring[j, side] = fours[rng.choice(len(w), p=w)]
         if bo3:
             from vgc_trainer.showdown.sheets import lead_rule_v3
             bk = back.cpu().numpy()
@@ -172,6 +210,15 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
                     if g_no[i] == 1 or not hist[i][side]:
                         continue
                     kw = lead_rule_v3(hist[i][side], rng.random())
+                    if brings is not None:
+
+
+
+                        fours, _, val = brings[int(pairs[j, side])]
+                        got = matrix_pick(fours, val, kw)
+                        if got is not None:
+                            bring[j, side] = got
+                            continue
                     if "force_lead" in kw:
                         f = tuple(int(v) for v in kw["force_lead"])
                         bring[j, side] = [f[0], f[1], *_backs(bk[2 * j + side], f, rng)]
@@ -191,7 +238,7 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
     env.bring_fn = bring_fn
     env.reset_battles(np.arange(n))
     env.refresh()
-    searcher = make_searcher(pilot, env, dev, seed) if deep else None
+    searcher = make_searcher(pilot, env, dev, seed, tool="h2h") if deep else None
     t1 = np.zeros((n, 2, 2, 2), np.int32)
     have_t1 = np.zeros(n, bool)
     cols = defaultdict(list)
@@ -374,6 +421,7 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
     for r in rows:
         by_sid[int(log["sid"][r])].append(r)
     series, to_g3 = [], 0
+    lines = Counter()
     for rs in by_sid.values():
         rs = sorted(rs, key=lambda r: log["game_no"][r])
         if [int(log["game_no"][r]) for r in rs] != list(range(1, len(rs) + 1)):
@@ -384,6 +432,13 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
             continue
         series.append(1.0 if wa > wb else 0.0 if wb > wa else 0.5)
         to_g3 += len(rs) == 3
+        if wa == int(wa) and wb == int(wb) and max(wa, wb) == 2:
+            lines[f"{int(wa)}-{int(wb)}"] += 1
+
+    four = {}
+    for side, seat in (("a", sa), ("b", 1 - sa)):
+        nm = names[side]
+        four[side] = [(_pair(nm, x[:2]), _pair(nm, x[2:])) for x in log["bring"][rows, seat]]
     s = np.array(series) if series else np.zeros(0)
     games = []
     for g in (1, 2, 3):
@@ -396,6 +451,11 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
             keys = np.array(lead[side])[sel]
             entry[side] = [{"name": k, "share": round(c / sel.sum(), 3), "score": round(float(own[keys == k].mean()), 3)}
                            for k, c in Counter(keys).most_common(3)]
+            fk = [f for f, s_ in zip(four[side], sel) if s_]
+            fo = np.array([f"{x[0]}|{x[1]}" for x in fk])
+            entry[f"fours_{side}"] = [{"lead": k.split("|")[0].split(" + "), "back": k.split("|")[1].split(" + "),
+                                       "share": round(c / sel.sum(), 3), "score": round(float(own[fo == k].mean()), 3)}
+                                      for k, c in Counter(fo.tolist()).most_common(2)]
         games.append(entry)
     changes = {}
     for side in ("a", "b"):
@@ -409,13 +469,102 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
         changes[side] = {"n": n, "changed": round(len(changed) / n, 3) if n else None,
                          "score_kept": round(float(np.mean(kept)), 3) if kept else None,
                          "score_changed": round(float(np.mean(changed)), 3) if changed else None}
+
+
+
+
+
+    def _tally(v):
+        keys = np.array([x[0] for x in v])
+        own = np.array([x[1] for x in v], float)
+        return {"n": len(v), "kept_lead": round(sum(x[2] for x in v) / len(v), 3),
+                "fours": [{"lead": f.split("|")[0].split(" + "), "back": f.split("|")[1].split(" + "),
+                           "share": round(c / len(v), 3), "score": round(float(own[keys == f].mean()), 3)}
+                          for f, c in Counter(keys.tolist()).most_common(2)]}
+
+    after, after_lead, after_game, after_game_lead = {}, {}, {}, {}
+    for side in ("a", "b"):
+        acc: dict[str, list] = {"won": [], "lost": []}
+        by_lead: dict[str, dict[str, list]] = defaultdict(lambda: {"won": [], "lost": []})
+        by_game: dict[str, dict[str, list]] = defaultdict(lambda: {"won": [], "lost": []})
+
+
+        by_gl: dict[tuple, dict[str, list]] = defaultdict(lambda: {"won": [], "lost": []})
+        prev_four: dict[str, Counter] = defaultdict(Counter)
+        for rs in by_sid.values():
+            rs = sorted(rs, key=lambda r: log["game_no"][r])
+            for prev, cur in zip(rs, rs[1:]):
+                own_prev = score[prev] if side == "a" else 1 - score[prev]
+                if own_prev == 0.5:
+                    continue
+                f = four[side][cur]
+                x = (f"{f[0]}|{f[1]}", score[cur] if side == "a" else 1 - score[cur], lead[side][cur] == lead[side][prev])
+                k = "won" if own_prev > 0.5 else "lost"
+                acc[k].append(x)
+                by_lead[lead[side][prev]][k].append(x)
+                by_gl[(str(int(log["game_no"][cur])), lead[side][prev])][k].append(x)
+                prev_four[lead[side][prev]][f"{four[side][prev][0]}|{four[side][prev][1]}"] += 1
+                by_game[str(int(log["game_no"][cur]))][k].append(x)
+        after[side] = {k: _tally(v) for k, v in acc.items() if v}
+        top = sorted(by_lead, key=lambda L: -(len(by_lead[L]["won"]) + len(by_lead[L]["lost"])))[:2]
+        after_lead[side] = [{"lead": L.split(" + "), **({"four": {"lead": f.split("|")[0].split(" + "), "back": f.split("|")[1].split(" + ")}}
+                                                   if (f := (prev_four[L].most_common(1) or [(None, 0)])[0][0]) else {}),
+                             **{k: _tally(v) for k, v in by_lead[L].items() if v}} for L in top]
+        after_game_lead[side] = {}
+        for (g, L), d in by_gl.items():
+            after_game_lead[side].setdefault(g, {})[L] = {k: _tally(v) for k, v in d.items() if v}
+        after_game[side] = {g: {k: _tally(v) for k, v in d.items() if v} for g, d in by_game.items()}
     return {"series": len(s), "score": round(float(s.mean()), 3) if len(s) else None, "ci": _ci(float(s.mean()), len(s)) if len(s) else None,
-            "to_g3": round(to_g3 / len(s), 3) if len(s) else None, "games": games, "changes": changes}
+            "to_g3": round(to_g3 / len(s), 3) if len(s) else None, "games": games, "changes": changes, "after": after,
+            "after_lead": after_lead, "after_game": after_game, "after_game_lead": after_game_lead,
+            "scorelines": {k: round(lines[k] / max(1, sum(lines.values())), 3) for k in ("2-0", "2-1", "1-2", "0-2")}}
+
+
+def _t1_logs(a: list[dict], b: list[dict], games: list[dict], ckpt: Path, dev, seed: int, fmt, progress) -> list[dict]:
+
+
+
+
+    from .turn1 import turn1_lab
+    na, nb = _names(a), _names(b)
+    seen: dict = {}
+    out = []
+    for gi in games:
+        fa, fb = (gi.get("fours_a") or [None])[0], (gi.get("fours_b") or [None])[0]
+        if not fa or not fb:
+            continue
+        key = (tuple(fa["lead"]), tuple(fa["back"]), tuple(fb["lead"]), tuple(fb["back"]))
+        if key not in seen:
+            seen[key] = None
+            try:
+                ba, bb = [na.index(x) for x in fa["lead"] + fa["back"]], [nb.index(x) for x in fb["lead"] + fb["back"]]
+            except ValueError:
+                continue
+            if progress is not None:
+                progress(i18n.t("Turn 1 for the report: game {n}", n=gi["game"]))
+            try:
+                from . import h2h_examples
+                res = turn1_lab(a, b, ba, bb, ckpt, n=6, pairs=2, device=str(dev), seed=seed + 31 * gi["game"], fmt=fmt,
+                                port=h2h_examples.T1_PORT or h2h_examples.LOCAL_PORT)
+            except Exception:
+                continue
+            ex = [e for e in res.get("examples") or [] if e.get("lines")]
+            if not ex:
+                continue
+
+            sig = lambda e: tuple(ln for ln in e["lines"] if ln.startswith(("|move|", "|switch|", "|-mega|")) and "|turn|" not in ln)
+            top = Counter(sig(e) for e in ex).most_common(1)[0][0]
+            e = next(e for e in ex if sig(e) == top)
+            seen[key] = {"lines": e["lines"], "me": e["me"], "a_name": e["a_name"], "b_name": e["b_name"], "samples": len(ex)}
+        if seen[key]:
+            out.append({"game": gi["game"], **seen[key]})
+    return out
 
 
 def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: int = 0, dev: torch.device | None = None,
             agent=None, matrix_k: int = 4, matrix_games: int = 64, ids: tuple[str, str] = ("A", "B"), bring_temp: float = 1.0,
-            deep: bool = False, examples: int = 0, bo3: bool = False, progress=None, fmt: str | None = None) -> dict:
+            deep: bool = False, examples: int = 0, bo3: bool = False, progress=None, fmt: str | None = None,
+            matrix_arm: dict | None = None) -> dict:
 
 
 
@@ -428,21 +577,45 @@ def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: i
     deep_off = closed and deep and not supported()
     deep = deep and not deep_off
     a, b = _ready(a, fmt), _ready(b, fmt)
-    log = play_h2h(Agent(str(ckpt), dev), [a, b], games, seed, dev, bring_temp, deep, bo3, progress, fmt=efmt)
+    matrix, mixes = None, None
+    want_matrix = agent is not None and matrix_k and efmt is None
+
+
+    searched = matrix_arm if deep else None
+    if want_matrix and searched is not None:
+
+
+
+
+        from .preview_advisor import advise
+        matrix = advise(agent, a, b, k=matrix_k, games=matrix_games, seed=seed, all_rows=True, searched=searched, progress=progress)
+        mm = np.asarray(matrix["matrix"], float)
+        r, c = (np.clip(np.asarray(matrix["equilibrium"][k], float), 0, None) for k in ("mine", "theirs"))
+        r, c = r / r.sum(), c / c.sum()
+        mixes = [_mix([o["bring"] for o in matrix["my_options"]], r, mm @ c),
+                 _mix([o["bring"] for o in matrix["their_options"]], c, 1 - r @ mm)]
+    log = play_h2h(Agent(str(ckpt), dev), [a, b], games, seed, dev, bring_temp, deep, bo3, progress, fmt=efmt, brings=mixes)
     rep = summarise(log, a, b)
     if bo3:
         rep["bo3"] = summarise_bo3(log, a, b)
-    rep.update(model=ckpt.name, bring_temp=bring_temp, deep=deep, ids={"a": ids[0], "b": ids[1]},
-               species={"a": [s["species"] for s in a], "b": [s["species"] for s in b]}, format=get_format(fmt).id, format_name=get_format(fmt).short)
-    if agent is not None and matrix_k and efmt is None:
+
+    rep.update(model=ckpt.name, bring_temp=bring_temp if mixes is None else 1.0, deep=deep, ids={"a": ids[0], "b": ids[1]},
+               species={"a": [s["species"] for s in a], "b": [s["species"] for s in b]}, format=get_format(fmt).id, format_name=get_format(fmt).short,
+               brings_from="matrix" if mixes is not None else "head")
+    if matrix is not None:
+        rep["matrix"] = matrix
+    elif want_matrix:
         from .preview_advisor import advise
         rep["matrix"] = advise(agent, a, b, k=matrix_k, games=matrix_games, seed=seed, all_rows=True)
+    if mixes is not None and bo3 and (rep.get("bo3") or {}).get("games"):
+        rep["t1_logs"] = _t1_logs(a, b, rep["bo3"]["games"], ckpt, dev, seed, fmt, progress)
     if examples:
         from .h2h_examples import play_examples
-        rep["examples"] = play_examples(a, b, ckpt, examples, deep=deep, device=str(dev), seed=seed, bo3=bo3, progress=progress, fmt=fmt)
+        rep["examples"] = play_examples(a, b, ckpt, examples, deep=deep, device=str(dev), seed=seed, bo3=bo3, progress=progress, fmt=fmt,
+                                        mixes=mixes)
     rep["caveats"] = ["the model pilots both teams (self-play" + (", both sides searching" if deep else ", no search")
                       + "): this is how the bot plays the matchup, not how a human would",
-                      "spreads not given in a paste are the corpus guesses for the species",
+                      "spreads not given in a paste are guessed: the most common one for the species and nature on Showdown's higher-rated ladder (Smogon's usage stats)",
                       "turn-1 lines are the policy's draws; a line seen a handful of times says little on its own"]
     if deep_off:
         rep["caveats"].append(f"{get_format(fmt).short} uses closed team sheets and this engine build can't search them yet, so these "

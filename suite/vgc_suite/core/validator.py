@@ -25,6 +25,7 @@ if str(ROOT / "trainer/scripts") not in sys.path:
 
 from .teams import lookup_team
 from vgc_trainer.amp import pick_device
+from .bundle import live_arm
 
 FIELDS = {
     "brisbane": ROOT / "tools/corpus/out/standings-brisbane-v2.json",
@@ -136,7 +137,7 @@ def run_validation(team: list[dict], field: list[tuple[str, list[dict]]], ckpt: 
         js = [j for j in range(1, len(teams)) if opp_p is None or opp_p[j] > 0]
         pairs = np.array([[0, j] if k % 2 == 0 else [j, 0] for j in js for k in range(search_games)])
         games = len(pairs)
-        search = lambda env, s: make_searcher(pilot, env, dev, s)
+        search = lambda env, s: make_searcher(pilot, env, dev, s, tool="validate")
     n_slots = games if search is not None else min(1024, games)
     stats = MatchupStats(n_slots, teams)
     seen = [0]
@@ -228,7 +229,8 @@ def run_validation(team: list[dict], field: list[tuple[str, list[dict]]], ckpt: 
     return {"team": {"id": team_id, "species": [s["species"] for s in team]}, "model": ckpt.name, "games": n,
             "field": {"teams": len(field), "name": field_name, "weighted": opp_p is not None},
             "overall": {"score": round(p, 3), "ci": ci or _ci(p, n), "elo_vs_field": round(elo, 0)},
-            "search": {"games_per_team": search_games, "unfinished": sum(dropped.values()),
+            "search": {"games_per_team": search_games, "arm": live_arm("validate")["name"],
+                       "unfinished": sum(dropped.values()),
                        "unfinished_by": {field[j - 1][0]: k for j, k in sorted(dropped.items())}} if search is not None else None,
             "mons": mons, "leads": [{"lead": "/".join(names[i] for i in k), "share": round(c / n, 3)} for k, c in leads],
             "worst": per_opp[:8], "best": per_opp[-8:][::-1], "opponents": per_opp,

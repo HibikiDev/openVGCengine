@@ -76,9 +76,13 @@ def value_se(m: np.ndarray, n: np.ndarray, r: np.ndarray, c: np.ndarray) -> floa
 class Matchup:
 
 
-    def __init__(self, agent, mine: list[dict], theirs: list[dict], seed: int, fmt: str | None, k: int = 3):
-        self.agent, self.mine, self.theirs, self.seed, self.fmt = agent, mine, theirs, seed, fmt
-        self.o = screen_options(agent, mine, theirs, k, seed, fmt)
+    def __init__(self, agent, mine: list[dict], theirs: list[dict], seed: int, fmt: str | None, k: int = 3, options=None,
+                 arm: dict | None = None):
+
+
+
+        self.agent, self.mine, self.theirs, self.seed, self.fmt, self.arm = agent, mine, theirs, seed, fmt, arm
+        self.o = options if options is not None else screen_options(agent, mine, theirs, k, seed, fmt)
         self.shape = (len(self.o.top_me), len(self.o.top_foe))
         self.won, self.played = np.zeros(self.shape), np.zeros(self.shape, np.int64)
         self.stats = CellStats(mine, theirs, self.shape[0] * self.shape[1])
@@ -97,7 +101,7 @@ class Matchup:
         pairs = [(list(o.seq_me[o.top_me[i]]), list(o.seq_foe[o.top_foe[j]])) for i, j in cells]
         self.stats.cell_map = [i * self.shape[1] + j for i, j in cells]
         won, played = play_cells(a, self.mine, self.theirs, pairs, games, seed, fmt=self.fmt, progress=progress, watch=self.stats, tally=True,
-                                 search=lambda env, s: make_searcher(a, env, a.dev, s))
+                                 search=lambda env, s: make_searcher(a, env, a.dev, s, arm=self.arm, tool="validate"))
         for (i, j), w, n in zip(cells, won, played):
             self.won[i, j] += w
             self.played[i, j] += n
@@ -151,7 +155,8 @@ def _pair(names: list[str], ks) -> str:
 
 
 def run_deep(team: list[dict], field: list[tuple[str, list[dict]]], agent, model: str, seed: int = 0, team_id: str = "submitted",
-             weights: list[float] | None = None, field_name: str | None = None, progress=None, fmt: str | None = None) -> dict:
+             weights: list[float] | None = None, field_name: str | None = None, progress=None, fmt: str | None = None,
+             arm: dict | None = None) -> dict:
 
 
     live = [(i, fid, fs) for i, (fid, fs) in enumerate(field) if not weights or weights[i] > 0]
@@ -162,7 +167,7 @@ def run_deep(team: list[dict], field: list[tuple[str, list[dict]]], agent, model
     runs = []
     for x, (i, fid, fs) in enumerate(live):
         say(i18n.t("Options: {team} ({n} of {total})", team=fid, n=x + 1, total=len(live)), x, len(live), "options")
-        runs.append(Matchup(agent, team, fs, seed + 101 * (i + 1), fmt))
+        runs.append(Matchup(agent, team, fs, seed + 101 * (i + 1), fmt, arm=arm))
     games[1] = sum(m.shape[0] * m.shape[1] * STAGE1 for m in runs)
 
     def tick(fid: str, base: int, label: str):
@@ -226,7 +231,8 @@ def run_deep(team: list[dict], field: list[tuple[str, list[dict]]], agent, model
             "overall": {"score": round(p, 3), "ci": [round(max(0.0, p - 1.96 * se), 3), round(min(1.0, p + 1.96 * se), 3)],
                         "elo_vs_field": round(400 * math.log10(max(p, 1e-3) / max(1 - p, 1e-3)), 0)},
             "search": {"deep": True, "games_per_team": round(total / max(len(runs), 1)), "unfinished": 0, "unfinished_by": {},
-                       "refined": [live[x][1] for x in refine], "stage1": STAGE1, "stage2": STAGE2},
+                       "refined": [live[x][1] for x in refine], "stage1": STAGE1, "stage2": STAGE2,
+                       "arm": (arm or {}).get("name")},
             "mons": mons, "leads": [{"lead": _pair(names, k), "share": round(c / n_all, 3)} for k, c in lead_w.most_common(4)],
             "worst": per_opp[:8], "best": per_opp[-8:][::-1], "opponents": per_opp,
             "caveats": ["the bot pilots both teams: this rates how well the bot plays them, not how a human would",

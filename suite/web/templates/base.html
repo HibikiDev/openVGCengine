@@ -25,7 +25,9 @@
     <a class="tab{% if active == 'buckets' %} on{% endif %}" href="/buckets">{{ _("Buckets") }}</a>
     {% if private %}<a class="tab{% if active == 'status' %} on{% endif %}" href="/status">Status</a>
     <details class="devmenu"><summary class="tab{% if active in dev %} on{% endif %}">Dev ▾</summary>
-      <div class="devlist"><a href="/prep">Prep</a><a href="/status/matchups">Matchups</a><a href="/status/meta">Metagame</a><a href="/status/opp">Opponents</a><a href="/status/nice">Nice</a></div></details>{% endif %}
+      <div class="devlist"><a href="/prep">Prep</a><a href="/status/matchups">Matchups</a><a href="/status/meta">Metagame</a><a href="/status/nice">Nice</a></div></details>
+    {% if dev_models()|length > 1 %}<form class="devmodel" method="post" action="/dev/model" onsubmit="this.back.value = location.pathname + location.search"><input type="hidden" name="back" value="/"><select name="key" title="Model for the tools (dev only)" onchange="this.form.back.value = location.pathname + location.search; this.form.submit()">{% for m in dev_models() %}<option value="{{ m.key }}"{% if m.key == dev_model_key() %} selected{% endif %}>{{ m.label }}</option>{% endfor %}</select></form>{% endif %}
+    {% if dev_arms() %}<form class="devmodel" method="post" action="/dev/arm"><input type="hidden" name="back" value="/"><select name="key" title="Search for the tools (dev only)" onchange="this.form.back.value = location.pathname + location.search; this.form.submit()">{% for a in dev_arms() %}<option value="{{ a.key }}"{% if a.key == dev_arm_key() %} selected{% endif %}>{{ a.label }}</option>{% endfor %}</select></form>{% endif %}{% endif %}
   </nav>{% endif %}
 
   <form class="langswitch" method="post" action="/lang" onsubmit="this.back.value = location.pathname + location.search">
@@ -37,7 +39,7 @@
    else ([('analyze', _('Analyzer'))] if active in rep else []) %}
 {% if sub %}<div class="subnav">{% for key, label in sub %}<a class="{{ 'on' if active == key or (key == 'preview' and active == 'turn1') }}" href="/{{ key }}">{{ label }}</a>{% endfor %}
   <button type="button" class="subclear" data-clear="{{ 'team' if active in team else 'lab' if active in lab else 'rep' }}">{{ _('clear team') if active in team else _('clear teams') if active in lab else _('clear replay') }}</button></div>{% endif %}{% endif %}
-{% if not standalone and gpu is defined and not gpu.on and (active in team or active in lab) %}<div class="card flat cpubar small">{{ _("<b>Running on the CPU</b> &middot; no GPU the tools can use was found, so searched runs (Search Mode, Deep Mode, bring matrices, example games) are off by default or take much longer here; Fast Mode works as usual.")|safe }}</div>{% endif %}
+{% if not standalone and gpu is defined and not gpu.on and (active in team or active in lab) %}<div class="card flat cpubar small">{{ _("<b>Running on the CPU</b> &middot; no GPU the tools can use was found, so runs here use No-Search Mode (the model's first read, without search) unless you tick Search Mode, which is much slower on the CPU.")|safe }}</div>{% endif %}
 
 {% if not standalone and browser_mode() %}<form class="card flat cpubar small appbar" method="post" action="/app/quit">{{ _("<b>Running in your browser</b> &middot; this PC doesn't have Microsoft's Edge WebView2 Runtime, so openVGCengine opened here instead of in its own window (installing the runtime brings the window back). Closing every tab closes the app after a while; to close it now:")|safe }} <button type="submit" class="btn inline">{{ _("Close the app") }}</button></form>{% endif %}
 {% set _lk = suite_lock() %}{% if _lk %}<div class="card flat lockbar"><b>{{ _("Tools paused") }}</b> &middot; {{ _("this PC is busy:") }} {{ _lk.reason }}{% if _lk.until %} ({{ _("until about {time}", time=_lk.until) }}){% endif %}. {{ _("Status, results and history still work; new runs and the Line Crawler wait until it's done.") }}</div>{% endif %}

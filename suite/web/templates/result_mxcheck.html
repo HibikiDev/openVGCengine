@@ -12,7 +12,7 @@
   </div>
   <p class="small muted">{{ _("Both adapt again over the fast mix's brings ({a} × {b}), now with searched scores; other cells stay fast reads.", a=r.both_adapt.brings.mine|length, b=r.both_adapt.brings.theirs|length) }}</p>{% endif %}
   <div class="scroll"><table class="tbl small">
-    <tr><th>{{ _("your bring") }}</th><th>{{ _("their bring") }}</th><th>{{ _("why it's checked") }}</th><th class="num">{{ _("Fast Mode<br><span class=\"muted\">(no search)</span>")|safe }}</th><th class="num">{{ _("with search<br><span class=\"muted\">(as in a real game)</span>")|safe }}</th><th class="num">{{ _("difference") }}</th><th></th></tr>
+    <tr><th>{{ _("your bring") }}</th><th>{{ _("their bring") }}</th><th>{{ _("why it's checked") }}</th><th class="num">{{ _("No-Search Mode<br><span class=\"muted\">(no search)</span>")|safe }}</th><th class="num">{{ _("with search<br><span class=\"muted\">(as in a real game)</span>")|safe }}</th><th class="num">{{ _("difference") }}</th><th></th></tr>
     {% for c in r.cells %}{% set d = c.search - c.raw %}<tr>
       <td><b>{{ c.mine[:2]|names(' + ') }}</b><br><span class="muted">{{ c.mine[2:]|names(' + ') }}</span></td>
       <td><b>{{ c.theirs[:2]|names(' + ') }}</b><br><span class="muted">{{ c.theirs[2:]|names(' + ') }}</span></td>

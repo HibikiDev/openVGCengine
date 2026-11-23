@@ -205,6 +205,12 @@ class _State:
     value: torch.Tensor
     foe_moves: torch.Tensor
     my_active: torch.Tensor
+    calc_mt: torch.Tensor | None = None
+    calc_th: torch.Tensor | None = None
+
+
+
+CALC_MY, CALC_THREAT, CALC_ALL = 2 * 16 * 7, 2 * 4 * 2 * 2, 2 * 16 * 7 + 2 * 4 * 2 * 2 + 4
 
 
 class PolicyNet(nn.Module):
@@ -281,11 +287,25 @@ class PolicyNet(nn.Module):
         self.tera_emb = nn.Embedding(ve.TYPE_VOCAB, d, padding_idx=0)
         nn.init.zeros_(self.tera_emb.weight)
 
+
+
+
+        self.calc_my = nn.Linear(7, d)
+        self.calc_threat = nn.Linear(2, d)
+        self.calc_sum = nn.Linear(CALC_ALL, d)
+        for m in (self.calc_my, self.calc_threat, self.calc_sum):
+            nn.init.zeros_(m.weight)
+            nn.init.zeros_(m.bias)
+
     def move_vec(self, ids):
         ids = ids.clamp(0, ve.MOVE_VOCAB - 1)
         return self.move(ids) + self.move_feat(self.move_dex[ids])
 
-    def encode(self, field, mon_ids, mon_features, history, bring) -> _State:
+    def encode(self, field, mon_ids, mon_features, history, bring, calc=None) -> _State:
+        if calc is None and getattr(self, "needs_calc", False):
+
+
+            raise RuntimeError("this network was trained with the computed inputs (obs v7): pass calc - VecEnv.enable_calc()")
         _gpu_check(field.device)
         ids = mon_ids.long()
         mv = self.move_vec(ids[..., 3:7])
@@ -315,6 +335,15 @@ class PolicyNet(nn.Module):
         f = (self.field(field) + self.token_type.weight[0]).unsqueeze(1)
         x = self.norm(self.encoder(torch.cat([f, mons, events], dim=1)))
         summary = x[:, 0]
+        calc_mt = calc_th = None
+        if calc is not None:
+            c = calc.to(summary.dtype)
+            if getattr(self, "zero_calc", False):
+                c = torch.zeros_like(c)
+            summary = summary + self.calc_sum(c)
+            calc_mt = self.calc_my(c[:, :CALC_MY].reshape(-1, 2, 4, 4, 7))
+            th = self.calc_threat(c[:, CALC_MY : CALC_MY + CALC_THREAT].reshape(-1, 2, 4, 2, 2))
+            calc_th = torch.cat([th, torch.zeros_like(th)], 3)
         mon_x = x[:, 1 : 1 + ve.MON_TOKENS]
         r = ve.ROSTER_SIZE
         my_idx, my_ok = _active(mon_features[:, :r])
@@ -334,7 +363,7 @@ class PolicyNet(nn.Module):
         bench_h = self.sw_mon(_gather_tokens(mon_x, bring))
         foe_moves = mv[rows, foe_idx + r]
         my_seen = my_act * my_ok.unsqueeze(-1).to(my_act.dtype)
-        return _State(ctx, move_h, tgt_h, bench_h, summary, foe_act, self.value(summary).squeeze(-1), foe_moves, my_seen)
+        return _State(ctx, move_h, tgt_h, bench_h, summary, foe_act, self.value(summary).squeeze(-1), foe_moves, my_seen, calc_mt, calc_th)
 
     def aux_logits(self, st: _State) -> torch.Tensor:
 
@@ -349,6 +378,8 @@ class PolicyNet(nn.Module):
                           st.foe_active], 2)
         hm = (c[:, :, None, None] + self.auxp_move(st.foe_moves)[:, :, :, None]
               + self.auxp_tgt(tg + self.auxp_tgt_type.weight)[:, :, None, :])
+        if st.calc_th is not None:
+            hm = hm + st.calc_th
         moves = self.auxp_out(hm).reshape(b, 2, 16)
         return torch.cat([moves, self.auxp_misc(c)], -1)
 
@@ -357,6 +388,8 @@ class PolicyNet(nn.Module):
         c = st.ctx[:, s] if cond is None else st.ctx[:, s] + cond
         b = c.shape[0]
         hm = self.head_ctx(c)[:, None, None] + st.move_h[:, s, :, None] + st.tgt_h[:, s, None, :]
+        if st.calc_mt is not None:
+            hm = hm + st.calc_mt[:, s]
         move_logits = self.move_out(hm).reshape(b, 16)
         sw_logits = self.sw_out(self.sw_ctx(c)[:, None] + st.bench_h).squeeze(-1)
         misc = self.misc(c)
@@ -382,10 +415,10 @@ class PolicyNet(nn.Module):
         e = e + is_switch * st.bench_h[rows, (a0 - ve.SWITCH_BASE).clamp(0, 3)]
         return self.cond(e)
 
-    def forward(self, field, mon_ids, mon_features, history, bring, actions):
+    def forward(self, field, mon_ids, mon_features, history, bring, actions, calc=None):
 
 
-        st = self.encode(field, mon_ids, mon_features, history, bring)
+        st = self.encode(field, mon_ids, mon_features, history, bring, calc)
         l0, m0 = self.slot_logits(st, 0)
         l1, m1 = self.slot_logits(st, 1, self.condition(st, actions[:, 0, 0], actions[:, 0, 1]))
         m0, m1 = self.gimmick_logit(st, 0, actions[:, 0, 0], m0), self.gimmick_logit(st, 1, actions[:, 1, 0], m1)
@@ -405,7 +438,8 @@ class PolicyNet(nn.Module):
 
         st = self.encode(*inputs)
         if repeat > 1:
-            st = _State(*(getattr(st, f.name).repeat_interleave(repeat, 0) for f in dataclasses.fields(st)))
+            st = _State(*(None if getattr(st, f.name) is None else getattr(st, f.name).repeat_interleave(repeat, 0)
+                          for f in dataclasses.fields(st)))
         codes = gimmick_codes(mega_allowed)
         l0, mg0 = self.slot_logits(st, 0)
         mask0 = slot_a_mask(bits[:, 0], codes)
@@ -425,12 +459,12 @@ class PolicyNet(nn.Module):
         return {"actions": actions, "mask0": mask0, "mask1": mask1, "mega_ok": mega_ok, "logp": logp, "value": st.value.float(),
                 "logits": torch.stack([l0, l1], 1), "mega_logits": torch.stack([mg0, mg1], 1)}
 
-    def values(self, field, mon_ids, mon_features, history, bring):
-        return self.encode(field, mon_ids, mon_features, history, bring).value
+    def values(self, field, mon_ids, mon_features, history, bring, calc=None):
+        return self.encode(field, mon_ids, mon_features, history, bring, calc).value
 
-    def opponent_logits(self, field, mon_ids, mon_features, history, bring):
+    def opponent_logits(self, field, mon_ids, mon_features, history, bring, calc=None):
 
-        return self.aux_logits(self.encode(field, mon_ids, mon_features, history, bring))
+        return self.aux_logits(self.encode(field, mon_ids, mon_features, history, bring, calc))
 
 
 
@@ -528,11 +562,19 @@ def sample_independent(logits, mega_logits, value, bits, mega_allowed, min_switc
             "logits": logits, "mega_logits": mega_logits}
 
 
+def arch_of(meta: dict) -> tuple[int, int, int]:
+
+
+
+    return int(meta.get("d", 256)), int(meta.get("layers", 4)), int(meta.get("heads", 4))
+
+
 def build_policy(meta: dict) -> nn.Module:
 
+    d, layers, heads = arch_of(meta)
     if meta.get("model_version", 2) == MODEL_VERSION:
-        return PolicyNet(d=meta.get("d", 256), layers=meta.get("layers", 4), aux_head=(meta.get("cfg") or {}).get("aux_head", "slot"))
-    return PolicyNetV2(d=meta.get("d", 256), layers=meta.get("layers", 4))
+        return PolicyNet(d=d, layers=layers, heads=heads, aux_head=(meta.get("cfg") or {}).get("aux_head", "slot"))
+    return PolicyNetV2(d=d, layers=layers, heads=heads)
 
 
 
@@ -557,7 +599,7 @@ def obs_compatible(obs_version, current: int) -> bool:
 
 
 
-OPTIONAL_PREFIXES = ("auxp_", "gimmick_move.", "tera_emb.")
+OPTIONAL_PREFIXES = ("auxp_", "gimmick_move.", "tera_emb.", "calc_")
 
 
 def load_weights(module: nn.Module, state: dict) -> list[str]:
@@ -589,6 +631,33 @@ def load_weights(module: nn.Module, state: dict) -> list[str]:
     else:
         module.load_state_dict(state)
     return grown
+
+
+def split_calc_group(opt, model: nn.Module, lr: float) -> int:
+
+
+
+
+    names = [n for n, _ in model.named_parameters()]
+    k = sum(n.startswith("calc_") for n in names)
+    if not k:
+        return 0
+    if not all(n.startswith("calc_") for n in names[-k:]):
+        raise RuntimeError("split_calc_group: the calc_ parameters must be the model's last ones")
+    if len(opt.param_groups) == 1:
+        g = opt.param_groups[0]
+        opt.param_groups[:] = [dict(g, params=g["params"][:-k], calc=False), dict(g, params=g["params"][-k:], calc=True, lr=lr)]
+    return k
+
+
+def opt_state_groups(state: dict, k: int) -> dict:
+
+
+    groups = state["param_groups"]
+    if len(groups) != 1:
+        return state
+    ids = groups[0]["params"]
+    return {"state": state["state"], "param_groups": [dict(groups[0], params=ids[:-k], calc=False), dict(groups[0], params=ids[-k:], calc=True)]}
 
 
 def pad_optimizer_state(module: nn.Module, opt_state: dict, grown: list[str]) -> dict:
@@ -624,4 +693,5 @@ def load_policy(ck: dict, dev: torch.device, raw: bool = False) -> nn.Module:
 
     net = build_policy(ck.get("meta", {})).to(dev).eval()
     load_weights(net, ck["model"])
+    net.needs_calc = bool((ck.get("meta") or {}).get("calc"))
     return CanonicalPolicy(net, True).eval() if is_canonical(ck.get("meta")) and not raw else net

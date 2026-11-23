@@ -77,9 +77,10 @@
       {% for slot in (0, 1) %}<div class="small">{{ s.mons[s.active[slot]].species|dex('species') }}: {% for o in sd.policy[slot] %}{{ o[0]|act }} <span class="muted">{{ (o[1] * 100)|round|int }}%</span>{{ ' · ' if not loop.last }}{% endfor %}</div>{% endfor %}
       {% if sd.lines %}
       <div class="scroll"><table class="tbl" style="margin-top: 6px">
-        <tr><th>{{ _("the search's lines") }}</th><th class="num" title="{{ _('win chance after the search (two-turn rollouts on close calls)') }}">{{ _("win") }}</th><th class="num" title="{{ _('one-turn score before the rollouts') }}">{{ _("1-turn") }}</th><th></th></tr>
-        {% for l in sd.lines[:8] %}<tr{% if loop.first %} class="picked"{% endif %}><td class="small">{{ l.label|line_label }}</td><td class="num">{{ (l.win * 100)|round|int }}%</td>
-          <td class="num small muted">{{ ((l.win1 * 100)|round|int ~ '%') if l.win1 is not none else '' }}</td>
+        {% set w1 = sd.lines|selectattr('win1', 'defined')|rejectattr('win1', 'none')|list %}
+        <tr><th>{{ _("the search's lines") }}</th><th class="num" title="{{ _('win chance after the search') }}">{{ _("win") }}</th>{% if w1 %}<th class="num" title="{{ _('one-turn score before the rollouts') }}">{{ _("1-turn") }}</th>{% endif %}<th></th></tr>
+        {% for l in sd.lines[:8] %}<tr{% if loop.first %} class="picked"{% endif %}><td class="small">{{ l.label|line_label|gimmick_first }}</td><td class="num">{{ (l.win * 100)|round|int }}%</td>
+          {% if w1 %}<td class="num small muted">{{ ((l.win1 * 100)|round|int ~ '%') if l.win1 is not none else '' }}</td>{% endif %}
           <td><button class="btn alt small use" type="button" data-side="{{ key }}" data-acts='{{ l.actions|tojson }}'>{{ _("use") }}</button></td></tr>{% endfor %}
       </table></div>
       {% endif %}
@@ -99,7 +100,7 @@
   <div class="cr-tree small">
   {% for r in rows %}<div class="cr-node{% if r.current %} current{% elif r.on_path %} onpath{% endif %}" style="padding-left: {{ r.depth * 18 }}px">
     <a href="?n={{ r.id }}">{% if r.id == '0' %}{{ _("start") }}{% elif r.kind == 'replace' %}{{ _("turn {n} replacement", n=r.turn) }}{% else %}{{ _("turn {n}", n=r.turn) }}{% endif %}</a>
-    {% if r.summary %}<span class="muted">{% for part in r.summary.split(' / ') %}{{ part|line_label }}{{ ' / ' if not loop.last }}{% endfor %}</span>{% endif %}
+    {% if r.summary %}<span class="muted">{% for part in r.summary.split(' / ') %}{{ part|line_label|gimmick_first }}{{ ' / ' if not loop.last }}{% endfor %}</span>{% endif %}
     {% for f in r.fainted %}<span class="tag">{{ _("{who} fainted", who=f|crawl_pos) }}</span>{% endfor %}{% if r.over %}<span class="tag">{{ _("game over") }}</span>{% endif %}</div>{% endfor %}
   </div>
   <p class="small muted">{{ _("Branches start where a turn was played differently or rerolled; indented rows are alternatives at that point.") }}</p>

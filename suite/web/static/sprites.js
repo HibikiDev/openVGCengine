@@ -45,11 +45,16 @@
     });
     const hits = [];
     while (walker.nextNode()) hits.push(walker.currentNode);
+
+    const keep = (window.NO_ICON_TEXT || []).filter(s => typeof s === "string" && s.length > 2);
     for (const t of hits) {
       const frag = document.createDocumentFragment();
+      const kept = [];
+      for (const k of keep) { for (let i = t.data.indexOf(k); i >= 0; i = t.data.indexOf(k, i + k.length)) kept.push([i, i + k.length]); }
       let last = 0;
       re.lastIndex = 0;
       for (const m of t.data.matchAll(re)) {
+        if (kept.some(([a, b]) => m.index < b && m.index + m[1].length > a)) continue;
         if (m.index > last) frag.append(t.data.slice(last, m.index));
         frag.append(icon(m[1]));
         last = m.index + m[1].length;

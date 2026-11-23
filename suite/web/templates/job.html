@@ -25,6 +25,19 @@
   <input id="fav-note" placeholder="{{ _('name this run (optional)') }}" value="{{ fv.note if fv else '' }}" style="width: 16em; padding: 3px 8px">
   <button type="button" id="fav-btn" class="btn alt" style="padding: 3px 12px" data-on="{{ '1' if fv else '0' }}">{{ _('★ starred') if fv else _('☆ star this run') }}</button>
 </div>
+{% endif %}
+{% if job.status == 'done' and job.tool in ('h2h', 'preview', 'playout') and r %}{% set nm = r.ids if r.ids is defined and r.ids is mapping else (r.names if r.names is defined and r.names is mapping else {}) %}
+
+<details class="small" style="text-align: right; margin: 0 0 6px"><summary style="cursor: pointer">{{ _("rename teams") }}</summary>
+  <form method="post" action="/api/rename" style="display:flex; gap:8px; justify-content:flex-end; align-items:center; flex-wrap:wrap; margin-top: 6px">
+    <input type="hidden" name="id" value="{{ job.id }}">
+    <label>A <input name="name_a" maxlength="40" value="{{ nm.a if nm.a and '\n' not in nm.a else '' }}" placeholder="{{ _('Team A') }}" style="width: 12em; padding: 3px 8px"></label>
+    <label>B <input name="name_b" maxlength="40" value="{{ nm.b if nm.b and '\n' not in nm.b else '' }}" placeholder="{{ _('Team B') }}" style="width: 12em; padding: 3px 8px"></label>
+    <button class="btn alt" type="submit" style="padding: 3px 12px">{{ _("save names") }}</button>
+  </form>
+</details>
+{% endif %}
+{% if favorites is defined %}
 <script>
 (() => {  // (star / unstar; the name is saved with the star, and again when it changes while starred)
   const b = document.getElementById("fav-btn"), note = document.getElementById("fav-note");

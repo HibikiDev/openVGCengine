@@ -103,8 +103,8 @@ def fit_spreads(lines: list[str], side: str, decs: list, foe_decs: dict, ls, age
 
     import vgc_engine as ve
     from vgc_suite.core.positions import tracked_request
-    from vgc_trainer.search import _spread
-    from vgc_trainer.showdown.live_search import _corpus_for, _which_mon
+    from vgc_trainer.search import spread_weights
+    from vgc_trainer.showdown.live_search import _which_mon, spread_source
     from vgc_trainer.showdown.requests import PASS_ACTION, SWITCH_BASE
     from vgc_trainer.showdown.tracker import to_id
     from .review import _played_joint, _unseen_fill
@@ -115,6 +115,7 @@ def fit_spreads(lines: list[str], side: str, decs: list, foe_decs: dict, ls, age
     hp_ll: dict[int, Counter] = {}
     turns: Counter = Counter()
     species: dict[int, str] = {}
+    guess_of: dict[int, tuple] = {}
     for d in decs:
         fd = foe_decs.get(d.turn)
         if fd is None or d.tracker is None or not _moved(lines, d.turn):
@@ -145,7 +146,7 @@ def fit_spreads(lines: list[str], side: str, decs: list, foe_decs: dict, ls, age
         acts[si] = [[int(a), int(m)] for a, m in mine]
         acts[fi] = [[int(a), int(m)] for a, m in theirs]
         tags = {si: side, fi: foe}
-        corpus = _corpus_for(fmt)
+        corpus = spread_source(fmt)
         for slot_k in st0["sides"][fi]["active"]:
             if slot_k >= len(foe_roots) or st0["sides"][fi]["mons"][slot_k]["hp"] == 0:
                 continue
@@ -153,14 +154,18 @@ def fit_spreads(lines: list[str], side: str, decs: list, foe_decs: dict, ls, age
             if i not in prior:
                 st = sheet[i] if i < len(sheet) else {}
                 nature = st.get("nature")
-                c = Counter(_spread(s) for t in corpus for s in t
-                            if to_id(s["species"]) == to_id(st.get("species") or "") and (not nature or s.get("nature") == nature))
+
+                c = spread_weights(corpus, st, nature or None)
                 if exclude and exclude.get(i) in c:
                     c[exclude[i]] -= 1
                     c += Counter()
                 if not c:
                     continue
                 prior[i] = Counter(dict(c.most_common(k)))
+
+                guess_of[i] = guesses[env.pairs[0, fi]][i]
+                if guess_of[i] not in prior[i]:
+                    prior[i][guess_of[i]] = c.get(guess_of[i]) or min(prior[i].values())
                 hp_ll[i] = Counter()
                 species[i] = st.get("species") or ""
             cands = list(prior[i])
@@ -197,7 +202,7 @@ def fit_spreads(lines: list[str], side: str, decs: list, foe_decs: dict, ls, age
         top = max(lp.values())
         z = sum(math.exp(v - top) for v in lp.values())
         post = sorted(((cand, math.exp(v - top) / z) for cand, v in lp.items()), key=lambda x: -x[1])
-        guess = c.most_common(1)[0][0]
+        guess = guess_of.get(i) or c.most_common(1)[0][0]
 
 
         mode = next(cand for cand, _ in post if cand[1][5] == guess[1][5])

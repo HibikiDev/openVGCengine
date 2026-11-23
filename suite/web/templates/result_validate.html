@@ -1,24 +1,22 @@
 {% from "_side_table.html" import side_table %}{% from "_team_export.html" import team_export %}
 {% set px = team_paste is defined and job is defined and job %}
-
-
-{% macro mx_opt(o, screened=false) %}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> <b>{{ o.lead|names(' + ') }}</b></div><div><span class="mx-k">{{ _("back") }}</span> {{ o.back|names(' + ') }}</div><div class="mx-p">{% if screened %}<span class="tag mx-alt" title="{{ _('Neither preview model lists this bring: it was found by trying all 15 fours of this side') }}">{{ _("screened") }}</span>{% else %}{{ _("bot") }} {{ o.head_p|prob }}{% if o.human_p is not none %} · {{ _("human") }} {{ o.human_p|prob }}{% endif %}{% endif %}</div></div>{% endmacro %}
+{% from "_mx_opt.html" import mx_opt %}
 {% set jid = job.id if job is defined and job else '' %}
 {% if r.sweep %}{% include "_sixth_result.html" %}{% else %}
 {% set o = r.overall %}
 <div class="card">
   <h1>{{ r.team.species|names(' · ') }}{% if r.format_name %} <span class="tag">{{ r.format_name }}</span>{% endif %}</h1>{% if jid %}
   <p class="small" style="float:right; margin:0"><a href="/compare?{{ {'field': job.params.field, 'run': jid}|urlencode }}">{{ _("compare with other runs on this field →") }}</a></p>{% endif %}
-  <p class="muted small">{{ _("model {model}", model=r.model) }} · {{ _("{n} self-play games", n=r.games) }} {% if r.search %}<b title="{{ _('Every game played the way the bot plays a real game, thinking each turn through') }}">{{ _("in Deep Mode") if r.search.deep else _("in Search Mode") }}</b> ({{ _("about {n} a team", n=r.search.games_per_team) if r.search.deep else _("{n} a team", n=r.search.games_per_team) }}){% else %}<b title="{{ _('Played on instinct, no thinking ahead: much faster, but a matchup can read quite differently from how the bot really plays it') }}">{{ _("Fast Mode") }}</b>{% endif %} · {% if r.field.name %}{{ _("against {field}", field=_(r.field.name)) }} ({{ _("{n} teams, weighted", n=r.field.teams) if r.field.weighted else _("{n} teams", n=r.field.teams) }}){% else %}{{ _("against {field}", field=_("{n} teams", n=r.field.teams)) }}{% endif %} · <a href="/validate">{{ _("validate another") }}</a></p>
+  <p class="muted small">{{ _("model {model}", model=r.model) }} · {{ _("{n} self-play games", n=r.games) }} {% if r.search %}<b title="{{ _('Every game played the way the bot plays a real game, thinking each turn through') }}">{{ _("in Search Mode") }}</b> ({{ _("about {n} a team", n=r.search.games_per_team) if r.search.deep else _("{n} a team", n=r.search.games_per_team) }}){% else %}<b title="{{ _('Played on instinct, no thinking ahead: much faster, but a matchup can read quite differently from how the bot really plays it') }}">{{ _("No-Search Mode") }}</b>{% endif %} · {% if r.field.name %}{{ _("against {field}", field=_(r.field.name)) }} ({{ _("{n} teams, weighted", n=r.field.teams) if r.field.weighted else _("{n} teams", n=r.field.teams) }}){% else %}{{ _("against {field}", field=_("{n} teams", n=r.field.teams)) }}{% endif %} · <a href="/validate">{{ _("validate another") }}</a></p>
   {% if px %}{{ team_export(team_paste(job.params.team), _("show your team")) }}{% endif %}
   <div class="stats">
     <div><div class="big">{{ o.score|pct }}</div><div class="small muted">{{ _("score vs the field (95%: {lo}–{hi})", lo=o.ci[0]|pct, hi=o.ci[1]|pct) }}</div></div>
     <div><div class="big" style="font-size:2rem">{{ "%+d"|format(o.elo_vs_field|int) }}</div><div class="small muted">{{ _("Elo vs the field") }}</div></div>
   </div>
-  {% if r.search and r.search.deep %}<p class="small muted">{{ _("Deep Mode: every team's bring matrix was searched first, and each score is that matrix's value with both sides bringing well.") }} {% if r.search.refined %}{{ _("{n} games a cell, up to {m} on the cells that decide the {k} hard, nearly hard or heavily weighted matchup(s).", n=r.search.stage1, m=r.search.stage2, k=r.search.refined|length) }}{% else %}{{ _("{n} games a cell.", n=r.search.stage1) }}{% endif %}</p>
+  {% if r.search and r.search.deep %}<p class="small muted">{{ _("Search Mode: every team's bring matrix was searched first, and each score is that matrix's value with both sides bringing well.") }} {% if r.search.refined %}{{ _("{n} games a cell, up to {m} on the cells that decide the {k} hard, nearly hard or heavily weighted matchup(s).", n=r.search.stage1, m=r.search.stage2, k=r.search.refined|length) }}{% else %}{{ _("{n} games a cell.", n=r.search.stage1) }}{% endif %}</p>
   {% elif r.search %}<p class="small muted">{{ _("Search Mode, {n} games a team: each team's score ±{se} points.", n=r.search.games_per_team, se=(98 / (r.search.games_per_team ** 0.5))|round|int) }}{% if r.search.unfinished %}
   {{ _("{n} overlong game(s) left out", n=r.search.unfinished) }}{% if r.search.unfinished_by %} ({% for t, k in r.search.unfinished_by.items() %}{{ t }} {{ k }}{{ _(", ") if not loop.last }}{% endfor %}){% endif %}{{ "." if lang() == "en" else "。" }}{% endif %}</p>
-  {% else %}<p class="small muted">{{ _("A fast read without search - good for ranking; a single matchup can be ~20 points off. Check the ones that matter in <b>Search Mode</b> or <b>Deep Mode</b>.")|safe }}</p>{% endif %}
+  {% else %}<p class="small muted">{{ _("No-Search Mode: a fast read without search - good for ranking; a single matchup can be ~20 points off. Check the ones that matter with <b>Search Mode</b>.")|safe }}</p>{% endif %}
 </div>
 {% if r.reference %}{% set R = r.reference %}{% set d0 = o.score - R.overall.score %}
 <div class="card">
@@ -67,7 +65,7 @@
 {% if r.opponents and r.opponents[0].my_brought is defined %}{% set with_mix = r.opponents[0].brings and r.opponents[0].brings.mon_share is defined %}
 <div class="card">
   <h2>{{ _("Who you bring against whom") }}</h2>
-  <p class="muted small">{% if dm %}{{ _("Each Pokémon's share of the recommended mix, hardest matchups first.") }}{% elif with_mix %}{{ _("How often the bot brings each of your Pokémon, hardest matchups first; below, its share of the both-adapt mix (a fast read: Fast Mode games).") }}{% else %}{{ _("How often the bot brings each of your Pokémon, hardest matchups first.") }}{% endif %}</p>
+  <p class="muted small">{% if dm %}{{ _("Each Pokémon's share of the recommended mix, hardest matchups first.") }}{% elif with_mix %}{{ _("How often the bot brings each of your Pokémon, hardest matchups first; below, its share of the both-adapt mix (a fast read: games without search).") }}{% else %}{{ _("How often the bot brings each of your Pokémon, hardest matchups first.") }}{% endif %}</p>
   <div class="scroll"><table class="tbl small">
     <tr><th></th>{% for m in r.opponents %}<th class="num six-head" title="{{ m.id|team_id }}">{{ m.species[:3]|names(' ') }}<br>{{ m.species[3:]|names(' ') }}<br><span class="muted" style="font-weight: 400">{{ m.score|pct }}{% if m.share is not none %} · {{ _("share {pct}", pct=m.share|pct) }}{% endif %}</span></th>{% endfor %}<th class="num">{{ _("overall") }}</th></tr>
     {% for mon in r.mons %}{% set k = loop.index0 %}<tr><td><b>{{ mon.mon|dex('species') }}</b></td>
@@ -79,11 +77,17 @@
 <div class="card">
   {% if r.field.name %}<h2>{{ _("Every team in {field}", field=_(r.field.name)) }}</h2>{% else %}<details><summary>{{ _("Every opponent ({n})", n=r.opponents|length) }}</summary>{% endif %}
   <div class="scroll"><table class="tbl">
-    <tr><th>{{ _("team") }}</th>{% if r.field.weighted %}<th class="num">{{ _("share") }}</th>{% endif %}<th class="num">{{ _("games") }}</th><th class="num">{{ _("your score") }}</th><th class="num">95%</th><th>{{ _("recommended bring") if dm else _("your pick") if r.search else _("your usual bring") }}</th><th>{{ _("their likeliest bring") if dm else _("their pick") if r.search else _("their usual bring") }}</th>{% if jid %}<th>{{ _("take it further") }}</th>{% endif %}</tr>
+    <tr><th>{{ _("team") }}</th>{% if r.field.weighted %}<th class="num">{{ _("share") }}</th>{% endif %}<th class="num">{{ _("games") }}</th><th class="num">{{ _("your score") }}</th><th class="num">95%</th><th>{{ _("recommended bring") if dm else _("your pick") if r.search else _("your usual bring") }}</th><th>{{ _("their recommended bring") if dm else _("their pick") if r.search else _("their usual bring") }}</th>{% if jid %}<th>{{ _("take it further") }}</th>{% endif %}</tr>
     {% for m in r.opponents %}<tr><td class="small"><b>{{ m.id|team_id }}</b><br><span class="six-head">{{ m.species[:3]|names(' ') }}<br>{{ m.species[3:]|names(' ') }}</span>{% if px %}{{ team_export(dd_team_paste(job, m.id)) }}{% endif %}</td>
       {% if r.field.weighted %}<td class="num">{{ m.share|pct }}</td>{% endif %}<td class="num">{{ m.games }}</td><td class="num"><b>{{ m.score|pct }}</b></td>
-      <td class="num small">{{ m.ci[0]|pct }}–{{ m.ci[1]|pct }}</td>{% for bb, ll in ((m.my_bring, m.my_lead), (m.their_bring, m.their_lead)) %}<td class="small">{% if bb %}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> <b>{{ bb.lead|names(' + ') }}</b></div><div><span class="mx-k">{{ _("back") }}</span> {{ bb.back|names(' + ') }}</div></div>{% else %}<span class="mx-k">{{ _("lead") }}</span> <b>{{ ll.split(' (')[0]|replace('/', ' + ')|mons_text }}</b>{% endif %}</td>{% endfor %}
-      {% if jid %}<td class="small" style="white-space: nowrap"><a href="/h2h?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("head-to-head") }}</a><br><a href="/preview?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("preview advisor") }}</a><br><a href="/playout?{{ {'dd': jid, 'opp': m.id}|urlencode }}" title="{{ _('whole games with each side on its both-adapt bring') if m.brings else _('whole games, the bots picking their own four') }}">{{ _("play-out (fast-read bring)") if m.brings and not dm else _("play-out") }}</a>{% if r.search and not dm %}{% set sx = mxsearches().get((jid, m.id)) if mxsearches is defined else none %}<br>{% if sx %}<a href="/job/{{ sx.id }}"><b>{{ _('its searched matrix') if sx.status == 'done' else _('being searched') }}</b></a>{% else %}<form method="post" action="/mxsearch" style="display: inline"><input type="hidden" name="dd" value="{{ jid }}"><input type="hidden" name="opp" value="{{ m.id }}"><button class="btn alt" style="padding: 2px 8px; margin-top: 4px" type="submit" title="{{ _('Every bring of this matchup searched, as in Deep Mode: what to bring (a long run, even for one team)') }}">{{ _("search this matchup") }}</button></form>{% endif %}{% endif %}</td>{% endif %}</tr>
+      <td class="num small">{{ m.ci[0]|pct }}–{{ m.ci[1]|pct }}</td>
+
+
+
+      {% set tb = their_recommended(checked_brings(jid, m.id, m.brings) if jid and checked_brings is defined else m.brings) if dm and m.brings else m.their_bring %}
+      {% set xb = mxsearch_brings(jid, m.id) if jid and r.search and not dm and mxsearch_brings is defined else none %}
+      {% for bb, ll, xr in ((m.my_bring, m.my_lead, xb.recommended if xb else none), (tb, m.their_lead, their_recommended(xb) if xb else none)) %}<td class="small">{% if bb %}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> <b>{{ bb.lead|names(' + ') }}</b></div><div><span class="mx-k">{{ _("back") }}</span> {{ bb.back|names(' + ') }}</div></div>{% else %}<span class="mx-k">{{ _("lead") }}</span> <b>{{ ll.split(' (')[0]|replace('/', ' + ')|mons_text }}</b>{% endif %}{% if xr %}<div class="muted" style="margin-top: 4px">{{ _("searched matrix recommends:") }}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> {{ xr.lead|names(' + ') }}</div><div><span class="mx-k">{{ _("back") }}</span> {{ xr.back|names(' + ') }}</div></div></div>{% endif %}</td>{% endfor %}
+      {% if jid %}<td class="small" style="white-space: nowrap"><a href="/h2h?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("head-to-head") }}</a><br><a href="/preview?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("preview advisor") }}</a><br><a href="/playout?{{ {'dd': jid, 'opp': m.id}|urlencode }}" title="{{ _('whole games with each side on its both-adapt bring') if m.brings else _('whole games, the bots picking their own four') }}">{{ _("play-out (fast-read bring)") if m.brings and not dm else _("play-out") }}</a>{% if m.brings %}<br><form method="post" action="/playout" style="display: inline"><input type="hidden" name="dd" value="{{ jid }}"><input type="hidden" name="opp" value="{{ m.id }}"><button class="linkbtn" type="submit" title="{{ _('Starts at once: turn 1 played a few times, each side on its both-adapt bring') }}">{{ _("turn 1 play-out") }}</button></form>{% endif %}{% if r.search and not dm %}{% set sx = mxsearches().get((jid, m.id)) if mxsearches is defined else none %}<br>{% if sx %}<a href="/job/{{ sx.id }}"><b>{{ _('its searched matrix') if sx.status == 'done' else _('being searched') }}</b></a>{% else %}<form method="post" action="/mxsearch" style="display: inline"><input type="hidden" name="dd" value="{{ jid }}"><input type="hidden" name="opp" value="{{ m.id }}"><button class="btn alt" style="padding: 2px 8px; margin-top: 4px" type="submit" title="{{ _('Every bring of this matchup searched, as in Search Mode: what to bring (a long run, even for one team)') }}">{{ _("search this matchup") }}</button></form>{% endif %}{% endif %}</td>{% endif %}</tr>
     {% if r.search and not dm and m.detail and m.detail.pairings|length > 1 %}<tr><td colspan="{{ (7 if r.field.weighted else 6) + (1 if jid else 0) }}" class="small muted" style="border-top: none; padding-top: 0">{{ _("The bot's picks split here:") }} {% for p in m.detail.pairings[:3] %}{{ _("{a} vs {b}", a=p.mine|mons_text, b=p.theirs|mons_text) }}: <b>{{ p.score|pct }}</b> ({{ _("{n} games", n=p.games) }}){{ ' · ' if not loop.last }}{% endfor %}</td></tr>{% endif %}
     {% if m.detail %}{% set d = m.detail %}<tr><td colspan="{{ (7 if r.field.weighted else 6) + (1 if jid else 0) }}" style="border-top: none; padding-top: 0"><details><summary class="small muted">{{ _("what happens in these games ({n} games, {turns} turns on average)", n=d.games, turns=d.turns) }}</summary>
       {{ side_table(d.mine, _('Your team')) }}
@@ -106,14 +110,19 @@
 
 
 <details class="card" id="brings-card"{{ " open" if dm }}>
-  {% if dm %}<summary><b>{{ _("Bring advice per opponent") }}</b> <span class="small muted">{{ _("- every cell searched") }}</span></summary>{% else %}<summary><b>{{ _("Bring advice per opponent") }}</b> <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search; searched cells carry a ✓') }}">{{ _("fast read") }}</span> <span class="small muted">{{ _("- Fast Mode games, not the searched games above: a first look, not a result. Searched cells carry a ✓.") }}</span></summary>{% endif %}
+  {% if dm %}<summary><b>{{ _("Bring advice per opponent") }}</b> <span class="small muted">{{ _("- every cell searched") }}</span></summary>{% else %}<summary><b>{{ _("Bring advice per opponent") }}</b> <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search; searched cells carry a ✓') }}">{{ _("fast read") }}</span> <span class="small muted">{{ _("- games without search, not the searched games above: a first look, not a result. Searched cells carry a ✓.") }}</span></summary>{% endif %}
   <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:10px">
     <h2 style="margin:0" id="brings">{{ _("Brings per opponent") }}</h2>
 
     <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
       <label class="small" style="margin:0">{{ _("Show") }} <select id="bring-pick" class="num-inline" style="width:auto">
         <option value="rec">{{ _("the recommended bring") }}</option><option value="safe">{{ _("the safest bring") }}</option><option value="sw">{{ _("the counter-switch") }}</option></select></label>
-      {% if jid %}<a class="btn alt" href="/job/{{ jid }}/brings-print?print=1" target="_blank" rel="noopener" style="padding: 4px 12px" title="{{ _('every team: the recommended, the safest and the counter-switch four - a sheet to study or keep at hand; opens in the browser with its print dialog (Save as PDF)') }}">{{ _("Print / Save as PDF") }}</a>{% endif %}
+      {% if jid %}<a class="btn alt" href="/job/{{ jid }}/brings-print?print=1" target="_blank" rel="noopener" style="padding: 4px 12px" title="{{ _('every team: the recommended, the safest and the counter-switch four - a sheet to study or keep at hand; opens in the browser with its print dialog (Save as PDF)') }}">{{ _("Print / Save as PDF") }}</a>
+
+      {% set t1 = {'status': 'done', 'id': none} if r.t1 is defined and r.t1 else (t1sheet_for(jid) if t1sheet_for is defined and r.opponents|selectattr('brings')|list else none) %}
+      {% if t1 and t1.status == 'done' %}<span class="small muted">{{ _("turn-1 plays on the sheet") }}{% if t1.id %} · <a href="/job/{{ t1.id }}">{{ _("view") }}</a>{% endif %}</span>
+      {% elif t1 %}<a class="small" href="/job/{{ t1.id }}">{{ _("turn-1 plays: running") }}</a>
+      {% elif r.opponents|selectattr('brings')|list %}<form method="post" action="/t1sheet" style="display: inline"><input type="hidden" name="dd" value="{{ jid }}"><button class="btn alt" style="padding: 4px 12px" type="submit" title="{{ _('For the printed sheet: every team\'s turn 1 with your recommended four against theirs, played many times with search on both sides - which lines it picks and what happens. Takes a moment.') }}">{{ _("add turn-1 plays to the sheet") }}</button></form>{% endif %}{% endif %}
     </div>
   </div>
   {% if r.brings.best_answer is defined and r.brings.best_answer is not none %}<div class="stats">
@@ -124,7 +133,7 @@
     <div><div class="big" style="font-size:2rem">{{ fb.checked }}/{{ fb.teams }}</div><div class="small muted">{{ _("teams searched ✓") }}</div></div>
   </div>
   <ul class="defs muted">
-    <li>{{ _("<b>Both adapt</b>: your score when both sides pick their brings well - in Fast Mode games (searched cells ✓ excepted).")|safe }}</li>
+    <li>{{ _("<b>Both adapt</b>: your score when both sides pick their brings well - in games without search (searched cells ✓ excepted).")|safe }}</li>
     <li>{{ _("<b>As picked</b>: your usual four against their usual four.")|safe }}</li>
     <li>{{ _("<b>Countered</b>: your usual four against their best answer to it - how exploitable always bringing it is (* an answer no preview model lists).")|safe }}</li>
     <li>{{ _("<b>Recommended</b>: the four both-adapt play brings most.")|safe }}<br>{{ _("<b>Safest</b>: the four with the best worst case.")|safe }}<br>{{ _("<b>Worst case</b>: the shown four's lowest score over their brings.")|safe }}</li>
@@ -144,9 +153,9 @@
       {% set cs = counter_switch(b) %}
       <td class="num"><span class="bp-rec">{{ (b.rec_worst.value if b.rec_worst is defined else b.matrix[rec.row]|min)|pct }}{{ ck(b, rec.row, b.rec_worst.col if b.rec_worst is defined else none) }}</span><span class="bp-safe" hidden>{{ (b.safe_worst.value if b.safe_worst is defined else b.safest.value)|pct }}{{ ck(b, b.safest.row, b.safe_worst.col if b.safe_worst is defined else none) }}</span><span class="bp-sw" hidden>{% if cs.row is not none and cs.needed %}<b>{{ cs.value|pct }}</b>{{ ck(b, cs.row, cs.col) }} <span class="muted">({{ cs.rec_value|pct }})</span>{% else %}-{% endif %}</span></td>
       <td class="small"><div class="bp-rec">{{ four(rec) }}</div><div class="bp-safe" hidden>{{ four(sf) }}</div>
-        <div class="bp-sw" hidden>{% if not cs.needed %}<span class="muted">{{ _("not needed (worst case 50%+)") }}</span>{% elif cs.row is none %}<span class="muted">{{ _("none clearly better") }}</span>{% else %}{{ four(cs.mine) }}{% endif %}</div></td>
+        <div class="bp-sw" hidden>{% if not cs.needed %}<span class="muted">{{ _("not needed (worst case 50%+)") }}</span>{% elif cs.row is none %}<span class="muted">{{ _("none clearly better") }}</span>{% else %}{{ four(cs.mine) }}<div class="muted small">{{ _("if they bring {lead}, back {back}", lead=cs.answer.lead|names(' + '), back=cs.answer.back|names(' + ')) }}</div>{% endif %}</div></td>
       <td class="small" style="white-space: nowrap">{% if jid %}
-        <a href="/h2h?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("head-to-head deep") }}</a><br>
+        <a href="/h2h?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("head-to-head") }}</a><br>
         <a href="/preview?{{ {'dd': jid, 'opp': m.id}|urlencode }}">{{ _("preview advisor") }}</a><br>{% endif %}
         <a href="#mx-{{ m.id }}" onclick="document.getElementById('mx-{{ m.id }}').open = true">{{ _("the matrix ↓") }}</a></td></tr>
     {% endfor %}
@@ -191,7 +200,7 @@
 {% if r.luck %}{% set L = r.luck %}
 <div class="card">
   <h2>{{ _("Luck: how much your games ride on dice") }}</h2>
-  <p class="muted small">{{ _("{n} games, every chance roll replayed both ways · win-probability points per game", n=L.games) }} · <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search; searched cells carry a ✓') }}">{{ _("fast read") }}</span> {{ _("(Fast Mode probes, scored by the value head)") }}</p>
+  <p class="muted small">{{ _("{n} games, every chance roll replayed both ways · win-probability points per game", n=L.games) }} · <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search; searched cells carry a ✓') }}">{{ _("fast read") }}</span> {{ _("(probes without search, scored by the value head)") }}</p>
   <div class="stats">
     <div><div class="big" style="color:var(--leaf)">{{ pts(L.own_creates) }}</div><div class="small muted">{{ _("luck your team creates (its flinches, burns, drops, crits, Quick Claw)") }}</div></div>
     <div><div class="big" style="color:var(--blush)">{{ pts(L.own_carries) }}</div><div class="small muted">{{ _("luck it carries (its misses, full paralysis, confusion self-hits)") }}</div></div>

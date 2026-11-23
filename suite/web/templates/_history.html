@@ -9,10 +9,11 @@
     <tr><th>{{ _("when") }}</th><th>{{ _("teams") }}</th><th></th></tr>
     {% for h in history %}
     <tr>
-      <td class="small" style="white-space: nowrap">{% if h.fav %}<span title="{{ _('starred') }}" style="color: var(--sun, #e0a800)">★</span> {% endif %}{{ h.created|ago if h.created else '' }}{% if h.status not in ('done',) %}<br><span class="muted">{{ _(h.status) }}</span>{% endif %}</td>
+      <td class="small" style="white-space: nowrap">{% if h.fav %}<span title="{{ _('starred') }}" style="color: var(--sun, #e0a800)">★</span> {% endif %}{{ h.created|ago if h.created else '' }}{% if h.took is not none %}<br><span class="muted">{{ _("took {t}", t=h.took|took) }}</span>{% endif %}{% if h.status not in ('done',) %}<br><span class="muted">{{ _(h.status) }}</span>{% endif %}</td>
       <td>{% if h.fav and h.fav.note %}<div><b>{{ h.fav.note }}</b></div>{% endif %}{% for t in h.teams %}<div class="small"><b>{{ _(t.label) }}</b>{% if t.id %} <span class="muted">{{ t.id }}</span>{% endif %}:
           {% for s in t.species %}{{ s | dex('species') }}{{ ' · ' if not loop.last }}{% else %}<span class="muted">({{ _("no team") }})</span>{% endfor %}</div>{% endfor %}
         {% if h.summary %}<div class="small muted">{{ h.summary }}</div>{% endif %}
+        {% if h.model %}<div class="small muted">{{ _("model") }}: {{ h.model }}</div>{% endif %}
         {% if h.params.replay %}<div class="small muted" style="word-break: break-all">{{ h.params.replay|replay_label }}{% if h.params.turn %} · {{ _("turn {turn}", turn=h.params.turn) }}{% endif %}</div>{% endif %}</td>
       <td class="small" style="white-space: nowrap">{% if h.status == 'done' %}<a href="/job/{{ h.id }}">{{ _("result") }}</a> · {% elif h.status in ('queued', 'running') %}<a href="/job/{{ h.id }}"><b>{{ _("open") }}</b></a> <span class="muted">({{ _("progress, cancel") }})</span> · {% endif %}<a href="?from={{ h.id }}">{{ _("use again") }}</a>{% if can_swap %} · <a href="?from={{ h.id }}&amp;swap=1">{{ _("swap sides") }}</a>{% endif %}</td>
     </tr>
@@ -28,8 +29,16 @@
   const p = JSON.parse(document.getElementById("prefill").textContent);
   const form = document.querySelector("main form");
   if (!form) return;
+  const fixed = form.querySelector("[data-fixed]");
+  const unsearched = fixed && (p.deep === "0" || p.deep === "" || p.mode === "quick" || p.mode === "fast" || p.fast === "1" || p.raw === "1" || p.depth === "fast");
   form.querySelectorAll("[name]").forEach(el => {
-    if (el.type === "checkbox") { if (p._checks === undefined && form.querySelector('[name="_checks"]')) return;
+    if (el.hasAttribute("data-fixed")) return;
+    if (unsearched && el.name === "games") return;
+    if (el.type === "checkbox") {
+
+
+
+      if (p._checks === undefined && form.querySelector('[name="_checks"]') && (el.hasAttribute("data-search") || form.action.endsWith("/h2h"))) return;
       el.checked = p[el.name] !== undefined && p[el.name] !== ""; return; }
     if (el.type === "radio") { if (p[el.name] !== undefined) el.checked = el.value === p[el.name]; return; }
     if (p[el.name] !== undefined) el.value = p[el.name];

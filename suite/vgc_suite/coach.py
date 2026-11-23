@@ -93,7 +93,7 @@ def read_turn(lines: list[str], side: str, turn: int, agent, ls, ckpt: str, n: i
                 ls.rng, ls.np_rng = random.Random(sd), np.random.default_rng(sd)
                 try:
                     ls.choose(d.tracker, tracked_request(d, side), d.sheets[side], d.sheets[foe], d.bring, d.masks, d.ctx, None, None,
-                              reply_temp=1.0, arm=live_arm(), **closed_world(d, foe))
+                              reply_temp=1.0, arm=live_arm("buddy"), **closed_world(d, foe))
                 except Exception as e:
                     print(f"coach: turn {turn} without the search ({type(e).__name__}: {str(e)[:120]})", flush=True)
                     break

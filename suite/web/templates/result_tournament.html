@@ -10,7 +10,7 @@
 {% macro player(pid) %}{{ _("Player {n}", n=pid + 1) }}{% endmacro %}
 {% set c = r.config %}
 <div class="card">
-  <h2>{{ _("{n} players", n=r.players) }} · {{ _("bucket {name}", name=r.bucket) }} · {{ _("Search Mode") if r.mode == 'search' else _("Fast Mode") }}</h2>
+  <h2>{{ _("{n} players", n=r.players) }} · {{ _("bucket {name}", name=r.bucket) }} · {{ _("Search Mode") if r.mode == 'search' else _("No-Search Mode") }}</h2>
   <p class="small muted">{{ r.format_name }} · {{ _("model {model}", model=r.model) }} · {{ _("seed {seed}", seed=r.seed) }} · {{ _("{n} games", n=r.games) }} ·
     {{ _("{n} Swiss rounds", n=c.phase1_rounds) }}{% if c.phase2_rounds %}, {{ _("then {n} more for the {players} players with {points} match points or more", n=c.phase2_rounds, players=r.advanced, points=c.advance_points) }}{% endif %},
     {% if c.cut %}{{ _("top cut of {n}", n=c.cut_size) }}{% else %}{{ _("no top cut") }}{% endif %}{% if c.drop_losses %}, {{ _("players dropped at X-{n}", n=c.drop_losses) }}{% endif %}</p>
