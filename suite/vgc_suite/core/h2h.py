@@ -346,7 +346,9 @@ def _pair(names: list[str], idx) -> str:
     return " + ".join(sorted(names[i] for i in idx))
 
 
-def summarise(log: dict, a: list[dict], b: list[dict]) -> dict:
+def summarise(log: dict, a: list[dict], b: list[dict], plan_pairs: list[tuple[str, str]] = ()) -> dict:
+
+
 
     N = len(log["result"])
     rows = np.arange(N)
@@ -389,9 +391,13 @@ def summarise(log: dict, a: list[dict], b: list[dict]) -> dict:
 
     plans = []
     ok = log["has_t1"].astype(bool)
-    for m in matchups[:TOP_MATCHUPS]:
+    top_pairs = [(m["a"], m["b"]) for m in matchups[:TOP_MATCHUPS]]
+    want = list(top_pairs)
+    want += [x for x in dict.fromkeys(tuple(x) for x in plan_pairs) if x not in want]
+    for x, y in want:
+        m = {"a": x, "b": y, **rec((la == x) & (lb == y))}
         sel = (la == m["a"]) & (lb == m["b"]) & ok
-        if sel.sum() < 20:
+        if sel.sum() < (20 if (x, y) in top_pairs else 10):
             continue
         sides = {}
         for s, o in (("a", "b"), ("b", "a")):
@@ -506,7 +512,10 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
                 prev_four[lead[side][prev]][f"{four[side][prev][0]}|{four[side][prev][1]}"] += 1
                 by_game[str(int(log["game_no"][cur]))][k].append(x)
         after[side] = {k: _tally(v) for k, v in acc.items() if v}
-        top = sorted(by_lead, key=lambda L: -(len(by_lead[L]["won"]) + len(by_lead[L]["lost"])))[:2]
+
+
+        n_g1 = {L: len(by_gl[("2", L)]["won"]) + len(by_gl[("2", L)]["lost"]) for L in by_lead}
+        top = sorted(by_lead, key=lambda L: (-n_g1[L], -(len(by_lead[L]["won"]) + len(by_lead[L]["lost"]))))[:2]
         after_lead[side] = [{"lead": L.split(" + "), **({"four": {"lead": f.split("|")[0].split(" + "), "back": f.split("|")[1].split(" + ")}}
                                                    if (f := (prev_four[L].most_common(1) or [(None, 0)])[0][0]) else {}),
                              **{k: _tally(v) for k, v in by_lead[L].items() if v}} for L in top]
@@ -516,7 +525,7 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
         after_game[side] = {g: {k: _tally(v) for k, v in d.items() if v} for g, d in by_game.items()}
     return {"series": len(s), "score": round(float(s.mean()), 3) if len(s) else None, "ci": _ci(float(s.mean()), len(s)) if len(s) else None,
             "to_g3": round(to_g3 / len(s), 3) if len(s) else None, "games": games, "changes": changes, "after": after,
-            "after_lead": after_lead, "after_game": after_game, "after_game_lead": after_game_lead,
+            "after_lead": after_lead, "after_lead_by": "game1", "after_game": after_game, "after_game_lead": after_game_lead,
             "scorelines": {k: round(lines[k] / max(1, sum(lines.values())), 3) for k in ("2-0", "2-1", "1-2", "0-2")}}
 
 
@@ -595,9 +604,12 @@ def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: i
         mixes = [_mix([o["bring"] for o in matrix["my_options"]], r, mm @ c),
                  _mix([o["bring"] for o in matrix["their_options"]], c, 1 - r @ mm)]
     log = play_h2h(Agent(str(ckpt), dev), [a, b], games, seed, dev, bring_temp, deep, bo3, progress, fmt=efmt, brings=mixes)
-    rep = summarise(log, a, b)
+    b3 = summarise_bo3(log, a, b) if bo3 else None
+    leads = [(" + ".join(sorted(g["fours_a"][0]["lead"])), " + ".join(sorted(g["fours_b"][0]["lead"]))) for g in (b3 or {}).get("games") or []
+             if g.get("fours_a") and g.get("fours_b")]
+    rep = summarise(log, a, b, plan_pairs=leads)
     if bo3:
-        rep["bo3"] = summarise_bo3(log, a, b)
+        rep["bo3"] = b3
 
     rep.update(model=ckpt.name, bring_temp=bring_temp if mixes is None else 1.0, deep=deep, ids={"a": ids[0], "b": ids[1]},
                species={"a": [s["species"] for s in a], "b": [s["species"] for s in b]}, format=get_format(fmt).id, format_name=get_format(fmt).short,

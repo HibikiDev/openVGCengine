@@ -301,7 +301,9 @@ class PolicyNet(nn.Module):
         ids = ids.clamp(0, ve.MOVE_VOCAB - 1)
         return self.move(ids) + self.move_feat(self.move_dex[ids])
 
-    def encode(self, field, mon_ids, mon_features, history, bring, calc=None) -> _State:
+    def encode(self, field, mon_ids, mon_features, history, bring, calc=None, value_only: bool = False) -> "_State | torch.Tensor":
+
+
         if calc is None and getattr(self, "needs_calc", False):
 
 
@@ -344,6 +346,8 @@ class PolicyNet(nn.Module):
             calc_mt = self.calc_my(c[:, :CALC_MY].reshape(-1, 2, 4, 4, 7))
             th = self.calc_threat(c[:, CALC_MY : CALC_MY + CALC_THREAT].reshape(-1, 2, 4, 2, 2))
             calc_th = torch.cat([th, torch.zeros_like(th)], 3)
+        if value_only:
+            return self.value(summary).squeeze(-1)
         mon_x = x[:, 1 : 1 + ve.MON_TOKENS]
         r = ve.ROSTER_SIZE
         my_idx, my_ok = _active(mon_features[:, :r])
@@ -460,7 +464,7 @@ class PolicyNet(nn.Module):
                 "logits": torch.stack([l0, l1], 1), "mega_logits": torch.stack([mg0, mg1], 1)}
 
     def values(self, field, mon_ids, mon_features, history, bring, calc=None):
-        return self.encode(field, mon_ids, mon_features, history, bring, calc).value
+        return self.encode(field, mon_ids, mon_features, history, bring, calc, value_only=True)
 
     def opponent_logits(self, field, mon_ids, mon_features, history, bring, calc=None):
 

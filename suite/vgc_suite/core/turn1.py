@@ -23,7 +23,9 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .h2h_examples import LOCAL_PORT, ensure_local_server
+from vgc_trainer import i18n
+
+from .h2h_examples import LOCAL_PORT, challenge_gap, ensure_local_server, start_game
 
 
 
@@ -95,7 +97,7 @@ def _search_rows(trace: list[dict]) -> tuple[list | None, list[str] | None]:
 
 
 async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=False, force=(None, None), policy=(False, False),
-                fmt: str | None = None) -> list[dict]:
+                fmt: str | None = None, tick=None) -> list[dict]:
     from vgc_suite.formats import CURRENT, FORMATS, engine
     from vgc_trainer.showdown.agent import Agent
     from vgc_trainer.showdown.buddy_client import BuddyClient
@@ -123,19 +125,12 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
     ca, cb = clients
     await ca.connect()
     await cb.connect()
-    out, last = [], -1e9
+    out, pace = [], {"gap": challenge_gap(port), "last": -1e9}
     try:
         for g in range(n):
-            wait = 10.5 - (time.monotonic() - last)
-            if wait > 0:
-                await asyncio.sleep(wait)
-            last = time.monotonic()
-            accept = asyncio.get_running_loop().create_task(cb.accept_one(timeout=40))
             try:
-                battle_a = await ca.challenge(cb.username)
-                battle_b = await accept
+                battle_a, battle_b = await start_game(ca, cb, pace)
             except (RuntimeError, asyncio.TimeoutError) as e:
-                accept.cancel()
                 out.append({"error": f"sample {g + 1} did not start: {e}"})
                 if "rejected" in str(e):
                     break
@@ -150,6 +145,8 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
                         "game": g + 1})
             await ca.leave(battle_a)
             await cb.leave(battle_b)
+            if tick is not None:
+                tick()
     finally:
         for c in clients:
             try:
@@ -160,10 +157,23 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
 
 
 async def _run(a, b, bring_a, bring_b, ckpt, n, device, seed, port, pairs, full=False, force=(None, None), policy=(False, False),
-               fmt: str | None = None) -> list[dict]:
+               fmt: str | None = None, progress=None) -> list[dict]:
     tag = f"{random.Random(seed + time.time_ns()).randrange(100000):05d}"
     per = [n // pairs + (1 if i < n % pairs else 0) for i in range(pairs)]
-    jobs = [_pair(a, b, bring_a, bring_b, ckpt, k, device, seed + 101 * i, port, f"{tag}{i}", full, force, policy, fmt)
+
+
+    done = [0]
+
+    def tick() -> None:
+        done[0] += 1
+        say(done[0])
+
+    def say(k: int) -> None:
+        if progress is not None:
+            progress(i18n.t("Game {n} of {total}", n=min(k + 1, n), total=n) if full
+                     else i18n.t("Turn-1 sample {n} of {total}", n=min(k + 1, n), total=n), k, n, "turn1")
+    say(0)
+    jobs = [_pair(a, b, bring_a, bring_b, ckpt, k, device, seed + 101 * i, port, f"{tag}{i}", full, force, policy, fmt, tick)
             for i, k in enumerate(per) if k]
     out = []
     for part in await asyncio.gather(*jobs):
@@ -177,7 +187,8 @@ def _mean(v: list[float]) -> int:
 
 def turn1_lab(a: list[dict], b: list[dict], bring_a: list[int], bring_b: list[int], ckpt: Path, n: int = 12, device: str = "cpu",
               seed: int = 0, port: int = LOCAL_PORT, pairs: int = 2, full: bool = False, force_a=None, force_b=None,
-              policy_a: bool = False, policy_b: bool = False, fmt: str | None = None) -> dict:
+              policy_a: bool = False, policy_b: bool = False, fmt: str | None = None, progress=None) -> dict:
+
 
 
     from .bundle import live_arm
@@ -187,7 +198,7 @@ def turn1_lab(a: list[dict], b: list[dict], bring_a: list[int], bring_b: list[in
         return {"error": f"turn-1 samples unavailable: {missing}"}
     try:
         games = asyncio.run(asyncio.wait_for(_run(a, b, bring_a, bring_b, ckpt, n, device, seed, port, pairs, full, (force_a, force_b),
-                                                  (policy_a, policy_b), fmt),
+                                                  (policy_a, policy_b), fmt, progress),
                                              (300 + n * 300) if full else (120 + n * 60)))
     except Exception as e:
         return {"error": f"turn-1 samples unavailable ({type(e).__name__}: {e}) - is the local Showdown server running?"}

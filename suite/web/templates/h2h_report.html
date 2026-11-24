@@ -208,17 +208,23 @@
     } catch (e) { fontCss = ""; }
     return fontCss;
   };
-  const inline = (from, to) => {
-    const cs = getComputedStyle(from);
+  // (11-23, the prediction card's copy came out misaligned: computed widths / heights frozen on every element made anything that
+  // re-wrapped overlap - sizes now left to layout except images, the shot's width and sizes the page set itself)
+  const SIZE = new Set(["width", "height", "inline-size", "block-size"]);
+  const inline = (from, to, keep) => {
+    const cs = getComputedStyle(from), fixed = keep || from.tagName === "IMG";
     let s = "";
-    for (const k of cs) s += `${k}:${cs.getPropertyValue(k)};`;
+    for (const k of cs) {
+      if (SIZE.has(k) && !fixed) { if (from.style.getPropertyValue(k)) s += `${k}:${from.style.getPropertyValue(k)};`; continue; }
+      s += `${k}:${cs.getPropertyValue(k)};`;
+    }
     to.setAttribute("style", s);
-    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i]));
+    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i], false));
   };
   const shot = async el => {
     const r = el.getBoundingClientRect(), w = Math.ceil(r.width), h = Math.ceil(r.height);
     const clone = el.cloneNode(true);
-    inline(el, clone);
+    inline(el, clone, true);
     clone.style.margin = "0";
     await Promise.all([...clone.querySelectorAll("img")].map(async im => { im.removeAttribute("loading"); im.src = await toData(im.src); }));
     const css = (await fonts()).replace(/</g, "\\3c ");

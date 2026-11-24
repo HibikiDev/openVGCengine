@@ -28,6 +28,45 @@ def ensure_local_server(port: int = LOCAL_PORT) -> str | None:
         return None
     from vgc_suite import buddy
     return buddy.start_server(ROOT)
+CHALLENGE_GAP = 10.5
+_THROTTLED = "less than 10 seconds after your last challenge"
+
+
+def challenge_gap(port: int = LOCAL_PORT) -> float:
+
+
+
+
+    import re
+    from vgc_suite import buddy
+    try:
+        cfg = (ROOT / buddy.SERVER["dir"] / "config/config.js").read_text(encoding="utf8")
+    except OSError:
+        return CHALLENGE_GAP
+    return 0.0 if re.search(r"^exports\.nothrottle = true;", cfg, re.M) else CHALLENGE_GAP
+
+
+async def start_game(ca, cb, pace: dict):
+
+
+
+    for attempt in (0, 1):
+        wait = pace["gap"] - (time.monotonic() - pace["last"])
+        if wait > 0:
+            await asyncio.sleep(wait)
+        pace["last"] = time.monotonic()
+        accept = asyncio.get_running_loop().create_task(cb.accept_one(timeout=40))
+        try:
+            battle_a = await ca.challenge(cb.username)
+            return battle_a, await accept
+        except (RuntimeError, asyncio.TimeoutError) as e:
+            accept.cancel()
+            if attempt == 0 and pace["gap"] < CHALLENGE_GAP and _THROTTLED in str(e):
+                pace["gap"] = CHALLENGE_GAP
+                continue
+            raise
+
+
 BC_POLICY = None
 PREVIEW_HEAD = None
 
@@ -75,7 +114,7 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
     await ca.connect()
     await cb.connect()
     out = []
-    last = -1e9
+    pace = {"gap": challenge_gap(port), "last": -1e9}
 
     if mixes is not None:
         from vgc_trainer.showdown.sheets import lead_rule_v3
@@ -94,16 +133,9 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
             if progress is not None:
                 progress(i18n.t("Example series {n} of {total}", n=g + 1, total=n) if bo3
                          else i18n.t("Example game {n} of {total}", n=g + 1, total=n), g, n, "examples")
-            wait = 10.5 - (time.monotonic() - last)
-            if wait > 0:
-                await asyncio.sleep(wait)
-            last = time.monotonic()
-            accept = asyncio.get_running_loop().create_task(cb.accept_one(timeout=40))
             try:
-                battle_a = await ca.challenge(cb.username)
-                battle_b = await accept
+                battle_a, battle_b = await start_game(ca, cb, pace)
             except (RuntimeError, asyncio.TimeoutError) as e:
-                accept.cancel()
                 out.append({"error": f"game {g + 1} did not start: {e}"})
                 if "rejected" in str(e):
                     break

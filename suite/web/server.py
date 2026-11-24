@@ -407,6 +407,16 @@ class Jobs:
                     CALC_ON.reset(calc_token)
             job["finished"] = time.time()
             (JOB_DIR / f"{jid}.json").write_text(json.dumps(job, indent=1, default=str), encoding="utf8")
+            if self.q.empty():
+
+
+                try:
+                    from vgc_trainer import gpu_lock
+                    from vgc_trainer.amp import free_memory
+                    with gpu_lock.section():
+                        free_memory()
+                except Exception:
+                    pass
 
 
 
@@ -565,7 +575,7 @@ class Jobs:
         oa, ai = _turn1_bring(params, "a", r["my_options"], a)
         ob, bi = _turn1_bring(params, "b", r["their_options"], b)
         rep = turn1_lab(a, b, oa["bring"], ob["bring"], newest_checkpoint(), n=_int(params, "n", 12, LIMITS["turn1_n"]),
-                        device=self.device, full=params.get("full") == "1", fmt=fmt)
+                        device=self.device, full=params.get("full") == "1", fmt=fmt, progress=self._progress)
         if "error" in rep:
             return rep
         names = r.get("names") or {"a": "Team A", "b": "Team B"}
@@ -839,7 +849,7 @@ class Jobs:
         fb = _with_turn2(params, "b", names_b, ob["bring"], fb)
         rep = turn1_lab(a, b, oa["bring"], ob["bring"], newest_checkpoint(), n=_int(params, "n", 8, LIMITS["turn1_n"]),
                         device=self.device, full=params.get("full") == "1", force_a=fa, force_b=fb,
-                        policy_a=params.get("pa") == "1", policy_b=params.get("pb") == "1", fmt=fmt)
+                        policy_a=params.get("pa") == "1", policy_b=params.get("pb") == "1", fmt=fmt, progress=self._progress)
         if "error" in rep:
             return rep
         names = {s: (params.get(f"name_{s}") or "").strip()[:40] or d for s, d in (("a", "Team A"), ("b", "Team B"))}

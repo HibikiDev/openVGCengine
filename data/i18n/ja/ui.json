@@ -724,7 +724,7 @@
 		"ja": "レポート用の1ターン目：対戦{n}",
 		"reviewed": false,
 		"where": [
-			"suite/vgc_suite/core/h2h.py:544"
+			"suite/vgc_suite/core/h2h.py:553"
 		]
 	},
 	"Example series {n} of {total}": {
@@ -2419,6 +2419,20 @@
 			"suite/vgc_suite/core/teams.py:76"
 		]
 	},
+	"Game {n} of {total}": {
+		"ja": "対戦 {n}/{total}",
+		"reviewed": false,
+		"where": [
+			"suite/vgc_suite/core/turn1.py:180"
+		]
+	},
+	"Turn-1 sample {n} of {total}": {
+		"ja": "1ターン目のサンプル {n}/{total}",
+		"reviewed": false,
+		"where": [
+			"suite/vgc_suite/core/turn1.py:181"
+		]
+	},
 	"\"brought\" and \"led\" are shares of the recommended mix, not counts of what the bot chose": {
 		"ja": "「{t:bring}」と「{t:lead}」はおすすめの配分に占める割合で、ボットが実際に選んだ回数ではありません",
 		"reviewed": false,
@@ -3598,7 +3612,7 @@
 		"reviewed": false,
 		"where": [
 			"suite/web/templates/_brings_summary.html:7",
-			"suite/web/templates/_h2h_summary.html:52",
+			"suite/web/templates/_h2h_summary.html:53",
 			"suite/web/templates/_sixth_result.html:26"
 		]
 	},
@@ -3693,7 +3707,7 @@
 		"reviewed": false,
 		"where": [
 			"suite/web/templates/_dd_field.html:15",
-			"suite/web/templates/base.html:25",
+			"suite/web/templates/base.html:32",
 			"suite/web/templates/spreads.html:22"
 		]
 	},
@@ -3842,19 +3856,26 @@
 			"suite/web/templates/_format_pick.html:16"
 		]
 	},
+	"copied": {
+		"ja": "コピーしました",
+		"reviewed": false,
+		"where": [
+			"suite/web/templates/_h2h_summary.html:125"
+		]
+	},
 	"saved": {
 		"ja": "保存しました",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:103"
+			"suite/web/templates/_h2h_summary.html:129"
 		]
 	},
 	"could not make the image": {
 		"ja": "画像を作れませんでした",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:106",
-			"suite/web/templates/h2h_report.html:251"
+			"suite/web/templates/_h2h_summary.html:132",
+			"suite/web/templates/h2h_report.html:257"
 		]
 	},
 	"Prediction": {
@@ -3884,7 +3905,7 @@
 		"where": [
 			"suite/web/templates/_h2h_summary.html:21",
 			"suite/web/templates/_h2h_summary.html:39",
-			"suite/web/templates/_h2h_summary.html:52"
+			"suite/web/templates/_h2h_summary.html:53"
 		]
 	},
 	"95%: {lo}–{hi}": {
@@ -3951,14 +3972,21 @@
 		"ja": "{t:lead}：",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:47"
+			"suite/web/templates/_h2h_summary.html:48"
+		]
+	},
+	"opening with": {
+		"ja": "1戦目の{t:lead}：",
+		"reviewed": false,
+		"where": [
+			"suite/web/templates/_h2h_summary.html:48"
 		]
 	},
 	"after a loss": {
 		"ja": "負けた後",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:48",
+			"suite/web/templates/_h2h_summary.html:49",
 			"suite/web/templates/h2h_report.html:181"
 		]
 	},
@@ -3966,21 +3994,21 @@
 		"ja": "続投 {pct}、それ以外は",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:48"
+			"suite/web/templates/_h2h_summary.html:49"
 		]
 	},
 	"switches to": {
 		"ja": "{t:bring}を変更：",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:48"
+			"suite/web/templates/_h2h_summary.html:49"
 		]
 	},
 	"after a win": {
 		"ja": "勝った後",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:49",
+			"suite/web/templates/_h2h_summary.html:50",
 			"suite/web/templates/h2h_report.html:183"
 		]
 	},
@@ -3988,35 +4016,35 @@
 		"ja": "必ず続投",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:49"
+			"suite/web/templates/_h2h_summary.html:50"
 		]
 	},
 	"keeps it {pct}": {
 		"ja": "続投 {pct}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:49"
+			"suite/web/templates/_h2h_summary.html:50"
 		]
 	},
 	"How each side adjusts between games is shown for runs from 22 Nov on - run this matchup again to see it.": {
 		"ja": "試合間の各側の調整は11月22日以降の実行で表示されます。表示するには、この対面をもう一度実行してください。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:50"
+			"suite/web/templates/_h2h_summary.html:51"
 		]
 	},
 	"settles around {pct} for {name}": {
 		"ja": "{name}の勝率は約{pct}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:53"
+			"suite/web/templates/_h2h_summary.html:54"
 		]
 	},
 	"No-Search Mode": {
 		"ja": "{t:search}なしモード",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:54",
+			"suite/web/templates/_h2h_summary.html:55",
 			"suite/web/templates/brings_print.html:46",
 			"suite/web/templates/result_tournament.html:13"
 		]
@@ -4025,7 +4053,7 @@
 		"ja": "{t:search}モード",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:54",
+			"suite/web/templates/_h2h_summary.html:55",
 			"suite/web/templates/fieldplay.html:33",
 			"suite/web/templates/result_tournament.html:13"
 		]
@@ -4034,14 +4062,7 @@
 		"ja": "ボットが両チームを操作（{mode}）：人間同士の対戦ではなく、ボットがこの対面をどう戦うかです。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/_h2h_summary.html:54"
-		]
-	},
-	"copied": {
-		"ja": "コピーしました",
-		"reviewed": false,
-		"where": [
-			"suite/web/templates/_h2h_summary.html:99"
+			"suite/web/templates/_h2h_summary.html:55"
 		]
 	},
 	"error": {
@@ -4949,7 +4970,7 @@
 		"reviewed": false,
 		"where": [
 			"suite/web/templates/about.html:19",
-			"suite/web/templates/base.html:52"
+			"suite/web/templates/base.html:59"
 		]
 	},
 	"About": {
@@ -5272,11 +5293,27 @@
 			"suite/web/templates/analyze.html:8"
 		]
 	},
+	"Go back": {
+		"ja": "戻る",
+		"reviewed": false,
+		"where": [
+			"suite/web/templates/base.html:19",
+			"suite/web/templates/base.html:19"
+		]
+	},
+	"Go forward": {
+		"ja": "進む",
+		"reviewed": false,
+		"where": [
+			"suite/web/templates/base.html:19",
+			"suite/web/templates/base.html:19"
+		]
+	},
 	"Team Lab": {
 		"ja": "{t:team_lab}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:21",
+			"suite/web/templates/base.html:28",
 			"suite/web/templates/index.html:14"
 		]
 	},
@@ -5284,7 +5321,7 @@
 		"ja": "{t:battle_lab}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:22",
+			"suite/web/templates/base.html:29",
 			"suite/web/templates/index.html:16"
 		]
 	},
@@ -5292,7 +5329,7 @@
 		"ja": "{t:replays}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:23",
+			"suite/web/templates/base.html:30",
 			"suite/web/templates/index.html:18"
 		]
 	},
@@ -5300,7 +5337,7 @@
 		"ja": "{t:buddy}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:24",
+			"suite/web/templates/base.html:31",
 			"suite/web/templates/buddy_session.html:2"
 		]
 	},
@@ -5308,7 +5345,7 @@
 		"ja": "1体入れ替え",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/slot.html:2",
 			"suite/web/templates/slot.html:6"
 		]
@@ -5317,7 +5354,7 @@
 		"ja": "架空の大会",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/tournament.html:2",
 			"suite/web/templates/tournament.html:7"
 		]
@@ -5326,7 +5363,7 @@
 		"ja": "{t:h2h}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/h2h.html:2",
 			"suite/web/templates/h2h.html:6"
 		]
@@ -5335,7 +5372,7 @@
 		"ja": "{t:line_crawler}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/crawler.html:2",
 			"suite/web/templates/crawler.html:5"
 		]
@@ -5344,7 +5381,7 @@
 		"ja": "{t:playout}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/playout.html:2",
 			"suite/web/templates/playout.html:5"
 		]
@@ -5353,7 +5390,7 @@
 		"ja": "{t:preview_advisor}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/preview.html:2",
 			"suite/web/templates/preview.html:6"
 		]
@@ -5362,7 +5399,7 @@
 		"ja": "{t:fieldplay}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/fieldplay.html:2",
 			"suite/web/templates/fieldplay.html:5"
 		]
@@ -5371,7 +5408,7 @@
 		"ja": "{t:deep_dive}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/validate.html:2",
 			"suite/web/templates/validate.html:5"
 		]
@@ -5380,7 +5417,7 @@
 		"ja": "配分調整",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:38",
+			"suite/web/templates/base.html:45",
 			"suite/web/templates/result_spreads.html:16",
 			"suite/web/templates/spreads.html:2"
 		]
@@ -5389,175 +5426,175 @@
 		"ja": "{t:analyzer}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:39"
+			"suite/web/templates/base.html:46"
 		]
 	},
 	"clear replay": {
 		"ja": "リプレイをクリア",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:41"
+			"suite/web/templates/base.html:48"
 		]
 	},
 	"clear team": {
 		"ja": "チームをクリア",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:41"
+			"suite/web/templates/base.html:48"
 		]
 	},
 	"clear teams": {
 		"ja": "チームをクリア",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:41"
+			"suite/web/templates/base.html:48"
 		]
 	},
 	"<b>Running on the CPU</b> &middot; no GPU the tools can use was found, so runs here use No-Search Mode (the model's first read, without search) unless you tick Search Mode, which is much slower on the CPU.": {
 		"ja": "<b>CPUで動作中</b> &middot; ツールが使えるGPUが見つかりませんでした。{t:search}モードにチェックを入れない限り、ここでの実行は{t:search}なしモード（{t:search}を使わないモデルの一次判断）になります。{t:search}モードはCPUではかなり遅くなります。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:42"
+			"suite/web/templates/base.html:49"
 		]
 	},
 	"<b>Running in your browser</b> &middot; this PC doesn't have Microsoft's Edge WebView2 Runtime, so openVGCengine opened here instead of in its own window (installing the runtime brings the window back). Closing every tab closes the app after a while; to close it now:": {
 		"ja": "<b>ブラウザで動作中</b> &middot; このPCにはMicrosoftのEdge WebView2ランタイムがないため、openVGCengineは専用のウィンドウではなくここで開きました（ランタイムをインストールするとウィンドウに戻ります）。タブをすべて閉じると、しばらくしてアプリも終了します。今すぐ終了するには：",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:44"
+			"suite/web/templates/base.html:51"
 		]
 	},
 	"Close the app": {
 		"ja": "アプリを終了",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:44"
+			"suite/web/templates/base.html:51"
 		]
 	},
 	"Status, results and history still work; new runs and the Line Crawler wait until it's done.": {
 		"ja": "状況・結果・履歴はそのまま見られます。新しい実行と{t:line_crawler}は、処理が終わるまで待機します。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:45"
+			"suite/web/templates/base.html:52"
 		]
 	},
 	"Tools paused": {
 		"ja": "ツール一時停止中",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:45"
+			"suite/web/templates/base.html:52"
 		]
 	},
 	"this PC is busy:": {
 		"ja": "このPCは処理中です：",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:45"
+			"suite/web/templates/base.html:52"
 		]
 	},
 	"until about {time}": {
 		"ja": "{time}ごろまで",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:45"
+			"suite/web/templates/base.html:52"
 		]
 	},
 	"You can close this tab. Start the app again to keep going.": {
 		"ja": "このタブは閉じてかまいません。続けるにはアプリをもう一度起動してください。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:47"
+			"suite/web/templates/base.html:54"
 		]
 	},
 	"openVGCengine has closed": {
 		"ja": "openVGCengineは終了しました",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:47"
+			"suite/web/templates/base.html:54"
 		]
 	},
 	"Back home": {
 		"ja": "ホームに戻る",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:48"
+			"suite/web/templates/base.html:55"
 		]
 	},
 	"Hmm, nothing here": {
 		"ja": "ここには何もありません",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:48"
+			"suite/web/templates/base.html:55"
 		]
 	},
 	"That result doesn't exist (any more).": {
 		"ja": "その結果は存在しません（削除された可能性があります）。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:48"
+			"suite/web/templates/base.html:55"
 		]
 	},
 	"Everything here is the model's view from self-play, not a verdict": {
 		"ja": "表示はすべて自己対戦で学習したモデルの見方であり、正解ではありません",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:51"
+			"suite/web/templates/base.html:58"
 		]
 	},
 	"About & updates": {
 		"ja": "このアプリについて・アップデート",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:52"
+			"suite/web/templates/base.html:59"
 		]
 	},
 	"openVGCengine has closed. Start the app again to keep going.": {
 		"ja": "openVGCengineは終了しました。続けるにはアプリをもう一度起動してください。",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:57"
+			"suite/web/templates/base.html:64"
 		]
 	},
 	"fill from a bucket…": {
 		"ja": "{t:buckets}から入力…",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:61"
+			"suite/web/templates/base.html:68"
 		]
 	},
 	"the whole bucket (a team drawn per game)": {
 		"ja": "リスト全体（対戦ごとに1チームを抽選）",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:62"
+			"suite/web/templates/base.html:69"
 		]
 	},
 	"Pokémon icons: {mode}": {
 		"ja": "ポケモンのアイコン：{mode}",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:63"
+			"suite/web/templates/base.html:70"
 		]
 	},
 	"icons only": {
 		"ja": "アイコンのみ",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:63"
+			"suite/web/templates/base.html:70"
 		]
 	},
 	"icons with names": {
 		"ja": "アイコンと名前",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:64"
+			"suite/web/templates/base.html:71"
 		]
 	},
 	"off": {
 		"ja": "オフ",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:64",
+			"suite/web/templates/base.html:71",
 			"suite/web/templates/buddy.html:57",
 			"suite/web/templates/buddy.html:70"
 		]
@@ -5566,21 +5603,21 @@
 		"ja": "コピーしました",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:69"
+			"suite/web/templates/base.html:76"
 		]
 	},
 	"Select + copy by hand": {
 		"ja": "選択して手動でコピーしてください",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:69"
+			"suite/web/templates/base.html:76"
 		]
 	},
 	"sort": {
 		"ja": "並べ替え",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/base.html:85"
+			"suite/web/templates/base.html:92"
 		]
 	},
 	"their recommended": {
@@ -8507,14 +8544,14 @@
 		"ja": "✓ コピーしました",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/h2h_report.html:243"
+			"suite/web/templates/h2h_report.html:249"
 		]
 	},
 	"✓ saved": {
 		"ja": "✓ 保存しました",
 		"reviewed": false,
 		"where": [
-			"suite/web/templates/h2h_report.html:249"
+			"suite/web/templates/h2h_report.html:255"
 		]
 	},
 	"report": {
@@ -13953,6 +13990,14 @@
 		"reviewed": false,
 		"where": [
 			"suite/web/templates/_dd_field.html:36"
+		]
+	},
+	"Forward": {
+		"ja": "進む",
+		"reviewed": false,
+		"where": [
+			"suite/web/templates/base.html:17",
+			"suite/web/templates/base.html:17"
 		]
 	},
 	"From the open team sheet in the log. EVs are the bot's guess (open sheets don't show EVs): the most common spread for that species and nature among real tournament pastes and sheets - what the bot's search assumed, not the real spread.": {

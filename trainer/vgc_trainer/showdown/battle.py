@@ -614,6 +614,9 @@ class Battle:
                     self.errors.append("counter-bring: " + traceback.format_exc(limit=2))
             self._draw_search_arms()
             if pv:
+
+
+                pv = {**pv, "changed": bool(last) and set(self.bring[:2]) != set(int(x) for x in last[0])}
                 log.warning("%s: preview lead %s (p %.2f, head's top pair p %.2f)%s", self.room,
                          "/".join(self.my_sheet[i]["species"] for i in self.bring[:2]), pv["lead_p"], pv["top_p"],
                          " - changed from the last game's lead" if pv["changed"] else "")

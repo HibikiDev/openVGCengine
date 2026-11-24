@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
+import os
+
 import numpy as np
 import torch
 import vgc_engine as ve
@@ -237,6 +239,19 @@ def shrink_chunks() -> bool:
             shrunk = True
     return shrunk
 
+
+def hidden_teams(env, idx, foe: int) -> list[int]:
+
+
+
+
+    world = getattr(env, "hidden_team", None)
+    if world is not None:
+        return [world(i, foe) for i in idx]
+    return [env.team_ids[t] for t in env.pairs[idx, foe]]
+
+
+_SEARCH_CHECK = os.environ.get("VGC_SEARCH_CHECK") == "1"
 
 class OneStepSearch:
     def __init__(self, model: torch.nn.Module, env: VecEnv, dev: torch.device, k: int = 8, m: int = 8, samples: int = 32,
@@ -735,16 +750,26 @@ class OneStepSearch:
             seeds = np.broadcast_to(self.rng.integers(0, 2**63 - 1, size=(len(idx), 1, mb)), (len(idx), k, mb)).reshape(-1)
         else:
             seeds = self.rng.integers(0, 2**63 - 1, size=len(dst))
-        self.scratch.copy_from(env.pool, src.tolist(), dst.tolist(), seeds.tolist())
         foe_bring = env.bring[idx, foe]
         swaps, per_root = None, None
-        if self.hidden == "sample":
-            foe_bring, swaps = self._sample_worlds(foe, idx)
-            self.scratch.mask_hidden(env.pool, dst.tolist(), foe, [env.team_ids[t] for t in np.repeat(env.pairs[idx, foe], k * mb)],
-                                     [swaps[r] for r in range(len(idx)) for _ in range(k * mb)], True)
-        if self.guesses is not None:
-            per_root = [[self.guesses[env.pairs[i, foe]][r] for r in foe_bring[n]] for n, i in enumerate(idx)]
-            self.scratch.set_spreads(dst.tolist(), foe, [per_root[r] for r in range(len(idx)) for _ in range(k * mb)])
+        if self.hidden == "sample" or self.guesses is not None:
+
+
+
+
+            R = len(idx)
+            if getattr(self, "_stage", None) is None:
+                self._stage = ve.BattlePool(self.max_roots)
+            self._stage.copy_from(env.pool, idx.tolist(), list(range(R)), [0] * R)
+            if self.hidden == "sample":
+                foe_bring, swaps = self._sample_worlds(foe, idx)
+                self._stage.mask_hidden(env.pool, list(range(R)), foe, hidden_teams(env, idx, foe), swaps, True)
+            if self.guesses is not None:
+                per_root = [[self.guesses[env.pairs[i, foe]][r] for r in foe_bring[n]] for n, i in enumerate(idx)]
+                self._stage.set_spreads(list(range(R)), foe, per_root)
+            self.scratch.copy_from(self._stage, np.repeat(np.arange(R), k * mb).tolist(), dst.tolist(), seeds.tolist())
+        else:
+            self.scratch.copy_from(env.pool, src.tolist(), dst.tolist(), seeds.tolist())
         branch = np.zeros((self.branches, 2, 2, 2), np.int32)
         branch[dst, side] = np.repeat(cand, mb, axis=1).reshape(-1, 2, 2)
         branch[dst, foe] = np.tile(np.repeat(replies, S, axis=1), (1, k, 1, 1)).reshape(-1, 2, 2)
@@ -757,8 +782,27 @@ class OneStepSearch:
         n_rows = len(dst)
         score = np.zeros(n_rows, np.float32)
         bring = np.repeat(env.bring[idx, side], k * mb, axis=0)
-        for a in range(0, n_rows, self.chunk):
-            sl = slice(a, min(a + self.chunk, n_rows))
+
+
+
+
+        same = np.arange(n_rows)
+        if self.crn and not self.finish_switch:
+            first = np.empty((len(idx), k), np.int64)
+            for r in range(len(idx)):
+                seen_c: dict[bytes, int] = {}
+                for i in range(k):
+                    first[r, i] = seen_c.setdefault(cand[r, i].tobytes(), i)
+            same = ((np.arange(len(idx))[:, None, None] * k + first[:, :, None]) * mb + np.arange(mb)[None, None, :]).reshape(-1)
+
+
+        rows = np.flatnonzero((same == np.arange(n_rows)) & ~np.isin(self.status[:n_rows], (0, 1, 2)))
+        if _SEARCH_CHECK and (same != np.arange(n_rows)).any():
+            for arr in (o.field, o.mon_ids, o.mon_features, o.history, bring):
+                assert np.array_equal(arr[:n_rows], arr[same]), "a padded copy's leaf differs from its first occurrence"
+            assert np.array_equal(self.status[:n_rows], self.status[same])
+        for a in range(0, len(rows), self.chunk):
+            sl = rows[a:a + self.chunk]
             x = [torch.from_numpy(arr[sl]).to(self.dev) for arr in (o.field, o.mon_ids, o.mon_features, o.history, bring)]
             v = torch.zeros(x[0].shape[0], device=self.dev)
             if self.score_mode in ("both", "value"):
@@ -771,6 +815,7 @@ class OneStepSearch:
 
                 v = v + potential(x[2].float(), self.shaping)
             score[sl] = v.cpu().numpy()
+        score = score[same]
         st = self.status[:n_rows]
         score = np.where(st == side, 1.0, np.where(st == foe, -1.0, np.where(st == 2, 0.0, score)))
         self._last_full1 = None
@@ -1013,8 +1058,8 @@ class OneStepSearch:
         self.br_pool.drop_battles(list(range(len(dst), self.br_rows)))
         self.br_pool.copy_from(env.pool, src.tolist(), dst.tolist(), seeds.tolist())
         if swaps is not None:
-            self.br_pool.mask_hidden(env.pool, dst.tolist(), foe, [env.team_ids[env.pairs[idx[r], foe]] for r in root_of],
-                                     [swaps[r] for r in root_of], True)
+            teams = hidden_teams(env, idx, foe)
+            self.br_pool.mask_hidden(env.pool, dst.tolist(), foe, [teams[r] for r in root_of], [swaps[r] for r in root_of], True)
         if per_root is not None:
             self.br_pool.set_spreads(dst.tolist(), foe, [per_root[r] for r in root_of])
 

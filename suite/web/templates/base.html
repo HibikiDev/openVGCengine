@@ -13,6 +13,13 @@
   <a class="brand" href="/">
     <span><span class="s">openVGCengine</span></span>
   </a>
+
+
+
+  {% if not standalone %}<span class="histnav"><button type="button" class="histbtn" id="hist-back" title="{{ _('Go back') }}" aria-label="{{ _('Go back') }}" onclick="history.back()">←</button><button type="button" class="histbtn" id="hist-fwd" title="{{ _('Go forward') }}" aria-label="{{ _('Go forward') }}" onclick="history.forward()">→</button></span>
+  <script>(() => { const n = window.navigation; if (!n || n.canGoBack === undefined) return;
+    const set = () => { document.getElementById("hist-back").disabled = !n.canGoBack; document.getElementById("hist-fwd").disabled = !n.canGoForward; };
+    set(); n.addEventListener("currententrychange", set); addEventListener("pageshow", set); document.addEventListener("DOMContentLoaded", set); })();</script>{% endif %}
   {% if not standalone %}
 
   {% set team = ['validate', 'muselfplay', 'slot', 'spreads'] %}{% set lab = ['h2h', 'playout', 'fieldplay', 'preview', 'crawler', 'turn1', 'mxcheck', 'tournament'] %}{% set rep = ['analyze'] %}

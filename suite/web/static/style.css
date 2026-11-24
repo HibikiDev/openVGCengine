@@ -406,6 +406,12 @@ details.howto p { margin: 6px 0; }
   border: 2px solid var(--bark); background: var(--honey); color: var(--bark); }
 .langbtn:hover { filter: brightness(1.06); }
 
+.histnav { display: flex; gap: 6px; }
+.histbtn { font-family: var(--head); font-weight: 700; font-size: 1rem; line-height: 1; width: 34px; height: 30px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--bark); background: var(--paper, #fff); color: var(--bark); }
+.histbtn:hover:not(:disabled) { background: var(--honey); }
+.histbtn:disabled { opacity: .35; cursor: default; }
+
 html:lang(ja) body { line-break: strict; word-break: auto-phrase; }
 
 .teamhelp { margin: 10px 0 2px; font-size: .88rem; color: var(--stone); }

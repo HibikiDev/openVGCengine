@@ -89,7 +89,12 @@
         o.hidden = !ok; o.disabled = !ok;
         if (ok && !first) first = o;
       });
-      if (fs.selectedOptions[0] && fs.selectedOptions[0].disabled && first) fs.value = first.value;
+
+
+      if (fs.selectedOptions[0] && fs.selectedOptions[0].disabled && first) {
+        fs.value = first.value;
+        fs.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
     fp.addEventListener("change", apply);
     apply();

@@ -42,9 +42,10 @@
   <p class="pred-note">{{ _("Each game: the four each side brings most, how often, and turn 1 when those leads meet.") }}</p>{% endif %}
 
 
+
   {% if S0.after_lead is defined and (S0.after_lead.a or S0.after_lead.b) %}<div class="pred-adapt">{% for side, nm in (("a", NA), ("b", NB)) %}{% set X = S0.after_lead[side][0] if S0.after_lead[side] else none %}
     <div class="pa-side {{ side }}"><div class="pa-name">{{ nm }}</div>{% if X %}
-      <div class="pa-row">{{ _("leading with") }} {% if X.four is defined %}{{ four(X.four) }}{% else %}{{ X.lead|names(' + ') }}{% endif %}</div>
+      <div class="pa-row">{{ _("opening with") if S0.after_lead_by is defined else _("leading with") }} {% if X.four is defined %}{{ four(X.four) }}{% else %}{{ X.lead|names(' + ') }}{% endif %}</div>
       {% if X.lost %}<div class="pa-row"><span class="pa-k lost">{{ _("after a loss") }}</span> {% if X.lost.kept_lead == 0 %}{{ _("switches to") }}{% else %}{{ _("keeps it {pct}, else", pct=X.lost.kept_lead|pct) }}{% endif %} {{ four(X.lost.fours[0]) }}</div>{% endif %}
       {% if X.won %}<div class="pa-row"><span class="pa-k won">{{ _("after a win") }}</span> {% if X.won.kept_lead >= 0.995 %}{{ _("always keeps it") }}{% else %}{{ _("keeps it {pct}", pct=X.won.kept_lead|pct) }}{% endif %}</div>{% endif %}
     {% endif %}</div>{% endfor %}</div>{% elif S0.after is defined %}<p class="pred-note">{{ _("How each side adjusts between games is shown for runs from 22 Nov on - run this matchup again to see it.") }}</p>{% endif %}{% endif %}
@@ -64,23 +65,48 @@
     try { const b = await (await fetch(src)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }
     catch (e) { return src; }
   };
-  const inline = (from, to) => {
-    const cs = getComputedStyle(from);
+  // (11-23, user: the copy came out misaligned - the image can't reach the page's fonts, so text fell back to a wider face, and
+  // every element's computed width / height was frozen, so whatever re-wrapped overlapped. Now: the card's fonts inlined (the
+  // Japanese face only on a Japanese page), sizes left to layout except images, the card's width and sizes the page set itself.)
+  const fonts = async () => {
+    try {
+      let css = await (await fetch("/static/fonts/fonts.css")).text();
+      if (!(document.documentElement.lang || "").startsWith("ja")) css = css.replace(/@font-face\s*\{[^}]*mplusrounded[^}]*\}/g, "");
+      for (const u of new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]))) css = css.split(`url(${u})`).join(`url(${await dataUrl(u)})`);
+      return css;
+    } catch (e) { return ""; }
+  };
+  const SIZE = new Set(["width", "height", "inline-size", "block-size"]);
+  const inline = (from, to, keep) => {
+    const cs = getComputedStyle(from), fixed = keep || from.tagName === "IMG";
     let s = "";
-    for (const k of cs) s += `${k}:${cs.getPropertyValue(k)};`;
+    for (const k of cs) {
+      if (SIZE.has(k) && !fixed) { if (from.style.getPropertyValue(k)) s += `${k}:${from.style.getPropertyValue(k)};`; continue; }
+      s += `${k}:${cs.getPropertyValue(k)};`;
+    }
     to.setAttribute("style", s);
-    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i]));
+    [...from.children].forEach((c, i) => to.children[i] && inline(c, to.children[i], false));
   };
   btn.addEventListener("click", async () => {
     const was = btn.textContent;
     btn.textContent = "…";
     try {
-      const r = card.getBoundingClientRect(), w = Math.ceil(r.width), h = Math.ceil(r.height);
+      const r = card.getBoundingClientRect(), w = Math.ceil(r.width);
+      let h = Math.ceil(r.height);
       const clone = card.cloneNode(true);
-      inline(card, clone);
+      inline(card, clone, true);
       clone.querySelectorAll("[data-no-shot], script").forEach(e => e.remove());
-      clone.style.margin = "0";
+      clone.style.margin = "0"; clone.style.height = "auto"; clone.style.blockSize = "auto";
       await Promise.all([...clone.querySelectorAll("img")].map(async im => { im.removeAttribute("loading"); im.src = await dataUrl(im.src); }));
+      const st = document.createElement("style");
+      st.textContent = await fonts();
+      clone.insertBefore(st, clone.firstChild);
+      // (without the buttons the card is shorter: its own height, measured off-screen at the card's width)
+      const box = document.createElement("div");
+      box.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}px`;
+      box.appendChild(clone); document.body.appendChild(box);
+      h = Math.ceil(clone.getBoundingClientRect().height) || h;
+      box.remove();
       const xml = new XMLSerializer().serializeToString(clone);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
       const img = new Image();

@@ -53,7 +53,8 @@ class BeliefWorlds:
             tid = self._teams[key] = pool.register_team(sets, self.fmt)
         return tid
 
-    def overlay(self, pool, indices: list[int], side: int, roots: list[int] | None = None, source=None) -> None:
+    def overlay(self, pool, indices: list[int], side: int, roots: list[int] | None = None, source=None) -> list[int]:
+
 
 
         src = source if source is not None else pool
@@ -65,6 +66,7 @@ class BeliefWorlds:
                 cache[r] = self.team_for(pool, r, side, src)
             teams.append(cache[r])
         pool.set_sets(list(indices), side, teams)
+        return teams
 
 
 class GuessedWorldEnv:
@@ -87,6 +89,13 @@ class GuessedWorldEnv:
         self.masks = Masks.empty(env.n)
         self.status = np.zeros(env.n, np.int8)
         self.rng = np.random.default_rng(seed)
+        self.guessed: dict[tuple[int, int], int] = {}
+
+    def hidden_team(self, index: int, side: int) -> int:
+
+
+
+        return self.guessed[(int(index), side)]
 
     def __getattr__(self, name):
         return getattr(self.env, name)
@@ -98,8 +107,9 @@ class GuessedWorldEnv:
         n = self.n
         self.pool.copy_from(self.env.pool, list(range(n)), list(range(n)), [int(x) for x in self.rng.integers(0, 2**62, n)])
         live = [int(i) for i in idx if self.env.status[i] == -1]
+        self.guessed = {}
         if live:
-            self.worlds.overlay(self.pool, live, 1 - side)
+            self.guessed = {(i, 1 - side): t for i, t in zip(live, self.worlds.overlay(self.pool, live, 1 - side))}
         for s in (0, 1):
             o = self.obs[s]
             self.pool.observe(s, o.field, o.mon_ids, o.mon_features, o.history)
