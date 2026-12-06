@@ -1,0 +1,93 @@
+
+
+
+<!doctype html>
+<html lang="{{ lang() if lang() in languages else 'en' }}"><head><meta charset="utf-8">
+<title>{{ _("Top cut simulator") }} · {{ r.bucket }}</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body { font-size: 13px; }
+  .sheet { max-width: 900px; margin: 18px auto; padding: 20px 24px; background: var(--paper, #fdfcf9); border: 3px solid var(--bark, #7a5a44);
+           border-radius: 22px; box-shadow: 0 0 0 5px #fbe9a8; }
+
+  @media print { body { padding: 9mm 9mm; } .sheet { max-width: none; margin: 0; box-shadow: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+                 .printbar { display: none !important; } }
+  .place .pkm img { height: 40px; max-height: 40px; margin: 0 .1em; }
+  .place.first .pkm img { height: 50px; max-height: 50px; }
+  .sixrow .pkm img { height: 30px; max-height: 30px; margin: 0 .1em; }
+  .printbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 14px; padding: 8px 12px; border: 2px solid var(--sand);
+              border-radius: 10px; background: #fbf7ef; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
+  .meta { color: var(--stone); margin: 0 0 4px; font-size: 12px; }
+  .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 10px; align-items: end; margin: 22px 0 6px; }
+  .place { text-align: center; min-width: 0; }
+  .place .name { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+  .place.first .name { font-size: 18px; }
+  .place .six { color: var(--stone); font-size: 11.5px; line-height: 1.5; margin: 3px 0 6px; }
+  .place .big { font-size: 30px; font-weight: 800; line-height: 1.05; }
+  .place.first .big { font-size: 40px; }
+  .place .sub { color: var(--stone); font-size: 11.5px; margin: 2px 0 8px; }
+  .step { border: 2px solid var(--sand); border-bottom: none; border-radius: 10px 10px 0 0; display: flex; align-items: center;
+          justify-content: center; font-weight: 800; font-size: 34px; color: var(--stone); }
+  .first .step { height: 120px; background: #f3e3b3; font-size: 46px; }
+  .second .step { height: 86px; background: #ece7df; }
+  .third .step { height: 60px; background: #ecd9c6; }
+  .base { border-top: 3px solid var(--sand); margin: 0 0 18px; }
+  h2 { font-size: 15px; margin: 14px 0 6px; }
+  table.tbl { font-size: 12px; width: 100%; }
+  .tbl th { font-size: 10.5px; padding: 5px 7px; }
+  .tbl td { padding: 6px 7px; vertical-align: middle; }
+  .tbl td.num, .tbl th.num { white-space: nowrap; text-align: right; width: 1%; }
+  .tbl td.rank { font-weight: 800; font-size: 15px; color: var(--stone); width: 1%; }
+  tr { break-inside: avoid; }
+  .bar { display: inline-block; height: 9px; border-radius: 5px; background: var(--sand); vertical-align: middle; margin-right: 6px; }
+  .sixrow { color: var(--stone); font-size: 11px; white-space: nowrap; }
+  .defs { font-size: 11px; margin: 12px 0 0; color: var(--stone); }
+</style></head>
+<body><div class="sheet">
+{% set L = r.labels|map('replace', '…', '')|list %}{% set L = L if not (L and L[0][:2].isdigit() and ' ' in L[0]) else L|map('truncate', 2, True, '')|list %}
+{% set E = r.events %}{% set top = r.teams[:3] %}{% set mx = (r.teams|map(attribute='free_title')|max) or 1 %}
+<div class="printbar"><button class="btn" onclick="window.print()">{{ _("Print / Save as PDF") }}</button>
+  <a class="btn alt" href="/job/{{ job.id }}">{{ _("Back to the full result") }}</a>
+  <span class="meta">{{ _("In the print dialog, pick <b>Save as PDF</b> as the printer.")|safe }}</span></div>
+<h1>{{ _("Top cut simulator") }} · <span data-no-icons>{{ r.bucket }}</span></h1>
+<p class="meta">{{ _("{n} teams", n=r.n) }} · {{ _("{n} brackets", n=E) }} · {{ _("the bucket's order as the seeding in every bracket") if r.fixed else _("seeding shuffled for every bracket") }}
+  · {{ _("{n} series", n=r.series) }} · {{ _("{n} games", n=r.games) }}</p>
+<p class="meta">{{ r.format_name }} · {{ _("Search Mode") if r.mode == 'search' else _("Fast Mode") }} · {{ _("model {model}", model=r.model) }} · {{ _("seed {seed}", seed=r.seed) }}{% if job.created %} · {{ job.created|ago }}{% endif %}</p>
+{% macro place(i, cls) %}{% if top|length > i %}{% set t = top[i] %}<div class="place {{ cls }}">
+  <div class="name" data-no-icons>{{ L[i] }}</div>{% if r.seeds is defined and r.seeds %}<div class="sub" style="margin:0">{{ _("seed {n}", n=r.seeds[i]) }}</div>{% endif %}
+  <div class="six">{{ r.species[i][:3]|six }}<br>{{ r.species[i][3:]|six }}</div>
+  <div class="big">{{ t.free_title|pct }}</div>
+  <div class="sub">{{ _("won {n} of {m} brackets", n=t.titles, m=E) }} · {{ _("{n} finals", n=t.finals) }}</div>
+  <div class="step">{{ i + 1 }}</div></div>{% else %}<div></div>{% endif %}{% endmacro %}
+<div class="podium">{{ place(1, 'second') }}{{ place(0, 'first') }}{{ place(2, 'third') }}</div>
+<div class="base"></div>
+{% if r.teams|length > 3 %}<h2>{{ _("The rest of the field") }}</h2>{% endif %}
+<table class="tbl"><thead><tr><th></th><th>{{ _("Team") }}</th><th>{{ _("Title chance, any draw") }}</th><th class="num">{{ _("Titles") }}</th><th class="num">{{ _("Finals") }}</th>
+  {% if r.rounds >= 2 %}<th class="num">{{ _("Semifinals") }}</th>{% endif %}<th class="num">{{ _("Series") }}</th><th class="num">{{ _("Series win %, even field") }}</th></tr></thead><tbody>
+{% for t in r.teams %}{% if loop.index0 >= 3 %}<tr><td class="rank">{{ loop.index }}</td>
+  <td><div data-no-icons><b>{{ L[loop.index0] }}</b>{% if r.seeds is defined and r.seeds %} <span style="color: var(--stone)">· {{ _("seed {n}", n=r.seeds[loop.index0]) }}</span>{% endif %}</div><div class="sixrow">{{ r.species[loop.index0]|six }}</div></td>
+  <td style="white-space:nowrap"><span class="bar" style="width: {{ (120 * t.free_title / mx)|round|int }}px"></span><b>{{ t.free_title|pct }}</b></td>
+  <td class="num">{{ t.titles }}</td><td class="num">{{ t.finals }}</td>{% if r.rounds >= 2 %}<td class="num">{{ t.semis }}</td>{% endif %}
+  <td class="num">{{ t.series_won }}-{{ t.series - t.series_won }}</td><td class="num">{{ t.field_rate|pct }}</td></tr>{% endif %}{% endfor %}
+</tbody></table>
+<p class="defs">{{ _("<b>Ranked by title chance, any draw</b>: each team's chance to win a bracket with a random seeding, worked out from every pairing's record in this run. <b>Series win %, even field</b>: its chance to win a series against the other teams, each counted equally.")|safe }}
+  {% if not r.fixed and r.draw_spread is not none %}{{ _("Across the teams, weighted by how often each wins, the first opponent moves the title chance by <b>{x} points</b>.", x=(r.draw_spread * 100)|round|int)|safe }}{% endif %}
+  {{ _("The model played every seat: how it plays these teams against each other, not a verdict on the players.") }}</p>
+</div>
+<script src="/static/sprites.js"></script>
+<script>
+  if (new URLSearchParams(location.search).get("print") === "1") {
+    window.addEventListener("load", async () => {
+      try { await document.fonts.ready; } catch (e) {}
+      await new Promise(r => setTimeout(r, 600));
+      await Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; })));
+      window.print();
+    });
+  }
+</script>
+</body></html>

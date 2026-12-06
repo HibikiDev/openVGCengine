@@ -6,7 +6,7 @@
     <div class="row">
       <div><label for="field">{{ _("Against") }}</label>
         <select id="field" name="field">
-          {% if has_meta_field() %}<option value="meta" data-format="{{ current_format }}">{{ _("Current Metagame") }}</option>{% endif %}
+          {% if has_meta_field() %}<option value="meta" data-format="{{ meta_format }}">{{ _("Current Metagame") }}</option>{% endif %}
           {% set bks = team_buckets() %}{% if bks %}<optgroup label="{{ _('Your team buckets') }}">
           {% for b in bks %}<option value="bucket:{{ b }}" data-format="{{ bucket_format(b) }}">{{ _("Bucket: {name}", name=b) }}</option>{% endfor %}</optgroup>{% endif %}
         </select>
@@ -14,22 +14,24 @@
         {% if not bks and not has_meta_field() %}<div class="small">{{ _("<b>No field yet:</b> make a <a href=\"/buckets\">team bucket</a> of the teams you expect to face, then pick it here.")|safe }}</div>{% endif %}
         <div class="small muted"><a href="/buckets">{{ _("Buckets") }}</a> · <a href="/compare">{{ _("compare past runs") }}</a></div></div>
       <div id="games-box"><label for="search_games">{{ _("Games per opponent team") }} <span class="hint">{{ _("more = steadier, slower") }}</span></label>
-        <input id="search_games" name="search_games" type="number" min="8" max="{{ LIMITS.search_games }}" value="48">
+        <input id="search_games" name="search_games" type="number" min="8" max="{{ LIMITS.search_games }}" value="{{ 96 if gpu.on and not slot else 48 }}">
         <div class="small muted" id="mode-note"></div></div>
     </div>
     <input type="hidden" name="_checks" value="1">
-    {% if slot %}{{ search_mode("deep", _("each candidate's games searched, as the bot picks"), _("No GPU here, so this runs in No-Search Mode ({n}× the games on instinct) unless you tick Search Mode - on the CPU that's a very long run for a whole field.", n=FAST_FACTOR)) }}
-    {% else %}{{ search_mode("deep", _("every team's bring matrix searched, and every number comes from those games: what you should actually bring"), _("No GPU here, so this runs in No-Search Mode ({n}× the games on instinct: good for ranking, a single matchup can be ~20 points off) unless you tick Search Mode - on the CPU that's a very long run for a whole field.", n=FAST_FACTOR)) }}{% endif %}
+    {% if slot %}{{ search_mode("deep") }}
+    {% else %}{{ search_mode("deep", choice=true, label=_("<b>Search the bring matrices too</b>")) }}{% endif %}
     <script>
     (() => {
       const d = document.querySelector('[name="deep"]'), n = document.getElementById("search_games"), note = document.getElementById("mode-note");
       const box = document.getElementById("games-box"), slot = {{ 'true' if slot else 'false' }};
       const on = () => d.type === "hidden" ? d.value === "1" : d.checked;
+      const gpuDive = {{ 'true' if gpu.on and not slot else 'false' }};  // (12-06: a GPU Deep Dive's games are always searched)
       const upd = () => { const k = +n.value || 48, s = on();
         // (searched Deep Dive: the matrices set their own games - the box only matters without search, or for a slot's candidates)
         box.hidden = s && !slot;
         note.textContent = s ? ({{ _("Search Mode: {n} searched games a team (per candidate)")|tojson }}).replace("{n}", k)
-          : ({{ _("No-Search Mode: {n}× that, no search", n=FAST_FACTOR)|tojson }}); };
+          : gpuDive ? ({{ _("{n} searched games a team")|tojson }}).replace("{n}", k)
+          : ({{ _("Fast Mode: {n}× that, no search", n=FAST_FACTOR)|tojson }}); };
       d.addEventListener("change", upd); n.addEventListener("input", upd); upd(); window.addEventListener("load", upd);
     })();
     </script>

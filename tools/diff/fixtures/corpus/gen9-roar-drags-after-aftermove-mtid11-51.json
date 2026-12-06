@@ -301,18 +301,11 @@
 		{
 			"p1": "move 4 2, move 2 1",
 			"p2": "move 2 1, move 1 -1"
-		},
-		{
-			"p1": "switch 3, pass",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "move 4 -2, switch 4",
-			"p2": "move 1 -2, move 4 -1"
 		}
 	],
 	"teams": [
 		"scenario-214a",
 		"scenario-239b"
-	]
+	],
+	"pin_note": "Cut from 12 to 10 steps for the Showdown pin after 2026-11 (md-pin, 11-29): the same seed plays other dice there and the choice at step 11 is refused. The full battle on the 10-02 pin: git history before md-pin."
 }

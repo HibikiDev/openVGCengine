@@ -52,7 +52,7 @@
     <div class="bots-only" hidden>
       <p><label><input type="checkbox" name="bo3" value="1"> <b>{{ _("Best-of-three series") }}</b> <span class="muted small">{{ _("(Games = series, up to {n})", n=LIMITS.playout_series) }}</span></label></p>
       {% from "_search_mode.html" import search_mode %}<input type="hidden" name="_checks" value="1">
-      {{ search_mode("deep", _("both sides search every decision, like the practice bot"), _("No GPU here: Search Mode works on the CPU, one decision at a time - untick it for No-Search Mode (much faster, weaker play)."), default_on=true) }}
+      {{ search_mode("deep", warn=_("No GPU here: Search Mode works on the CPU, one decision at a time - untick it for Fast Mode (much faster, weaker play)."), default_on=true) }}
       
     </div>
     <p class="manual-only"><label><input type="checkbox" name="full" value="1" checked> <b>{{ _("Whole games") }}</b> <span class="muted small">{{ _("(unticked: turn 1 only)") }}</span></label></p>

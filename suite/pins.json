@@ -15,6 +15,17 @@
   "path": "models/preview_head.pt",
   "note": "the human team-preview model: what a human opponent likely brings"
  },
+ "bring": {
+  "temp": 0.25,
+  "matrix_options": "value",
+  "matrix_options_note": "The fours a bring matrix plays: 'value' = the model's bring values list them for both sides (each side's best blind brings and its best answers to the other side's; models without bring values use 'screen'); 'screen' = the bring model's likeliest fours and a quick screen, as releases up to 0.2.5.",
+  "tools": {
+   "matrix": "value",
+   "practice": "value",
+   "sim": "value"
+  },
+  "note": "Where the model's bring values pick the bot's four, per tool family (matrix options, the practice bot, the simulators): 'value' = a draw over the bring values (models that have them; older models bring by the preview head), 'head' = the preview head's draw."
+ },
  "search_arm": {
   "name": "S256n",
   "note": "the search every tool and the practice bot play with (vgc_trainer.showdown.live_search.SEARCH_ARMS)"

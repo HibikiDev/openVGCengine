@@ -273,50 +273,11 @@
 		{
 			"p1": "move 2 2, move 1",
 			"p2": "move 2 -2, move 1 2"
-		},
-		{
-			"p1": "move 2 2, move 4",
-			"p2": "switch 4, move 1 1"
-		},
-		{
-			"p1": "move 3 2, move 3 -1",
-			"p2": "move 3 1, switch 3"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "switch 3, pass"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "pass, switch 3"
-		},
-		{
-			"p1": "move 1, switch 3",
-			"p2": "move 1 -2, move 3 2 mega"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "pass, switch 4"
-		},
-		{
-			"p1": "switch 4, move 2 -1 mega",
-			"p2": "move 3, move 4 2"
-		},
-		{
-			"p1": "pass, switch 4",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "move 2, move 3 2",
-			"p2": "move 3, move 1 -1"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "pass, switch 4"
 		}
 	],
 	"teams": [
 		"MC175",
 		"MC22"
-	]
+	],
+	"pin_note": "Cut from 15 to 5 steps for the Showdown pin of 2026-12-02 (d5a4a8f1, Reg M-D; Rock Slide 95% / 20% flinch): the same seed plays other dice there and the choice at step 6 is refused. The full battle: git history before 12-02."
 }

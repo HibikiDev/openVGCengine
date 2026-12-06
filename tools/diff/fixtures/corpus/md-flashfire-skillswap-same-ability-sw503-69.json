@@ -1,0 +1,278 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,53122,55339,20978,26316",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "arcanine",
+			"item": "mentalherb",
+			"ability": "stalwart",
+			"moves": [
+				"substitute",
+				"bodypress",
+				"heatwave",
+				"thunderwave"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 3,
+				"def": 23,
+				"spa": 27,
+				"spd": 13,
+				"spe": 24
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "archaludon",
+			"item": "lightclay",
+			"ability": "flashfire",
+			"moves": [
+				"flamethrower",
+				"thunderwave",
+				"skillswap",
+				"flashcannon"
+			],
+			"nature": "hasty",
+			"evs": {
+				"hp": 32,
+				"atk": 29,
+				"def": 24,
+				"spa": 10,
+				"spd": 3,
+				"spe": 1
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "arcanine",
+			"item": "ironball",
+			"ability": "stalwart",
+			"moves": [
+				"snarl",
+				"skillswap",
+				"substitute",
+				"heatwave"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 7,
+				"spa": 17,
+				"spd": 27,
+				"spe": 6
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "duraludon",
+			"item": "roseliberry",
+			"ability": "stalwart",
+			"moves": [
+				"heatwave",
+				"snarl",
+				"dracometeor",
+				"skillswap"
+			],
+			"nature": "naive",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 13,
+				"spa": 15,
+				"spd": 4,
+				"spe": 30
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "arcanine",
+			"item": "rindoberry",
+			"ability": "flashfire",
+			"moves": [
+				"flamethrower",
+				"flashcannon",
+				"substitute",
+				"heatwave"
+			],
+			"nature": "gentle",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 4,
+				"spa": 29,
+				"spd": 3,
+				"spe": 25
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "arcanine",
+			"item": "choicescarf",
+			"ability": "stalwart",
+			"moves": [
+				"bodypress",
+				"batonpass",
+				"thunderwave",
+				"skillswap"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 32,
+				"atk": 1,
+				"def": 24,
+				"spa": 32,
+				"spd": 32,
+				"spe": 22
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "archaludon",
+			"item": "mysticwater",
+			"ability": "stalwart",
+			"moves": [
+				"snarl",
+				"willowisp",
+				"flashcannon",
+				"batonpass"
+			],
+			"nature": "calm",
+			"evs": {
+				"hp": 32,
+				"atk": 0,
+				"def": 1,
+				"spa": 12,
+				"spd": 7,
+				"spe": 13
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "duraludon",
+			"item": "",
+			"ability": "flashfire",
+			"moves": [
+				"skillswap",
+				"dracometeor",
+				"flashcannon",
+				"flamethrower"
+			],
+			"nature": "rash",
+			"evs": {
+				"hp": 32,
+				"atk": 15,
+				"def": 16,
+				"spa": 19,
+				"spd": 15,
+				"spe": 16
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3, move 4 1",
+			"p2": "move 3, move 4 2"
+		},
+		{
+			"p1": "move 4 -2, move 3 -1",
+			"p2": "move 4, move 4 -1"
+		},
+		{
+			"p1": "move 4 2, move 1 -1",
+			"p2": "move 2 1, switch 3"
+		},
+		{
+			"p1": "move 2 2, move 2 1",
+			"p2": "move 2 -2, switch 4"
+		},
+		{
+			"p1": "switch 4, move 1 1",
+			"p2": "switch 4, switch 3"
+		}
+	]
+}

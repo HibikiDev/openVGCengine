@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from vgc_trainer.formats import CURRENT as _CURRENT, REGULATIONS, STANDIN, is_champions
 
 MC = "gen9championsvgc2026regmc"
+MD = "gen9championsvgc2026regmd"
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class Format:
 
 
 FORMATS = {f.id: f for f in (
+    Format(MD, "[Gen 9 Champions] VGC 2026 Reg M-D", "Reg M-D", 9, True, True, True, "Mega"),
     Format(MC, "[Gen 9 Champions] VGC 2026 Reg M-C", "Reg M-C", 9, True, True, True, "Mega"),
     Format("gen5vgc2013", "[Gen 5] VGC 2013", "VGC 2013", 5, False, False, False, None),
     Format("gen6vgc2014", "[Gen 6] VGC 2014", "VGC 2014", 6, False, False, True, "Mega"),

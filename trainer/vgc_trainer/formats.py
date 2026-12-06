@@ -14,7 +14,7 @@ import os
 
 
 
-REGULATIONS = ("gen9championsvgc2026regmc",)
+REGULATIONS = ("gen9championsvgc2026regmc", "gen9championsvgc2026regmd")
 
 STANDIN = "gen9championsvgc2026regzz"
 if os.environ.get("OPENVGC_STANDIN_REGULATION") == "1":

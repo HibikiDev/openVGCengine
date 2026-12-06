@@ -54,6 +54,7 @@ def _load() -> dict:
 
 T = lambda s: s
 NOTE_OFFICIAL = T("The {n} most represented teams of {events} official events, weighted by how often they were brought (newer events count more). The spreads are each Pokémon's most used one, not the players' own: edit a team to change them. Updated with the app.")
+NOTE_LADDER = T("The {n} most played team archetypes of the public Showdown ladder among its higher-rated players, weighted by how many series they were played in. For the first weeks of a regulation, before official events; the spreads are each Pokémon's most used one, not the players' own: edit a team to change them. Updated with the app.")
 NOTE_IMPORTED = T("Imported from a Showdown backup.")
 
 
@@ -96,7 +97,8 @@ def _format_buckets(d: dict) -> dict:
         cur = d.get(name)
         if seen.get(name) == stamp or (cur is not None and not (cur.get("official") and cur["official"] == seen.get(name))):
             continue
-        d[name] = {"note": "", "note_t": [NOTE_OFFICIAL, {"n": len(b["teams"]), "events": len(b["events"])}],
+        note_t = [NOTE_LADDER, {"n": len(b["teams"])}] if b.get("kind") == "ladder" else [NOTE_OFFICIAL, {"n": len(b["teams"]), "events": len(b["events"])}]
+        d[name] = {"note": "", "note_t": note_t,
                    "updated": stamp, "format": b["format"], "official": stamp,
                    "teams": [{"label": t["label"], "src": t["src"], "link": None, "weight": t["weight"], "species": t["species"]}
                              for t in b["teams"]]}
@@ -136,7 +138,15 @@ def names(fmt: str | None = None) -> list[str]:
 def default_spec(fmt: str = CURRENT) -> str | None:
 
 
-    return f"bucket:{DEFAULT}" if SEED.is_file() and DEFAULT in names(fmt) else None
+    if not SEED.is_file():
+        return None
+    if DEFAULT in names(fmt):
+        return f"bucket:{DEFAULT}"
+
+
+    d = _load()
+    shipped = [k for k in names(fmt) if d[k].get("official")] if fmt == CURRENT else []
+    return f"bucket:{shipped[0]}" if shipped else None
 
 
 def format_of(name: str) -> str:
@@ -230,6 +240,8 @@ def save(name: str, text: str, note: str = "", old_name: str | None = None, fmt:
         return {}, [str(e)]
     if not NAME_RE.fullmatch(name):
         return {}, ["Name the bucket: letters, digits, spaces, '-', '_' or '.', up to 40 characters."]
+    if BACKUP_RE.search(text or ""):
+        return {}, [i18n.t('This is a Showdown backup (its teams start with "=== [format] folder/name ===" lines): paste it under "Import from Showdown backups" on this page instead - it makes the buckets for you.')]
     try:
         entries = parse(text)
     except ValueError as e:

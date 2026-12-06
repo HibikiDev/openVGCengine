@@ -20,15 +20,15 @@
       </div>
       <div class="row">
         <div><label for="k">{{ _("Options per side") }}</label><input id="k" name="k" type="number" min="2" max="{{ LIMITS.preview_k }}" value="5"></div>
-        {% if not gpu.on %}<div><label for="games">{{ _("Games per pairing (No-Search Mode)") }}</label><input id="games" name="games" type="number" min="16" max="{{ LIMITS.preview_games }}" value="96"></div>{% endif %}
+        {% if not gpu.on %}<div><label for="games">{{ _("Games per pairing (Fast Mode)") }}</label><input id="games" name="games" type="number" min="16" max="{{ LIMITS.preview_games }}" value="96"></div>{% endif %}
       </div>
       <div class="row">
-        <div><label><input type="checkbox" name="all_rows" value="1" checked> {{ _("Screen all fours, both sides") }} <span class="muted small">{{ _("(their best answers and your counters that neither model lists)") }}</span></label></div>
+        <div><label><input type="checkbox" name="all_rows" value="1" checked> {{ _("Look beyond the likeliest fours, both sides") }} <span class="muted small">{{ _("(their best answers to your likely brings, and yours to theirs)") }}</span></label></div>
         <div><label><input type="checkbox" name="answers" value="1"> {{ _("Opener tree") }} <span class="muted small">{{ _("(their best answers to your main bring, and your counters; slower)") }}</span></label></div>
       </div>
     </details>
     <input type="hidden" name="_checks" value="1">
-    {{ search_mode("deep", _("every pairing played with search")) }}
+    {{ search_mode("deep", choice=true) }}
     <button class="btn" type="submit">{{ _("Advise me") }}</button>
   </form>
 </div>

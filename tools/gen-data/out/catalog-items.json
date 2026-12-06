@@ -48,20 +48,6 @@
 		"boosts": null
 	},
 	{
-		"id": "adrenalineorb",
-		"name": "Adrenaline Orb",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 30
-		},
-		"boosts": {
-			"spe": 1
-		}
-	},
-	{
 		"id": "aguavberry",
 		"name": "Aguav Berry",
 		"megaStone": null,
@@ -110,18 +96,6 @@
 		"naturalGift": null,
 		"fling": {
 			"basePower": 100
-		},
-		"boosts": null
-	},
-	{
-		"id": "assaultvest",
-		"name": "Assault Vest",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 80
 		},
 		"boosts": null
 	},
@@ -407,30 +381,6 @@
 		"naturalGift": null,
 		"fling": {
 			"basePower": 80
-		},
-		"boosts": null
-	},
-	{
-		"id": "choiceband",
-		"name": "Choice Band",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 10
-		},
-		"boosts": null
-	},
-	{
-		"id": "choicespecs",
-		"name": "Choice Specs",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 10
 		},
 		"boosts": null
 	},
@@ -1060,19 +1010,6 @@
 		"naturalGift": null,
 		"fling": {
 			"basePower": 90
-		},
-		"boosts": null
-	},
-	{
-		"id": "flameorb",
-		"name": "Flame Orb",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 30,
-			"status": "brn"
 		},
 		"boosts": null
 	},
@@ -1721,34 +1658,6 @@
 		"boosts": null
 	},
 	{
-		"id": "latiasite",
-		"name": "Latiasite",
-		"megaStone": {
-			"Latias": "Latias-Mega"
-		},
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 80
-		},
-		"boosts": null
-	},
-	{
-		"id": "latiosite",
-		"name": "Latiosite",
-		"megaStone": {
-			"Latios": "Latios-Mega"
-		},
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 80
-		},
-		"boosts": null
-	},
-	{
 		"id": "laxincense",
 		"name": "Lax Incense",
 		"megaStone": null,
@@ -2178,18 +2087,6 @@
 		},
 		"fling": {
 			"basePower": 10
-		},
-		"boosts": null
-	},
-	{
-		"id": "mirrorherb",
-		"name": "Mirror Herb",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 30
 		},
 		"boosts": null
 	},
@@ -3437,19 +3334,6 @@
 		"isBerry": false,
 		"naturalGift": null,
 		"fling": null,
-		"boosts": null
-	},
-	{
-		"id": "toxicorb",
-		"name": "Toxic Orb",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 30,
-			"status": "tox"
-		},
 		"boosts": null
 	},
 	{
@@ -4790,21 +4674,6 @@
 			"basePower": 10
 		},
 		"boosts": null
-	},
-	{
-		"id": "weaknesspolicy",
-		"name": "Weakness Policy",
-		"megaStone": null,
-		"megaEvolves": null,
-		"isBerry": false,
-		"naturalGift": null,
-		"fling": {
-			"basePower": 80
-		},
-		"boosts": {
-			"atk": 2,
-			"spa": 2
-		}
 	},
 	{
 		"id": "wellspringmask",

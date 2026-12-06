@@ -603,7 +603,8 @@ def obs_compatible(obs_version, current: int) -> bool:
 
 
 
-OPTIONAL_PREFIXES = ("auxp_", "gimmick_move.", "tera_emb.", "calc_")
+
+OPTIONAL_PREFIXES = ("auxp_", "gimmick_move.", "tera_emb.", "calc_", "known_emb.", "corr.")
 
 
 def load_weights(module: nn.Module, state: dict) -> list[str]:

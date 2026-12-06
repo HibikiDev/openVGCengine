@@ -75,6 +75,7 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
                 bo3: bool = False, progress=None, g1_bring_a: list[int] | None = None, fmt: str | None = None, mixes=None) -> list[dict]:
     from vgc_suite.formats import CURRENT, FORMATS, engine
     from vgc_trainer.showdown.agent import Agent
+    from .bring import apply as bring_apply
     from vgc_trainer.showdown.buddy_client import BuddyClient
     from vgc_trainer.showdown.live_search import SEARCH_ARMS
     from vgc_suite.core.bundle import live_search as bundle_live_search
@@ -90,7 +91,7 @@ async def _play(a: list[dict], b: list[dict], ckpt: Path, n: int, deep: bool, de
     tag = f"{random.Random(seed + time.time_ns()).randrange(100000):05d}"
     clients = []
     for name, sheet in ((f"h2hA{tag}", a), (f"h2hB{tag}", b)):
-        c = BuddyClient(port, name, Agent(str(ckpt), device, seed=seed), sheet, fmt=bfmt, formats=[bfmt])
+        c = BuddyClient(port, name, bring_apply(Agent(str(ckpt), device, seed=seed)), sheet, fmt=bfmt, formats=[bfmt])
         c.teams = [sheet]
         c.request_timer = False
         if bo3:

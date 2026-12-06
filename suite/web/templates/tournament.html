@@ -5,7 +5,7 @@
 
 <div class="card">
   <h1>{{ _("Fictional tournament") }}</h1>
-  <p>{{ _("A bucket's teams, each as often as its weight says, become a field of players, and the event plays out as a real one runs: best-of-three open-team-sheet matches in the official tournament structure for that many players, with the model playing every seat.") }}</p>
+  <p>{{ _("A bucket's teams, each as often as its weight says, play a tournament in the official structure for that many players: best-of-three, open team sheets, the model in every seat.") }}</p>
   <form method="post" action="/tournament">
     <div class="row">
       <div><label for="bucket">{{ _("Bucket") }}</label>
@@ -22,16 +22,10 @@
       <div><label for="seed">{{ _("Seed") }} <span class="muted">{{ _("(blank: new)") }}</span></label><input id="seed" name="seed" type="number" min="0"></div>
     </div>
     <p id="structure" class="small"></p>
-    <details><summary class="small">{{ _("How the event runs") }}</summary>
-      <ul class="small">
-        <li>{{ _("<b>Structure</b>: the Swiss rounds, the match points needed for the second Swiss phase (records carried over) and the top cut all follow the player count.")|safe }}</li>
-        <li>{{ _("<b>Top cut</b>: everyone with at least the match points of the last seeded place gets in, up to 16 players; when that isn't a power of two, the top seeds sit out the first round.")|safe }}</li>
-        <li>{{ _("<b>Drops</b>: a player who reaches the chosen record plays no more rounds of the first phase, as players out of contention do at a real event. Their record and place stay and they can't make the top cut; nobody drops in the second phase. Fewer games are played that way, most of all in Search Mode.")|safe }}</li>
-        <li>{{ _("<b>Events</b>: one event's top cut is a handful of players, so to read a metagame, play several events. The result takes them all together and keeps each one in full below.")|safe }}</li>
-      </ul></details>
+    <p class="small"><a href="/docs#tournament">{{ _("How the event runs") }}</a></p>
     {% from "_search_mode.html" import search_mode %}<input type="hidden" name="_checks" value="1">
-    {{ search_mode("deep", _("the bot's search on both sides of every game")) }}
-    <p class="small muted" id="search-note" hidden>{{ _("Search Mode plays every game with the bot's search: large fields make long runs, so it is capped at {n} players.", n=LIMITS.tour_search_players) }}</p>
+    {{ search_mode("deep") }}
+    <p class="small muted" id="search-note" hidden>{{ _("Search Mode is capped at {n} players: large fields make long runs.", n=LIMITS.tour_search_players) }}</p>
     <script>
     (() => {
       const T = {{ tour_structure|tojson }}, inp = document.getElementById("players"), out = document.getElementById("structure");
@@ -55,7 +49,7 @@
 </div>
 {% if history %}<div class="card"><h2>{{ _("Past tournaments") }}</h2><div class="scroll"><table class="tbl">
   <tr><th>{{ _("Run") }}</th><th>{{ _("Bucket") }}</th><th>{{ _("Mode") }}</th><th>{{ _("Players") }}</th><th>{{ _("Events") }}</th><th>{{ _("Status") }}</th></tr>
-  {% for h in history %}<tr><td><a href="/job/{{ h.id }}">{{ h.id }}</a></td><td>{{ h.params.bucket }}</td><td>{{ _("Search Mode") if h.params.deep == '1' or h.params.mode == 'search' else _("No-Search Mode") }}</td>
+  {% for h in history %}<tr><td><a href="/job/{{ h.id }}">{{ h.id }}</a></td><td>{{ h.params.bucket }}</td><td>{{ _("Search Mode") if h.params.deep == '1' or h.params.mode == 'search' else _("Fast Mode") }}</td>
     <td>{{ h.params.players }}</td><td>{{ h.params.events or 1 }}</td><td>{{ _(h.status) }}</td></tr>{% endfor %}</table></div></div>{% endif %}
 <script>
 (function () {

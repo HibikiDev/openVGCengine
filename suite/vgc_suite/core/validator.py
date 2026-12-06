@@ -121,10 +121,10 @@ def run_validation(team: list[dict], field: list[tuple[str, list[dict]]], ckpt: 
 
 
 
-    from vgc_trainer.pilot import Agent
+    from .bring import pilot_agent
     from vgc_trainer.pilot import play
     dev = dev or pick_device()
-    pilot = Agent(str(ckpt), dev)
+    pilot = pilot_agent(ckpt, dev)
     teams = [team] + [s for _, s in field]
     opp_p = None
     if weights:

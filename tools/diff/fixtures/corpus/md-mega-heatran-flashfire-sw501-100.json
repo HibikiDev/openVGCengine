@@ -1,0 +1,278 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,54070,33689,6275,2271",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "heatran",
+			"item": "heatranite",
+			"ability": "rockhead",
+			"moves": [
+				"substitute",
+				"protect",
+				"flamethrower",
+				"batonpass"
+			],
+			"nature": "naive",
+			"evs": {
+				"hp": 32,
+				"atk": 8,
+				"def": 31,
+				"spa": 18,
+				"spd": 28,
+				"spe": 21
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "heatran",
+			"item": "shucaberry",
+			"ability": "superluck",
+			"moves": [
+				"skillswap",
+				"earthpower",
+				"willowisp",
+				"substitute"
+			],
+			"nature": "rash",
+			"evs": {
+				"hp": 32,
+				"atk": 27,
+				"def": 20,
+				"spa": 11,
+				"spd": 27,
+				"spe": 22
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "heatran",
+			"item": "heatranite",
+			"ability": "guts",
+			"moves": [
+				"willowisp",
+				"earthpower",
+				"substitute",
+				"protect"
+			],
+			"nature": "bold",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 16,
+				"spa": 26,
+				"spd": 11,
+				"spe": 31
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "heatran",
+			"item": "heatranite",
+			"ability": "magicguard",
+			"moves": [
+				"heatwave",
+				"earthpower",
+				"willowisp",
+				"protect"
+			],
+			"nature": "naughty",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 18,
+				"spa": 15,
+				"spd": 8,
+				"spe": 8
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "heatran",
+			"item": "shucaberry",
+			"ability": "stall",
+			"moves": [
+				"willowisp",
+				"substitute",
+				"heatwave",
+				"protect"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 11,
+				"spa": 7,
+				"spd": 1,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "heatran",
+			"item": "leftovers",
+			"ability": "hustle",
+			"moves": [
+				"substitute",
+				"skillswap",
+				"heatwave",
+				"protect"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 32,
+				"spa": 13,
+				"spd": 30,
+				"spe": 21
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "heatran",
+			"item": "heatranite",
+			"ability": "technician",
+			"moves": [
+				"willowisp",
+				"heatwave",
+				"earthpower",
+				"flamethrower"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 1,
+				"spa": 6,
+				"spd": 28,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "heatran",
+			"item": "",
+			"ability": "merciless",
+			"moves": [
+				"protect",
+				"willowisp",
+				"substitute",
+				"batonpass"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 7,
+				"def": 8,
+				"spa": 32,
+				"spd": 31,
+				"spe": 9
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 2, move 3 1",
+			"p2": "move 4, move 4"
+		},
+		{
+			"p1": "move 3 1 mega, move 1 2",
+			"p2": "move 1 2, move 2 2"
+		},
+		{
+			"p1": "move 3 1, move 3 -1",
+			"p2": "move 2, switch 3"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 4, pass"
+		},
+		{
+			"p1": "move 3 -2, move 1 1",
+			"p2": "move 2 1, move 1 2 mega"
+		}
+	]
+}

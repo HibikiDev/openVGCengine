@@ -103,6 +103,8 @@ class Battle:
 
 
 
+
+
         self.fmt = fmt if fmt in CLOSED_SHEET_FORMATS else None
         self.engine_fmt = fmt if fmt in CLOSED_SHEET_FORMATS or fmt in SV_FORMATS else None
 
@@ -307,12 +309,21 @@ class Battle:
         self._waits_mine = getattr(self, "_waits_mine", 0) + 1
         return self._waits_mine
 
+    @property
+    def closed(self) -> bool:
+
+
+
+
+
+        return self.fmt is not None or self.ots is False
+
     def _draw_search_arms(self) -> None:
 
 
 
 
-        closed = self.fmt is not None
+        closed = self.closed
         temps = (self.client.closed_reply_temps if closed else None) or self.client.reply_temps
         arms = (self.client.closed_search_arms if closed else None) or self.client.search_arms
         self.reply_temp = self.client.reply_arm.setdefault(self.series or self.room, random.choice(temps))
@@ -365,7 +376,7 @@ class Battle:
         else:
             with gpu_lock.section():
                 self.bring = self.agent.choose_bring(self.my_sheet, self.foe_sheet, force_lead=lead, fmt=self.engine_fmt,
-                                                     closed=self.fmt is not None)
+                                                     closed=self.closed)
         log.warning("%s: drill bring %s", self.room, "/".join(self.my_sheet[i]["species"] for i in self.bring))
         return True
 
@@ -593,12 +604,12 @@ class Battle:
                 alt = (self.client.lead_preview or getattr(ls, "foe_preview", None)) if self.engine_fmt is None else None
 
                 self.bring = await gpu_lock.call(self.agent.choose_bring, self.my_sheet, self.foe_sheet, fmt=self.engine_fmt,
-                                                 closed=self.fmt is not None, alt_head=alt, **lead_kw)
+                                                 closed=self.closed, alt_head=alt, **lead_kw)
             else:
                 if last and time.monotonic() - last[1] < 3600 and random.random() < (last[2] if len(last) > 2 else self.client.bo3_lead_avoid):
                     avoid = last[0]
                 self.bring = await gpu_lock.call(self.agent.choose_bring, self.my_sheet, self.foe_sheet, avoid_lead=avoid,
-                                                 fmt=self.engine_fmt, closed=self.fmt is not None)
+                                                 fmt=self.engine_fmt, closed=self.closed)
             drilled = self._drill_bring()
             pv = getattr(self.agent, "last_preview", None)
             if self.client.force_bring is not None:
@@ -658,7 +669,7 @@ class Battle:
             self.tracker = None
         try:
             if self.tracker is None:
-                self.tracker = Tracker(self.me, self.my_sheet, self.foe_sheet, fmt=self.engine_fmt)
+                self.tracker = Tracker(self.me, self.my_sheet, self.foe_sheet, fmt=self.engine_fmt, closed=self.closed)
 
 
             lines, self.lines = self.lines, []
@@ -713,7 +724,7 @@ class Battle:
 
             actions, explained = await gpu_lock.call(lambda: (self.agent.act(obs, masks, self.bring, play_ctx), self.agent.last_explain))
 
-            ls = (self.live_search or self.client.live_search) if self.fmt is None or self.client.closed_sheet_search else None
+            ls = (self.live_search or self.client.live_search) if not self.closed or self.client.closed_sheet_search else None
             if ls is not None and not req.get("forceSwitch"):
                 t0 = time.monotonic()
                 try:
@@ -724,7 +735,7 @@ class Battle:
                         arm, guard = dict(arm, rollouts=0, deepen=[]), True
 
 
-                    raw = list(self.raw) if self.fmt is not None else None
+                    raw = list(self.raw) if self.closed else None
 
                     def run(tracker=self.tracker, sheets=(self.my_sheet, self.foe_sheet), bring=self.bring, arm=arm, explained=explained):
                         t_wait = time.monotonic()
@@ -735,7 +746,7 @@ class Battle:
                             world_ms = round(1000 * (time.monotonic() - t_world))
                             out = ls.choose(tracker, req, sheets[0], sheets[1], bring, masks, play_ctx, value, memory,
                                             reply_temp=self.reply_temp or 1.0, arm=arm, explain=explained,
-                                            foe_world=world, fmt=self.fmt)
+                                            foe_world=world, fmt=self.engine_fmt if self.closed else self.fmt)
                             if raw is not None and ls.last is not None:
                                 ls.last["world_ms"] = world_ms
 
@@ -860,7 +871,10 @@ class Battle:
             if "mega_p" in e:
                 row["mega_p"] = e["mega_p"]
             out["slots"].append(row)
-        if ex.get("foe"):
+
+
+
+        if ex.get("foe") and self.tracker.open_sheets:
             out["foe_guess"] = []
             for slot, top in enumerate(ex["foe"]):
                 if not foe[slot]:
@@ -881,9 +895,10 @@ class Battle:
 
 
         from . import belief
-        if self.fmt not in _BELIEF_PRIORS:
-            _BELIEF_PRIORS[self.fmt] = belief.SetPrior.load(self.fmt)
-        ev = belief.Evidence(self.fmt)
+        fmt = self.engine_fmt
+        if fmt not in _BELIEF_PRIORS:
+            _BELIEF_PRIORS[fmt] = belief.SetPrior.load(fmt)
+        ev = belief.Evidence(fmt)
         me = self.tracker.me
         ev.know(me, [x.get("item") or "" for x in self.my_sheet], [x.get("ability") or "" for x in self.my_sheet],
                 [(m.stats[5] if m.stats else 0) for m in self.tracker.mons[me]])
@@ -896,12 +911,12 @@ class Battle:
             for f in ev.mons[self.tracker.foe]:
                 if f.species in carried:
                     f.absorb(carried[f.species])
-        return ev, _BELIEF_PRIORS[self.fmt]
+        return ev, _BELIEF_PRIORS[fmt]
 
     def _remember_sets(self) -> None:
 
 
-        if self.fmt is None or self.tracker is None or not self.foe_name:
+        if not self.closed or self.tracker is None or not self.foe_name:
             return
         ev, _ = self._evidence()
         store = self.client.series_facts.setdefault(self.foe_name, {})
@@ -918,7 +933,7 @@ class Battle:
         mons = ev.mons[self.tracker.foe]
         if len(mons) != len(self.foe_sheet):
             raise ValueError(f"the log's preview has {len(mons)} opposing mons, the sheet {len(self.foe_sheet)}")
-        return [belief.world_set(prior, f, self.fmt) for f in mons]
+        return [belief.world_set(prior, f, self.engine_fmt) for f in mons]
 
     def _foe_sets(self) -> list | None:
 

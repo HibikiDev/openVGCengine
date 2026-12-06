@@ -257,7 +257,7 @@ class OneStepSearch:
     def __init__(self, model: torch.nn.Module, env: VecEnv, dev: torch.device, k: int = 8, m: int = 8, samples: int = 32,
                  shaping: float = 0.5, seed: int = 0, chunk: int | None = None, replies: str = "self", max_roots: int | None = None,
                  spreads: str = "true", score: str = "both", crn: bool = True, finish_switch: bool = True, hidden: str = "true",
-                 preview: torch.nn.Module | None = None, greedy_column: bool = False, cand_temp: float = 1.0,
+                 preview: torch.nn.Module | None = None, bring_probs=None, greedy_column: bool = False, cand_temp: float = 1.0,
                  protect_variants: bool = False, inject_protect: bool = False, seeds: int = 1, reply_mode: str = "sample",
                  robust: float = 0.0, top_draws: int = 64, opp_head: torch.nn.Module | None = None, depth2: int = 0,
                  depth2_mix: float = 0.0, reply_policy: torch.nn.Module | None = None, rollout_fix: bool = False,
@@ -348,6 +348,10 @@ class OneStepSearch:
         if hidden == "sample" and preview is None:
             raise ValueError('hidden="sample" needs a preview net')
         self.hidden, self.preview = hidden, preview
+
+
+
+        self.bring_probs = bring_probs
 
         self.greedy_column = greedy_column
 
@@ -1196,8 +1200,11 @@ class OneStepSearch:
             return bring, swaps
         from .batch import preview_inputs
         x = torch.from_numpy(preview_inputs(env, env.pairs[idx[need]])[:, foe]).to(self.dev)
-        lead, back, _ = self.preview(x)
-        probs = outcome_probs(lead.float(), back.float()).cpu().numpy()
+        if self.bring_probs is not None:
+            probs = self.bring_probs(x).cpu().numpy()
+        else:
+            lead, back, _ = self.preview(x)
+            probs = outcome_probs(lead.float(), back.float()).cpu().numpy()
         seq = self.outcome_seq
         for j, n in enumerate(need):
             b, hk = bring[n], hidden[n]

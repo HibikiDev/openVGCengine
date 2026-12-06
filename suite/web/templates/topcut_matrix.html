@@ -1,0 +1,119 @@
+
+
+
+<!doctype html>
+<html lang="{{ lang() if lang() in languages else 'en' }}"><head><meta charset="utf-8">
+<title>{{ _("Team against team") }} · {{ r.bucket }}</title>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 13px; }
+  .sheet { width: max-content; min-width: min(900px, 96vw); margin: 18px auto; padding: 20px 24px; background: var(--paper, #fdfcf9);
+           border: 3px solid var(--bark, #7a5a44); border-radius: 22px; box-shadow: 0 0 0 5px #fbe9a8; }
+  @media print { body { padding: 7mm; zoom: {{ '0.62' if r.n > 10 else '0.8' if r.n > 7 else '1' }}; } .sheet { margin: 0; box-shadow: none; }
+                 .printbar { display: none !important; } }
+  .printbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 14px; padding: 8px 12px; border: 2px solid var(--sand);
+              border-radius: 10px; background: #fbf7ef; }
+  h1 { font-size: 24px; margin: 0 0 2px; }
+  .meta { color: var(--stone); margin: 0 0 4px; font-size: 12px; }
+  table.mx { border-collapse: separate; border-spacing: 3px; margin: 14px 0 6px; }
+  .mx th { font-weight: 700; font-size: 12px; text-transform: none; padding: 4px 6px; vertical-align: bottom; text-align: center; max-width: 110px; }
+  .mx th.rowh { text-align: left; vertical-align: middle; white-space: nowrap; max-width: none; padding-right: 10px; }
+  .mx th .rk { color: var(--stone); font-weight: 800; margin-right: 4px; }
+  .mx th .nm { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; margin-bottom: 3px; }
+  .mx th.colh { width: 84px; min-width: 84px; max-width: 84px; font-size: 11px; }
+  .mx th.colh .rk { display: block; font-size: 13px; }
+  .mx th.rowh .nm { display: inline; white-space: nowrap; }
+  .mx .pkm img { height: 30px; max-height: 30px; margin: 0 .05em; }
+  .mx th.colh .pkm img { height: 21px; max-height: 21px; }
+  .mx td { width: 84px; height: 62px; text-align: center; vertical-align: middle; border-radius: 9px; padding: 2px; }
+  .mx td .p { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .mx td .c { font-size: 10.5px; color: var(--ink); opacity: .8; }
+  .mx td.self { background: #efe9df; color: var(--stone); font-size: 18px; }
+  .mx td.none { background: #f6f2ea; }
+  .mx td.thin { opacity: .5; }
+  .mx td.tot { width: auto; padding: 2px 10px; background: none; border-left: 2px solid var(--sand); border-radius: 0; white-space: nowrap; }
+  .defs { font-size: 11px; margin: 10px 0 0; color: var(--stone); max-width: 900px; }
+</style></head>
+<body><div class="sheet">
+{% set L = r.labels|map('replace', '…', '')|list %}{% set L = L if not (L and L[0][:2].isdigit() and ' ' in L[0]) else L|map('truncate', 2, True, '')|list %}
+<div class="printbar"><button class="btn" id="save-img" type="button">{{ _("Save as image") }}</button>
+  <button class="btn" onclick="window.print()">{{ _("Print / Save as PDF") }}</button>
+  <a class="btn alt" href="/job/{{ job.id }}">{{ _("Back to the full result") }}</a>
+  <span class="meta">{{ _("In the print dialog, pick <b>Save as PDF</b> as the printer.")|safe }}</span></div>
+<h1>{{ _("Team against team") }} · <span data-no-icons>{{ r.bucket }}</span></h1>
+<p class="meta">{{ _("{n} teams", n=r.n) }} · {{ _("{n} brackets", n=r.events) }} · {{ _("the bucket's order as the seeding in every bracket") if r.fixed else _("seeding shuffled for every bracket") }}
+  · {{ _("{n} series", n=r.series) }} · {{ r.format_name }} · {{ _("Search Mode") if r.mode == 'search' else _("Fast Mode") }} · {{ _("model {model}", model=r.model) }}{% if job.created %} · {{ job.created|ago }}{% endif %}</p>
+<table class="mx"><tr><th></th>{% for b_ in range(r.n) %}<th class="colh"><span class="nm" data-no-icons><span class="rk">{{ b_ + 1 }}</span>{{ L[b_] }}</span>{{ r.species[b_]|six }}</th>{% endfor %}
+  <th class="colh">{{ _("Series win %, even field") }}</th></tr>
+{% for a_ in range(r.n) %}<tr><th class="rowh"><span class="nm" data-no-icons><span class="rk">{{ a_ + 1 }}</span>{{ L[a_] }}</span><br>{{ r.species[a_]|six }}</th>
+  {% for b_ in range(r.n) %}{% set c = r.pairs[a_][b_] %}{% if a_ == b_ %}<td class="self">·</td>{% elif not c or not c.met %}<td class="none"></td>
+  {% else %}{% set v = c.won / c.met %}<td class="{{ 'thin' if c.met < 5 }}" style="background: {{ v|heat }}" title="{{ L[a_] }} v {{ L[b_] }}"><div class="p">{{ (v * 100)|round|int }}%</div><div class="c">{{ c.won }}-{{ c.met - c.won }}</div></td>{% endif %}{% endfor %}
+  <td class="tot"><div class="p">{{ r.teams[a_].field_rate|pct }}</div><div class="c">{{ r.teams[a_].series_won }}-{{ r.teams[a_].series - r.teams[a_].series_won }}</div></td></tr>{% endfor %}
+</table>
+<p class="defs">{{ _("Each cell: the share of series the row's team won against the column's team over every bracket, and the series record under it. A pale cell has fewer than 5 series; an empty one never came up. Teams are in the order of their title chance over any draw.") }}
+  {{ _("The model played every seat: how it plays these teams against each other, not a verdict on the players.") }}</p>
+</div>
+<script src="/static/sprites.js"></script>
+<script>
+  // "Save as image" (user 11-24): the card drawn onto a canvas as the browser laid it out - every box's background, every word and
+  // every icon at its place - and saved as a PNG. No library: the icons are this app's own files, so the canvas can be exported.
+  async function saveImage(show) {  // (`show`: the PNG in the page instead of a download - `?image=1`, how the drawing is checked)
+    const sheet = document.querySelector(".sheet"), bar = document.querySelector(".printbar");
+    bar.style.display = "none";
+    try {
+      sheet.querySelectorAll("img").forEach(i => { i.loading = "eager"; });
+      try { await document.fonts.ready; } catch (e) {}
+      await Promise.all([...sheet.querySelectorAll("img")].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; })));
+      const box = sheet.getBoundingClientRect(), pad = 16, scale = 2;
+      const cv = document.createElement("canvas");
+      cv.width = Math.ceil((box.width + 2 * pad) * scale); cv.height = Math.ceil((box.height + 2 * pad) * scale);
+      const g = cv.getContext("2d");
+      g.scale(scale, scale); g.translate(pad - box.left, pad - box.top);
+      g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(box.left - pad, box.top - pad, box.width + 2 * pad, box.height + 2 * pad);
+      const rr = (r, rad) => { g.beginPath(); g.roundRect ? g.roundRect(r.left, r.top, r.width, r.height, rad) : g.rect(r.left, r.top, r.width, r.height); };
+      const clear = c => !c || c === "transparent" || /rgba\(.*,\s*0\)$/.test(c);
+      for (const el of [sheet, ...sheet.querySelectorAll("*")]) {
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        if (cs.display === "none" || cs.visibility === "hidden" || !r.width || !r.height) continue;
+        g.globalAlpha = el.closest("td.thin") ? 0.5 : 1;
+        const rad = parseFloat(cs.borderTopLeftRadius) || 0, bw = parseFloat(cs.borderTopWidth) || 0;
+        if (!clear(cs.backgroundColor)) { g.fillStyle = cs.backgroundColor; rr(r, rad); g.fill(); }
+        if (bw && cs.borderTopStyle !== "none" && el === sheet) { g.lineWidth = bw; g.strokeStyle = cs.borderTopColor; rr({left: r.left + bw / 2, top: r.top + bw / 2, width: r.width - bw, height: r.height - bw}, rad); g.stroke(); }
+        const bl = parseFloat(cs.borderLeftWidth) || 0;
+        if (bl && el !== sheet && cs.borderLeftStyle !== "none") { g.fillStyle = cs.borderLeftColor; g.fillRect(r.left, r.top, bl, r.height); }
+        if (el.tagName === "IMG" && el.naturalWidth) { try { g.drawImage(el, r.left, r.top, r.width, r.height); } catch (e) {} }
+        for (const n of el.childNodes) {  // (each word where the browser put it: wrapped names keep their lines)
+          if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+          if (r.width <= 2 || r.height <= 2 || cs.clip !== "auto") break;  // (a name hidden behind its icon: `.pkm-n`)
+          g.fillStyle = cs.color; g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.textBaseline = "alphabetic";
+          const re = /\S+/g; let m;
+          while ((m = re.exec(n.nodeValue))) {
+            const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+            const w = rg.getClientRects()[0];
+            if (w) g.fillText(m[0], w.left, w.top + w.height * 0.8);
+          }
+        }
+      }
+      g.globalAlpha = 1;
+      const a = document.createElement("a");
+      a.download = {{ ("team-against-team " ~ r.bucket)|tojson }}.replace(/[^\w .-]+/g, "_") + ".png";
+      a.href = cv.toDataURL("image/png");
+      if (show) { const im = new Image(); im.src = a.href; im.style.maxWidth = "none"; document.body.replaceChildren(im); document.body.style.margin = "0"; return; }
+      document.body.appendChild(a); a.click(); a.remove();
+    } finally { bar.style.display = ""; }
+  }
+  document.getElementById("save-img").addEventListener("click", () => saveImage(false));
+  if (new URLSearchParams(location.search).get("image") === "1") window.addEventListener("load", () => setTimeout(() => saveImage(true), 900));
+  if (new URLSearchParams(location.search).get("print") === "1") {
+    window.addEventListener("load", async () => {
+      try { await document.fonts.ready; } catch (e) {}
+      await new Promise(r => setTimeout(r, 600));
+      await Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; })));
+      window.print();
+    });
+  }
+</script>
+</body></html>

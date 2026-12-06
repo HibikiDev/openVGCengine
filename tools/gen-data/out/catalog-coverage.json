@@ -49,19 +49,7 @@
 			"status": "referenced"
 		},
 		{
-			"id": "colorchange",
-			"status": "referenced"
-		},
-		{
 			"id": "comatose",
-			"status": "referenced"
-		},
-		{
-			"id": "commander",
-			"status": "referenced"
-		},
-		{
-			"id": "costar",
 			"status": "referenced"
 		},
 		{
@@ -94,14 +82,6 @@
 		},
 		{
 			"id": "desolateland",
-			"status": "referenced"
-		},
-		{
-			"id": "download",
-			"status": "referenced"
-		},
-		{
-			"id": "dragonsmaw",
 			"status": "referenced"
 		},
 		{
@@ -261,10 +241,6 @@
 			"status": "referenced"
 		},
 		{
-			"id": "slowstart",
-			"status": "referenced"
-		},
-		{
 			"id": "soulheart",
 			"status": "referenced"
 		},
@@ -274,10 +250,6 @@
 		},
 		{
 			"id": "steelworker",
-			"status": "referenced"
-		},
-		{
-			"id": "stormdrain",
 			"status": "referenced"
 		},
 		{
@@ -313,15 +285,7 @@
 			"status": "referenced"
 		},
 		{
-			"id": "toxicboost",
-			"status": "referenced"
-		},
-		{
 			"id": "toxicchain",
-			"status": "referenced"
-		},
-		{
-			"id": "transistor",
 			"status": "referenced"
 		},
 		{
@@ -346,10 +310,6 @@
 		},
 		{
 			"id": "watercompaction",
-			"status": "referenced"
-		},
-		{
-			"id": "waterveil",
 			"status": "referenced"
 		},
 		{
@@ -399,10 +359,6 @@
 			"status": "referenced"
 		},
 		{
-			"id": "adrenalineorb",
-			"status": "referenced"
-		},
-		{
 			"id": "aguavberry",
 			"status": "referenced"
 		},
@@ -417,10 +373,6 @@
 		{
 			"id": "armorfossil",
 			"status": "no-effect"
-		},
-		{
-			"id": "assaultvest",
-			"status": "referenced"
 		},
 		{
 			"id": "auspiciousarmor",
@@ -513,14 +465,6 @@
 		{
 			"id": "chippedpot",
 			"status": "no-effect"
-		},
-		{
-			"id": "choiceband",
-			"status": "referenced"
-		},
-		{
-			"id": "choicespecs",
-			"status": "referenced"
 		},
 		{
 			"id": "clawfossil",
@@ -736,10 +680,6 @@
 		},
 		{
 			"id": "fistplate",
-			"status": "referenced"
-		},
-		{
-			"id": "flameorb",
 			"status": "referenced"
 		},
 		{
@@ -959,14 +899,6 @@
 			"status": "referenced"
 		},
 		{
-			"id": "latiasite",
-			"status": "megastone"
-		},
-		{
-			"id": "latiosite",
-			"status": "megastone"
-		},
-		{
 			"id": "laxincense",
 			"status": "referenced"
 		},
@@ -1109,10 +1041,6 @@
 		{
 			"id": "miracleberry",
 			"status": "unported"
-		},
-		{
-			"id": "mirrorherb",
-			"status": "referenced"
 		},
 		{
 			"id": "moonball",
@@ -1529,10 +1457,6 @@
 		{
 			"id": "timerball",
 			"status": "no-effect"
-		},
-		{
-			"id": "toxicorb",
-			"status": "referenced"
 		},
 		{
 			"id": "toxicplate",
@@ -1980,10 +1904,6 @@
 		},
 		{
 			"id": "waveincense",
-			"status": "referenced"
-		},
-		{
-			"id": "weaknesspolicy",
 			"status": "referenced"
 		},
 		{

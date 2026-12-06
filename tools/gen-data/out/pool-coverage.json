@@ -321,11 +321,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "celebrate",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "charge",
 			"status": "implemented",
 			"corpus": 0
@@ -396,6 +391,16 @@
 			"corpus": 0
 		},
 		{
+			"id": "conversion",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
+			"id": "conversion2",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
 			"id": "copycat",
 			"status": "implemented",
 			"corpus": 0
@@ -461,6 +466,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "crushgrip",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
 			"id": "curse",
 			"status": "implemented",
 			"corpus": 0
@@ -482,11 +492,6 @@
 		},
 		{
 			"id": "decorate",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
-			"id": "defensecurl",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -531,17 +536,17 @@
 			"corpus": 0
 		},
 		{
+			"id": "doodle",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
 			"id": "doubleedge",
 			"status": "implemented",
 			"corpus": 52
 		},
 		{
 			"id": "doublehit",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
-			"id": "doublekick",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -577,6 +582,11 @@
 		},
 		{
 			"id": "dragondarts",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
+			"id": "dragonenergy",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -639,11 +649,6 @@
 			"id": "earthquake",
 			"status": "implemented",
 			"corpus": 40
-		},
-		{
-			"id": "echoedvoice",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "eerieimpulse",
@@ -749,11 +754,6 @@
 			"id": "faketears",
 			"status": "implemented",
 			"corpus": 2
-		},
-		{
-			"id": "falseswipe",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "featherdance",
@@ -921,11 +921,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "furyattack",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "futuresight",
 			"status": "implemented",
 			"corpus": 0
@@ -1021,11 +1016,6 @@
 			"corpus": 1
 		},
 		{
-			"id": "harden",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "hardpress",
 			"status": "implemented",
 			"corpus": 0
@@ -1034,11 +1024,6 @@
 			"id": "haze",
 			"status": "implemented",
 			"corpus": 2
-		},
-		{
-			"id": "headbutt",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "headlongrush",
@@ -1236,11 +1221,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "ivycudgel",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "jawlock",
 			"status": "implemented",
 			"corpus": 0
@@ -1351,14 +1331,14 @@
 			"corpus": 0
 		},
 		{
+			"id": "lusterpurge",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
 			"id": "machpunch",
 			"status": "implemented",
 			"corpus": 3
-		},
-		{
-			"id": "magicalleaf",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "magicpowder",
@@ -1367,6 +1347,11 @@
 		},
 		{
 			"id": "magicroom",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
+			"id": "magmastorm",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -1451,7 +1436,7 @@
 			"corpus": 0
 		},
 		{
-			"id": "mist",
+			"id": "mistball",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -1551,6 +1536,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "orderup",
+			"status": "implemented",
+			"corpus": 0
+		},
+		{
 			"id": "outrage",
 			"status": "implemented",
 			"corpus": 0
@@ -1582,11 +1572,6 @@
 		},
 		{
 			"id": "payback",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
-			"id": "peck",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -1662,11 +1647,6 @@
 		},
 		{
 			"id": "pound",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
-			"id": "powdersnow",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -1831,11 +1811,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "retaliate",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "reversal",
 			"status": "implemented",
 			"corpus": 0
@@ -1882,11 +1857,6 @@
 		},
 		{
 			"id": "roleplay",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
-			"id": "rollout",
 			"status": "implemented",
 			"corpus": 0
 		},
@@ -2044,11 +2014,6 @@
 			"id": "slackoff",
 			"status": "implemented",
 			"corpus": 1
-		},
-		{
-			"id": "slam",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "slash",
@@ -2306,11 +2271,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "swift",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "switcheroo",
 			"status": "implemented",
 			"corpus": 0
@@ -2331,11 +2291,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "tackle",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "tailslap",
 			"status": "implemented",
 			"corpus": 0
@@ -2344,11 +2299,6 @@
 			"id": "tailwind",
 			"status": "implemented",
 			"corpus": 232
-		},
-		{
-			"id": "takedown",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "taunt",
@@ -2374,11 +2324,6 @@
 			"id": "temperflare",
 			"status": "implemented",
 			"corpus": 2
-		},
-		{
-			"id": "terablast",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "terrainpulse",
@@ -2409,6 +2354,11 @@
 			"id": "thunderbolt",
 			"status": "implemented",
 			"corpus": 39
+		},
+		{
+			"id": "thundercage",
+			"status": "implemented",
+			"corpus": 0
 		},
 		{
 			"id": "thunderfang",
@@ -2541,11 +2491,6 @@
 			"corpus": 0
 		},
 		{
-			"id": "vinewhip",
-			"status": "implemented",
-			"corpus": 0
-		},
-		{
 			"id": "voltswitch",
 			"status": "implemented",
 			"corpus": 4
@@ -2559,11 +2504,6 @@
 			"id": "waterfall",
 			"status": "implemented",
 			"corpus": 3
-		},
-		{
-			"id": "watergun",
-			"status": "implemented",
-			"corpus": 0
 		},
 		{
 			"id": "waterpulse",
@@ -2763,6 +2703,16 @@
 			"corpus": 4
 		},
 		{
+			"id": "colorchange",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "commander",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "competitive",
 			"status": "referenced",
 			"corpus": 72
@@ -2779,6 +2729,11 @@
 		},
 		{
 			"id": "corrosion",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "costar",
 			"status": "referenced",
 			"corpus": 0
 		},
@@ -2818,7 +2773,17 @@
 			"corpus": 2
 		},
 		{
+			"id": "download",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "dragonize",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "dragonsmaw",
 			"status": "referenced",
 			"corpus": 0
 		},
@@ -3523,6 +3488,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "slowstart",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "slushrush",
 			"status": "referenced",
 			"corpus": 0
@@ -3614,6 +3584,11 @@
 		},
 		{
 			"id": "stickyhold",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "stormdrain",
 			"status": "referenced",
 			"corpus": 0
 		},
@@ -3713,6 +3688,11 @@
 			"corpus": 4
 		},
 		{
+			"id": "toxicboost",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "toxicdebris",
 			"status": "referenced",
 			"corpus": 19
@@ -3721,6 +3701,11 @@
 			"id": "trace",
 			"status": "referenced",
 			"corpus": 24
+		},
+		{
+			"id": "transistor",
+			"status": "referenced",
+			"corpus": 0
 		},
 		{
 			"id": "unaware",
@@ -3768,6 +3753,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "waterveil",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "weakarmor",
 			"status": "referenced",
 			"corpus": 6
@@ -3798,6 +3788,11 @@
 			"id": "absolitez",
 			"status": "megastone",
 			"corpus": 14
+		},
+		{
+			"id": "adrenalineorb",
+			"status": "referenced",
+			"corpus": 0
 		},
 		{
 			"id": "aerodactylite",
@@ -3831,6 +3826,11 @@
 		},
 		{
 			"id": "aspearberry",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "assaultvest",
 			"status": "referenced",
 			"corpus": 0
 		},
@@ -3955,9 +3955,19 @@
 			"corpus": 1
 		},
 		{
+			"id": "choiceband",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "choicescarf",
 			"status": "referenced",
 			"corpus": 102
+		},
+		{
+			"id": "choicespecs",
+			"status": "referenced",
+			"corpus": 0
 		},
 		{
 			"id": "chopleberry",
@@ -4060,6 +4070,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "flameorb",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "floettite",
 			"status": "megastone",
 			"corpus": 77
@@ -4155,6 +4170,11 @@
 			"corpus": 0
 		},
 		{
+			"id": "heatranite",
+			"status": "megastone",
+			"corpus": 0
+		},
+		{
 			"id": "heatrock",
 			"status": "referenced",
 			"corpus": 0
@@ -4197,6 +4217,16 @@
 		{
 			"id": "kingsrock",
 			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "latiasite",
+			"status": "megastone",
+			"corpus": 0
+		},
+		{
+			"id": "latiosite",
+			"status": "megastone",
 			"corpus": 0
 		},
 		{
@@ -4308,6 +4338,11 @@
 			"id": "miracleseed",
 			"status": "referenced",
 			"corpus": 159
+		},
+		{
+			"id": "mirrorherb",
+			"status": "referenced",
+			"corpus": 0
 		},
 		{
 			"id": "mistyseed",
@@ -4560,7 +4595,17 @@
 			"corpus": 1
 		},
 		{
+			"id": "tatsugirinite",
+			"status": "megastone",
+			"corpus": 0
+		},
+		{
 			"id": "terrainextender",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "toxicorb",
 			"status": "referenced",
 			"corpus": 0
 		},
@@ -4586,6 +4631,11 @@
 		},
 		{
 			"id": "wacanberry",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "weaknesspolicy",
 			"status": "referenced",
 			"corpus": 0
 		},

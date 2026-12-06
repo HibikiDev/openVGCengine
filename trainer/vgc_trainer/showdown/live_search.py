@@ -21,7 +21,7 @@ import vgc_engine as ve
 
 from ..canonical import bare
 from ..env import Masks, Observation, load_teams, read_masks
-from ..formats import newest_first
+from ..formats import REGULATIONS, newest_first
 from ..model import load_weights
 from ..preview import N_OUTCOMES, outcome_probs
 from ..search import OneStepSearch, guessed_spreads
@@ -102,10 +102,85 @@ def usage_prior(fmt: str | None) -> list[list[dict]]:
 
 
 
+
+
+
+
+
+
     from ..formats import CURRENT, base_id
     fmt = base_id(fmt or CURRENT)
     if fmt in _PRIOR:
         return _PRIOR[fmt]
+    sets = _ladder_sets(fmt)
+    if not sets and fmt in REGULATIONS:
+        for prev in newest_first(REGULATIONS[:REGULATIONS.index(fmt)]):
+            sets = _ladder_sets(prev)
+            if sets:
+                sets = sets + _gen9_points({_toid(st["species"]) for st in sets})
+                break
+    _PRIOR[fmt] = [sets] if sets else []
+    return _PRIOR[fmt]
+
+
+def _toid(name: str) -> str:
+    return "".join(ch for ch in name.lower() if ch.isascii() and ch.isalnum())
+
+
+def evs_to_points(evs: list[int]) -> list[int]:
+
+
+
+    pts = [min(32, (e + 4) // 8) for e in evs]
+    left = 66 - sum(pts)
+    order = sorted((i for i in range(6) if evs[i] > 0), key=lambda i: (-evs[i], i))
+    if 0 not in order:
+        order.append(0)
+    while left > 0:
+        i = next((k for k in order if pts[k] < 32), None)
+        if i is None:
+            break
+        pts[i] += 1
+        left -= 1
+    return pts
+
+
+GEN9_USAGE = ("gen9vgc2025regi", "gen9vgc2024regg", "gen9vgc2023regd", "gen9vgc2023regc")
+
+
+def _gen9_points(skip: set[str]) -> list[dict]:
+
+
+    acc: dict[str, dict[tuple[str, tuple[int, ...]], float]] = {}
+    for f in GEN9_USAGE:
+        for species, v in (_usage_data(f, 1630) or {}).items():
+            if _toid(species) in skip:
+                continue
+            sp = {k: w for k, w in (v.get("Spreads") or {}).items() if isinstance(w, (int, float)) and w > 0}
+            tot = sum(sp.values())
+            raw = v.get("Raw count") or 0
+            if not tot or not raw:
+                continue
+            a = acc.setdefault(species, {})
+            for key, w in sp.items():
+                nature, _, stats = key.partition(":")
+                try:
+                    vals = [int(x) for x in stats.split("/")]
+                except ValueError:
+                    continue
+                if len(vals) == 6:
+                    k = (nature, tuple(evs_to_points(vals)))
+                    a[k] = a.get(k, 0.0) + raw * w / tot
+    sets = []
+    for species, a in acc.items():
+        tot = sum(a.values())
+        for (nature, vals), w in sorted(a.items(), key=lambda kv: (-kv[1], kv[0])):
+            sets.append({"species": species, "nature": nature, "evs": dict(zip(("hp", "atk", "def", "spa", "spd", "spe"), vals)), "_w": w / tot})
+    return sets
+
+
+def _ladder_sets(fmt: str) -> list[dict]:
+
     sets: list[dict] = []
     chosen: dict[str, int] = {}
     for cutoff in SPREAD_CUTOFFS:
@@ -137,8 +212,7 @@ def usage_prior(fmt: str | None) -> list[list[dict]]:
                 if len(vals) == 6:
                     sets.append({"species": species, "nature": nature, "evs": dict(zip(("hp", "atk", "def", "spa", "spd", "spe"), vals)),
                                  "_w": w})
-    _PRIOR[fmt] = [sets] if sets else []
-    return _PRIOR[fmt]
+    return sets
 
 
 def spread_source(fmt: str | None) -> list[list[dict]]:
@@ -286,7 +360,7 @@ class LiveSearch:
             rest = [i for i in range(len(foe_sheet)) if i not in seen]
             return (seen + self.rng.sample(rest, 4 - len(seen)))[:4] if len(seen) < 4 else seen[:4]
 
-        x = np.concatenate([sheet_tokens((foe_sheet * 6)[:6], fmt), sheet_tokens((my_sheet * 6)[:6], fmt, as_opponent=not t.open_sheets)])[None]
+        x = np.concatenate([sheet_tokens((foe_sheet * 6)[:6], fmt), sheet_tokens((my_sheet * 6)[:6], fmt, as_opponent=not t.open_sheets, closed=not t.open_sheets)])[None]
         net = self.foe_preview if self.foe_preview is not None and fmt is None else self.agent.preview
         with torch.no_grad():
             lead, back, _ = net(torch.from_numpy(x).to(self.agent.dev))
@@ -336,6 +410,9 @@ class LiveSearch:
         if closed:
             if not foe_world:
                 raise ValueError("closed sheets: no world for the opponent's sets")
+            if getattr(t, "sheets_declined", False) and not hasattr(ve.BattlePool, "set_closed_sheets"):
+
+                raise Unsupported("an open-sheet format played closed needs the engine's closed_sheets (11-26)")
 
 
 

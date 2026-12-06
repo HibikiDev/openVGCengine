@@ -484,10 +484,19 @@ function randomChoice(rng, team, leads = null) {
 
 		const vest = team[slot].item === 'assaultvest';
 		const berry = !!MOVE_DEX.items.get(team[slot].item || '').isBerry;
-		const disabled = m => m === 'belch' || (m === 'stuffcheeks' && !berry) || (vest && m !== 'mefirst' && MOVE_DEX.moves.get(m).category === 'Status');
-		while (LEGACY_FORMATS[FORMAT] && disabled(moves[moveIdx]) && moves.some(m => !disabled(m))) moveIdx = rng() % 4;
 
-		if (LEGACY_FORMATS[FORMAT] && moves.every(disabled)) return 'move 1';
+		const legacy = !!LEGACY_FORMATS[FORMAT];
+		const disabled = m => (legacy && (m === 'belch' || (m === 'stuffcheeks' && !berry))) || (vest && m !== 'mefirst' && MOVE_DEX.moves.get(m).category === 'Status');
+
+		const redraw = LEGACY_FORMATS[FORMAT] || vest;
+		while (redraw && disabled(moves[moveIdx]) && moves.some(m => !disabled(m))) moveIdx = rng() % 4;
+
+		if (redraw && moves.every(disabled)) return 'move 1';
+
+
+		if (!LEGACY_FORMATS[FORMAT] && MOVE_DEX.moves.get('lastresort').onDisableMove) {
+			while (moves[moveIdx] === 'lastresort' && moves.some(m => m !== 'lastresort')) moveIdx = rng() % 4;
+		}
 		const moveId = moves[moveIdx];
 		if (!NEEDS_TARGET.has(moveId)) return `move ${moveIdx + 1}`;
 
@@ -752,7 +761,13 @@ function main() {
 	const rng = splitmix32(args.seed);
 	if (args.branching) { movePool = [...MOVES, ...BRANCHING_MOVES]; abilityPool = [...ABILITIES, ...BRANCHING_ABILITIES]; }
 	itemPool = ITEMS;
-	if (args.format && args.format !== FORMAT) {
+
+
+	if (args.format === 'gen9championsvgc2026regmb') {
+		if (!args.branching) throw new Error(`--format ${args.format} is replay-only: pass --branching`);
+		FORMAT = args.format;
+		MOVE_DEX = Dex.mod('championsregmb');
+	} else if (args.format && args.format !== FORMAT) {
 		if (!LEGACY_FORMATS[args.format]) throw new Error(`--format: ${args.format} (one of ${Object.keys(LEGACY_FORMATS).join(', ')})`);
 		if (!args.branching) throw new Error(`--format ${args.format} is replay-only: pass --branching`);
 		useLegacyPools(args.format);

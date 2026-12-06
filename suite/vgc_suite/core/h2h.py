@@ -23,6 +23,7 @@ if str(ROOT / "trainer/scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "trainer/scripts"))
 
 from .validator import _ci, _ready
+from .bring import draw as bring_draw, pilot_agent, probs_fn, series_pick
 from vgc_trainer.amp import amp, pick_device
 
 BO3_GAMES_PER_SERIES = 2.4
@@ -64,15 +65,18 @@ def make_searcher(pilot, env, dev, seed: int, arm: dict | None = None, tool: str
 
         if pilot.preview is None:
             raise ValueError("the tools' search needs the policy's preview head (the client's view samples the opponent's unseen mons)")
+
         return ClosedSheetSearch(env, closed[0], lambda world: live_searcher(pilot.policy, world, dev, seed, bc, arm=arm, hidden="sample",
-                                                                             preview=pilot.preview), seed)
+                                                                             preview=pilot.preview, bring_probs=probs_fn(pilot)), seed)
 
 
 
 
     if pilot.preview is None:
         raise ValueError("the tools' search needs the policy's preview head (the client's view samples the opponent's unseen mons)")
-    return live_searcher(pilot.policy, env, dev, seed, bc, arm=arm, hidden="sample", spreads="guess", preview=pilot.preview)
+
+    return live_searcher(pilot.policy, env, dev, seed, bc, arm=arm, hidden="sample", spreads="guess", preview=pilot.preview,
+                         bring_probs=probs_fn(pilot))
 
 
 def _backs(back: np.ndarray, lead: tuple[int, int], rng) -> list[int]:
@@ -133,7 +137,9 @@ def matrix_pick(fours: np.ndarray, val: np.ndarray, kw: dict) -> list[int] | Non
 
 def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.device, bring_temp: float = 1.0,
              deep: bool = False, bo3: bool = False, progress=None, fmt: str | None = None,
-             brings: list[tuple[np.ndarray, np.ndarray]] | None = None) -> dict:
+             brings: list[tuple[np.ndarray, np.ndarray]] | None = None, series_value: tuple[bool, bool] | None = None) -> dict:
+
+
 
 
 
@@ -152,7 +158,6 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
     from collections import deque
 
     from vgc_trainer.batch import Batch, preview_inputs, side_actions
-    from vgc_trainer.preview import sample_bring
     from vgc_trainer.env import VecEnv
 
     series_n = max(1, round(games / BO3_GAMES_PER_SERIES)) if bo3 else 0
@@ -189,13 +194,12 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
 
     def bring_fn(idx, pairs):
         bring = env.choose_bring(len(idx)).astype(np.int64)
-        if pilot.preview is None:
+        if pilot.preview is None and pilot.value_bring is None:
             return bring
         x = torch.from_numpy(preview_inputs(env, pairs).reshape(2 * len(idx), 12, -1)).to(dev)
-        with torch.inference_mode():
-            lead, back, _ = pilot.preview(x)
-            lead, back = lead.float() / bring_temp, back.float() / bring_temp
-            bring = sample_bring(lead, back, gen)[0].cpu().numpy().reshape(len(idx), 2, 4).astype(np.int64)
+
+        drawn, lead, back = bring_draw(pilot, x, gen, bring_temp)
+        bring = drawn.reshape(len(idx), 2, 4).astype(np.int64)
         if brings is not None:
             for j in range(len(idx)):
                 for side in (0, 1):
@@ -203,7 +207,7 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
                     bring[j, side] = fours[rng.choice(len(w), p=w)]
         if bo3:
             from vgc_trainer.showdown.sheets import lead_rule_v3
-            bk = back.cpu().numpy()
+            bk = None if back is None else back.cpu().numpy()
             hl = hb = None
             for j, i in enumerate(idx):
                 for side in (0, 1):
@@ -219,7 +223,13 @@ def play_h2h(pilot, teams: list[list[dict]], games: int, seed: int, dev: torch.d
                         if got is not None:
                             bring[j, side] = got
                             continue
-                    if "force_lead" in kw:
+                    by_value = series_value is None or series_value[int(pairs[j, side])]
+                    got = series_pick(pilot, x[2 * j + side], kw, gen) if by_value else None
+                    if got is not None:
+                        bring[j, side] = got
+                    elif bk is None:
+                        pass
+                    elif "force_lead" in kw:
                         f = tuple(int(v) for v in kw["force_lead"])
                         bring[j, side] = [f[0], f[1], *_backs(bk[2 * j + side], f, rng)]
                     elif "avoid_leads" in kw:
@@ -571,13 +581,12 @@ def _t1_logs(a: list[dict], b: list[dict], games: list[dict], ckpt: Path, dev, s
 
 
 def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: int = 0, dev: torch.device | None = None,
-            agent=None, matrix_k: int = 4, matrix_games: int = 64, ids: tuple[str, str] = ("A", "B"), bring_temp: float = 1.0,
+            agent=None, matrix_k: int = 4, matrix_games: int = 96, ids: tuple[str, str] = ("A", "B"), bring_temp: float = 1.0,
             deep: bool = False, examples: int = 0, bo3: bool = False, progress=None, fmt: str | None = None,
             matrix_arm: dict | None = None) -> dict:
 
 
 
-    from vgc_trainer.pilot import Agent
     from vgc_suite.formats import FORMATS, engine, get as get_format
     dev = dev or pick_device()
     efmt = engine(fmt)
@@ -603,7 +612,7 @@ def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: i
         r, c = r / r.sum(), c / c.sum()
         mixes = [_mix([o["bring"] for o in matrix["my_options"]], r, mm @ c),
                  _mix([o["bring"] for o in matrix["their_options"]], c, 1 - r @ mm)]
-    log = play_h2h(Agent(str(ckpt), dev), [a, b], games, seed, dev, bring_temp, deep, bo3, progress, fmt=efmt, brings=mixes)
+    log = play_h2h(pilot_agent(ckpt, dev), [a, b], games, seed, dev, bring_temp, deep, bo3, progress, fmt=efmt, brings=mixes)
     b3 = summarise_bo3(log, a, b) if bo3 else None
     leads = [(" + ".join(sorted(g["fours_a"][0]["lead"])), " + ".join(sorted(g["fours_b"][0]["lead"]))) for g in (b3 or {}).get("games") or []
              if g.get("fours_a") and g.get("fours_b")]

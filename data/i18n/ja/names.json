@@ -1408,7 +1408,11 @@
 		"zweilous": "ジヘッド",
 		"zygarde": "ジガルデ",
 		"zygarde10": "ジガルデ（１０％フォルム）",
-		"zygardecomplete": "ジガルデ（パーフェクトフォルム）"
+		"zygardecomplete": "ジガルデ（パーフェクトフォルム）",
+		"heatranmega": "ヒードラン（メガヒードラン）",
+		"tatsugiricurlymega": "シャリタツ（メガシャリタツ）",
+		"tatsugiridroopymega": "シャリタツ（メガシャリタツ）",
+		"tatsugiristretchymega": "シャリタツ（メガシャリタツ）"
 	},
 	"moves": {
 		"tackle": "たいあたり",
@@ -2899,7 +2903,9 @@
 		"wepearberry": "セシナのみ",
 		"whippeddream": "ホイップポップ",
 		"wikiberry": "ウイのみ",
-		"zapplate": "いかずちプレート"
+		"zapplate": "いかずちプレート",
+		"heatranite": "ヒードランナイト",
+		"tatsugirinite": "シャリタツナイト"
 	},
 	"abilities": {
 		"adaptability": "てきおうりょく",
@@ -4706,7 +4712,11 @@
 			"zweilous": "champions",
 			"zygarde": "champions",
 			"zygarde10": "pokeapi-form",
-			"zygardecomplete": "pokeapi-form"
+			"zygardecomplete": "pokeapi-form",
+			"heatranmega": "pokeapi-form",
+			"tatsugiricurlymega": "pokeapi-form",
+			"tatsugiridroopymega": "pokeapi-form",
+			"tatsugiristretchymega": "pokeapi-form"
 		},
 		"moves": {
 			"tackle": "champions",
@@ -6197,7 +6207,9 @@
 			"wepearberry": "showdown",
 			"whippeddream": "showdown",
 			"wikiberry": "showdown",
-			"zapplate": "showdown"
+			"zapplate": "showdown",
+			"heatranite": "override",
+			"tatsugirinite": "override"
 		},
 		"abilities": {
 			"adaptability": "champions",

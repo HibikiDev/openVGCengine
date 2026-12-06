@@ -10,6 +10,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -41,11 +42,14 @@ ID_NAMES = ["species", "item", "ability", "move0", "move1", "move2", "move3", "t
 HIST_NAMES = ["kind", "actor", "target", "move", "outcome"]
 
 
-def check(scenario_path: Path, show: int, counts: Counter) -> int:
+def check(scenario_path: Path, show: int, counts: Counter, closed: bool = False) -> int:
     scenario = json.loads(scenario_path.read_text(encoding="utf8"))
     with tempfile.TemporaryDirectory() as tmp:
         obs_path = Path(tmp) / "obs.json"
-        run = subprocess.run([str(ROOT / "target/debug/diff.exe"), "obs", str(scenario_path), str(obs_path)], capture_output=True, text=True, encoding="utf8")
+
+
+        run = subprocess.run([os.environ.get("DIFF_EXE") or str(ROOT / "target/debug/diff.exe"), "obs", str(scenario_path), str(obs_path)],
+                             capture_output=True, text=True, encoding="utf8", env={**os.environ, "DIFF_OBS_CLOSED": "1" if closed else "0"})
         if run.returncode != 0:
 
             print(f"  {scenario_path.name}: engine replay diverged, skipped ({run.stdout.strip().splitlines()[-1] if run.stdout.strip() else run.stderr.strip()[-200:]})")
@@ -57,7 +61,7 @@ def check(scenario_path: Path, show: int, counts: Counter) -> int:
     sheets = {"p1": scenario["team1"], "p2": scenario["team2"]}
     fmt = scenario.get("format")
     fmt = None if fmt == "gen9championsvgc2026regmc" else fmt
-    trackers = {p: Tracker(p, sheets[p], sheets["p2" if p == "p1" else "p1"], fmt=fmt) for p in ("p1", "p2")}
+    trackers = {p: Tracker(p, sheets[p], sheets["p2" if p == "p1" else "p1"], fmt=fmt, closed=closed) for p in ("p1", "p2")}
     mismatches = 0
     turns = scenario.get("turns", [])
     for step, (eng, pro) in enumerate(zip(engine, proto)):
@@ -77,7 +81,7 @@ def check(scenario_path: Path, show: int, counts: Counter) -> int:
                 ("mon", np.array(e["mon_features"], np.float32).reshape(feats.shape), feats, lambda i: f"tok{i // ve.MON_FEATURES}.{MON_NAMES[i % ve.MON_FEATURES]}"),
                 ("hist", np.array(e["history"]).reshape(hist.shape), hist, lambda i: f"row{i // ve.EVENT_FIELDS}.{HIST_NAMES[i % ve.EVENT_FIELDS]}"),
             ]
-            if fmt is not None and not t.open_sheets:
+            if not t.open_sheets:
 
 
                 r = ve.ROSTER_SIZE
@@ -99,12 +103,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("scenarios", nargs="+", help="scenario files, or directories of them")
     ap.add_argument("--show", type=int, default=8, help="print this many individual mismatches per scenario")
+    ap.add_argument("--closed", action="store_true", help="every game as played with closed team sheets (an open-sheet format's declined sheets)")
     args = ap.parse_args()
     counts: Counter = Counter()
     clean = 0
     paths = [q for s in args.scenarios for q in (sorted(Path(s).glob("*.json")) if Path(s).is_dir() else [Path(s)])]
     for p in paths:
-        n = check(p, args.show, counts)
+        n = check(p, args.show, counts, args.closed)
         clean += n == 0
         print(f"{p.name}: {'OK' if n == 0 else f'{n} mismatched elements'}", flush=True)
     print(f"\n{clean}/{len(paths)} scenarios exact")

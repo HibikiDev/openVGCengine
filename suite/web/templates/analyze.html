@@ -45,8 +45,8 @@
         <select id="side" name="side"><option value="both">{{ _("Both players") }}</option><option value="p1">{{ _("Player 1") }}</option><option value="p2">{{ _("Player 2") }}</option></select></div>
     </div>
     {% from "_search_mode.html" import search_mode %}<input type="hidden" name="_checks" value="1">
-    {{ search_mode("deep", _("every turn searched 8 times, the played line scored next to the best one found")) }}
-    <p class="small muted" style="margin-top: 8px">{{ _("Search Mode looks ahead on every turn the way the bot does when it plays, and scores the line that was played next to the best one it finds. One search alone often changes its mind, so a turn only reads as costly when most of them agree.") }}</p>
+    {{ search_mode("deep") }}
+    <p class="small" style="margin-top: 8px"><a href="/docs#analyze">{{ _("How this works") }}</a></p>
     <details{% if prefill and (prefill.paste_p1 or prefill.paste_p2) %} open{% endif %}>
       <summary>{{ _("Team exports (optional)") }}</summary>
       <p class="small muted">{% if prefill and (prefill.paste_p1 or prefill.paste_p2) %}{{ _("Exact spreads instead of usage guesses - the sets the last analysis played with: change any of them and analyze again.") }}{% else %}{{ _("Exact spreads instead of usage guesses.") }}{% endif %}</p>

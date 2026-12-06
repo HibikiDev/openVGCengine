@@ -4,10 +4,10 @@ The engine ports Pokémon Showdown's simulator at one commit, and the buddy's se
 this one (a newer Showdown may differ in mechanics and in its format list).
 
 - **Repo:** https://github.com/smogon/pokemon-showdown
-- **Commit:** `3661ce40bf9001d185ce078b8920e12304204609`
+- **Commit:** `d5a4a8f1e89e9a996bf72665daf12dd851b48bda`
 
 ```sh
 git clone https://github.com/smogon/pokemon-showdown vendor/pokemon-showdown
-git -C vendor/pokemon-showdown checkout 3661ce40bf9001d185ce078b8920e12304204609
+git -C vendor/pokemon-showdown checkout d5a4a8f1e89e9a996bf72665daf12dd851b48bda
 (cd vendor/pokemon-showdown && npm ci --omit=dev && node build)
 ```

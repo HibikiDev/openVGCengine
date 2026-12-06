@@ -11,7 +11,7 @@
     <div class="row">
       <div><label for="field">{{ _("Against") }}</label>
         <select id="field" name="field">
-          {% if has_meta_field() %}<option value="meta" data-format="{{ current_format }}">{{ _("Current Metagame") }}</option>{% endif %}
+          {% if has_meta_field() %}<option value="meta" data-format="{{ meta_format }}">{{ _("Current Metagame") }}</option>{% endif %}
           {% set bks = team_buckets() %}{% if bks %}<optgroup label="{{ _('Your team buckets') }}">
           {% for b in bks %}<option value="bucket:{{ b }}" data-format="{{ bucket_format(b) }}">{{ _("Bucket: {name}", name=b) }}</option>{% endfor %}</optgroup>{% endif %}
         </select>
@@ -33,11 +33,11 @@
           {% for d in sheets %}<option value="{{ d.id }}">{{ d.id[4:6] }}-{{ d.id[6:8] }} {{ d.id[9:11] }}:{{ d.id[11:13] }} · {{ d.field|field_label }} · {{ _("{n} teams", n=d.teams) }}{{ (' · ' ~ _('Search Mode')) if d.search }} · {{ d.team|names(' ') }}</option>{% endfor %}
         </select></div>
     </div>
-    <p class="small muted" id="sheet-note" hidden>{{ _("Game 1 plays the Deep Dive's bring for that opponent (the same leads, searched cells included); games 2 and 3 change leads by the bot's rule, reacting to game 1. Your team and the field come from that Deep Dive run.") }}</p>
+    <p class="small muted" id="sheet-note" hidden>{{ _("Game 1 plays the Deep Dive's bring for that opponent; games 2 and 3 change leads by the bot's rule. Your team and the field come from that Deep Dive run.") }}</p>
     {% from "_search_mode.html" import search_mode %}<input type="hidden" name="_checks" value="1">
 
-    {{ search_mode("deep", _("both sides search every decision, like the practice bot")) }}
-    <p class="small muted">{{ _("Each side picks its own four at team preview and changes leads between games like the practice bot. A long run: a field of 14 teams at 2 series is 28 series.") }}</p>
+    {{ search_mode("deep") }}
+    <p class="small muted">{{ _("Each side picks its own four and changes leads between games like the practice bot. A long run for a large field.") }}</p>
     <button class="btn" type="submit">{{ _("Play the series") }}</button>
   </form>
 </div>

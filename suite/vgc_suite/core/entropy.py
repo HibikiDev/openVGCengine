@@ -92,12 +92,11 @@ def measure(team: list[dict], field: list[list[dict]], ckpt, probe_games: int = 
 
 
     import vgc_engine as ve
-    from vgc_trainer.pilot import Agent
+    from .bring import draw as bring_draw, pilot_agent
     from vgc_trainer.batch import Batch, preview_inputs, side_actions
-    from vgc_trainer.preview import sample_bring
     from vgc_trainer.env import VecEnv
     dev = dev or pick_device()
-    pilot = Agent(str(ckpt), dev)
+    pilot = pilot_agent(ckpt, dev)
     teams = [team] + list(field)
     n = probe_games
     rng = np.random.default_rng(seed + 29)
@@ -113,11 +112,10 @@ def measure(team: list[dict], field: list[list[dict]], ckpt, probe_games: int = 
         return pairs
 
     def bring_fn(idx, pairs):
-        if pilot.preview is None:
+        if pilot.preview is None and pilot.value_bring is None:
             return env.choose_bring(len(idx)).astype(np.int64)
         x = torch.from_numpy(preview_inputs(env, pairs).reshape(2 * len(idx), 12, -1)).to(dev)
-        lead, back, _ = pilot.preview(x)
-        return sample_bring(lead.float(), back.float(), gen)[0].cpu().numpy().reshape(len(idx), 2, 4).astype(np.int64)
+        return bring_draw(pilot, x, gen)[0].reshape(len(idx), 2, 4).astype(np.int64)
 
     env = VecEnv(n, teams, seed=seed, formats=[fmt] * len(teams) if fmt else None)
     env.pair_fn, env.bring_fn = pair_fn, bring_fn

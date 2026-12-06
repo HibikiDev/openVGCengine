@@ -38,7 +38,9 @@
 
 
 
-      if (p._checks === undefined && form.querySelector('[name="_checks"]') && (el.hasAttribute("data-search") || form.action.endsWith("/h2h"))) return;
+      if (p._checks === undefined && form.querySelector('[name="_checks"]') && (el.hasAttribute("data-search") || form.action.endsWith("/h2h"))) {
+        if (p[el.name]) el.checked = true;
+        return; }
       el.checked = p[el.name] !== undefined && p[el.name] !== ""; return; }
     if (el.type === "radio") { if (p[el.name] !== undefined) el.checked = el.value === p[el.name]; return; }
     if (p[el.name] !== undefined) el.value = p[el.name];

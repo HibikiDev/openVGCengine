@@ -59,4 +59,5 @@ def newest_checkpoint() -> Path:
 def load_agent(ckpt: str | Path | None = None, device: str = "cpu") -> tuple[Agent, Path]:
 
     path = Path(ckpt) if ckpt else newest_checkpoint()
-    return Agent(str(path), device), path
+    from .bring import apply
+    return apply(Agent(str(path), device), family="matrix"), path

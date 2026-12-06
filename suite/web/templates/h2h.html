@@ -28,7 +28,7 @@
       </div>
     </details>
     <input type="hidden" name="_checks" value="1">
-    {{ search_mode("deep", _("both sides search every turn, and in the Champions regulations the bring matrix (each side's likely fours against each other) is played first")) }}
+    {{ search_mode("deep", choice=true) }}
     <p><label><input type="checkbox" name="bo3" value="1" checked> {{ _("<b>Best-of-three</b> - series, each side changing its lead between games by the bot's rule.")|safe }}
       <span class="muted small mf-note" hidden>{{ _("Searched in the Champions regulations, the new four comes from the bring matrix.") }}</span></label></p>
     <p><label><input type="checkbox" name="luck" value="1"> {{ _("<b>Luck</b> - how much the matchup rides on the dice.")|safe }}

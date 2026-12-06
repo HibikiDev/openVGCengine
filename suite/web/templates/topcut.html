@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Top cut simulator") }} · openVGCengine{% endblock %}
+{% block main %}
+
+<div class="card">
+  <h1>{{ _("Top cut simulator") }}</h1>
+  <p>{{ _("A bucket's teams play a best-of-three single-elimination bracket over and over, the seeding shuffled each time: which team wins whatever its path, and how much the draw decided.") }}</p>
+  <form method="post" action="/topcut">
+    <div class="row">
+      <div><label for="bucket">{{ _("Bucket") }}</label>
+        <select id="bucket" name="bucket">{% for b in team_buckets() %}<option value="{{ b }}">{{ b }} ({{ bucket_format(b) }})</option>{% endfor %}</select>
+        {% if not team_buckets() %}<div class="small">{{ _('<a href="/buckets">Make a bucket</a> first: one entry for each team of the top cut.')|safe }}</div>{% endif %}</div>
+      <div><label for="events">{{ _("Brackets played") }}</label>
+        <input id="events" name="events" type="number" min="1" max="{{ LIMITS.topcut_events }}" value="64"></div>
+      <div><label for="seed">{{ _("Seed") }} <span class="muted">{{ _("(blank: new)") }}</span></label><input id="seed" name="seed" type="number" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="fixed">{{ _("Seeding") }}</label>
+        <select id="fixed" name="fixed"><option value="0">{{ _("shuffled for every bracket") }}</option><option value="1">{{ _("fixed: the seeds below, in every bracket") }}</option></select></div>
+    </div>
+
+
+    {% for b in team_buckets() %}<div class="tc-bucket" data-bucket="{{ b }}" hidden>
+
+      <details style="margin: 0 0 10px"><summary class="small">{{ _("The {n} teams of this bucket", n=bucket_teams(b)|length) }}</summary>
+      <div class="scroll"><table class="tbl" style="width:auto"><tr><th class="tc-seed">{{ _("Bracket seed") }}</th><th>{{ _("Team") }}</th><th></th></tr>
+      {% for t in bucket_teams(b) %}<tr><td class="tc-seed"><input type="number" name="rank_{{ loop.index0 }}" min="1" max="{{ LIMITS.topcut_teams }}" value="{{ loop.index }}" style="width:4.5em" disabled></td>
+        <td data-no-icons>{{ t.label }}</td><td class="small muted">{{ t.species|six }}</td></tr>{% endfor %}</table></div>
+      <p class="small muted tc-seed">{{ _("Seed 1 meets the last seed first, as in a real top cut. Two teams with the same number keep the bucket's order.") }}</p></details>
+    </div>{% endfor %}
+    <p class="small"><a href="/docs#topcut">{{ _("How it runs") }}</a></p>
+    {% from "_search_mode.html" import search_mode %}<input type="hidden" name="_checks" value="1">
+    {{ search_mode("deep") }}
+    <button class="btn" type="submit">{{ _("Play the brackets") }}</button>
+  </form>
+</div>
+{% if history %}<div class="card"><h2>{{ _("Past top cut runs") }}</h2><div class="scroll"><table class="tbl">
+  <tr><th>{{ _("Run") }}</th><th>{{ _("Bucket") }}</th><th>{{ _("Mode") }}</th><th>{{ _("Brackets played") }}</th><th>{{ _("Status") }}</th></tr>
+  {% for h in history %}<tr><td><a href="/job/{{ h.id }}">{{ h.id }}</a></td><td>{{ h.params.bucket }}</td><td>{{ _("Search Mode") if h.params.deep == '1' else _("Fast Mode") }}</td>
+    <td>{{ h.params.events or 64 }}</td><td>{{ _(h.status) }}</td></tr>{% endfor %}</table></div></div>{% endif %}
+<script>
+(function () {
+  var deep = document.querySelector('[name="deep"]'), ev = document.getElementById("events");
+  function sync() {
+    var s = deep.type === "hidden" ? deep.value === "1" : deep.checked;  // (the partial's "is search on")
+    ev.max = s ? {{ LIMITS.topcut_search_events }} : {{ LIMITS.topcut_events }};
+    if (+ev.value > +ev.max) ev.value = ev.max;
+  }
+  deep.addEventListener("change", sync); sync();
+  var bucket = document.getElementById("bucket"), fixed = document.getElementById("fixed");
+  function teams(changed) {  // (the chosen bucket's list; its seed fields are sent only with fixed seeding)
+    document.querySelectorAll(".tc-bucket").forEach(function (d) {
+      var on = d.dataset.bucket === bucket.value, fx = fixed.value === "1";
+      d.hidden = !on;
+      d.querySelectorAll(".tc-seed").forEach(function (c) { c.hidden = !fx; });
+      if (on && changed) d.querySelector("details").open = fx;  // (a change of seeding or bucket: open for seeds, folded for a shuffle)
+      d.querySelectorAll("input").forEach(function (x) { x.disabled = !(on && fx); });
+    });
+  }
+  bucket.addEventListener("change", teams); fixed.addEventListener("change", teams); teams(true);
+})();
+</script>
+{% endblock %}

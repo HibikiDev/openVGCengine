@@ -88,12 +88,6 @@
 		"flags": []
 	},
 	{
-		"id": "colorchange",
-		"name": "Color Change",
-		"rating": 0,
-		"flags": []
-	},
-	{
 		"id": "comatose",
 		"name": "Comatose",
 		"rating": 4,
@@ -105,24 +99,6 @@
 			"noreceiver",
 			"notrace"
 		]
-	},
-	{
-		"id": "commander",
-		"name": "Commander",
-		"rating": 0,
-		"flags": [
-			"failroleplay",
-			"failskillswap",
-			"noentrain",
-			"noreceiver",
-			"notrace"
-		]
-	},
-	{
-		"id": "costar",
-		"name": "Costar",
-		"rating": 0,
-		"flags": []
 	},
 	{
 		"id": "cottondown",
@@ -172,18 +148,6 @@
 		"id": "desolateland",
 		"name": "Desolate Land",
 		"rating": 4.5,
-		"flags": []
-	},
-	{
-		"id": "download",
-		"name": "Download",
-		"rating": 3.5,
-		"flags": []
-	},
-	{
-		"id": "dragonsmaw",
-		"name": "Dragon's Maw",
-		"rating": 3.5,
 		"flags": []
 	},
 	{
@@ -495,12 +459,6 @@
 		]
 	},
 	{
-		"id": "slowstart",
-		"name": "Slow Start",
-		"rating": -1,
-		"flags": []
-	},
-	{
 		"id": "soulheart",
 		"name": "Soul-Heart",
 		"rating": 3.5,
@@ -517,14 +475,6 @@
 		"name": "Steelworker",
 		"rating": 3.5,
 		"flags": []
-	},
-	{
-		"id": "stormdrain",
-		"name": "Storm Drain",
-		"rating": 3,
-		"flags": [
-			"breakable"
-		]
 	},
 	{
 		"id": "swordofruin",
@@ -596,21 +546,9 @@
 		"flags": []
 	},
 	{
-		"id": "toxicboost",
-		"name": "Toxic Boost",
-		"rating": 3,
-		"flags": []
-	},
-	{
 		"id": "toxicchain",
 		"name": "Toxic Chain",
 		"rating": 4.5,
-		"flags": []
-	},
-	{
-		"id": "transistor",
-		"name": "Transistor",
-		"rating": 3.5,
 		"flags": []
 	},
 	{
@@ -648,14 +586,6 @@
 		"name": "Water Compaction",
 		"rating": 1.5,
 		"flags": []
-	},
-	{
-		"id": "waterveil",
-		"name": "Water Veil",
-		"rating": 2,
-		"flags": [
-			"breakable"
-		]
 	},
 	{
 		"id": "wellbakedbody",

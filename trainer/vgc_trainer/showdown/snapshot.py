@@ -460,6 +460,9 @@ def snapshot(t: Tracker, teams: dict[str, int], bring: dict[str, list[int]], par
     history = [(kind, code(actor), code(target), subject, outcome) for kind, actor, target, subject, outcome in t.history[-24:]]
     return {
         "teams": [teams["p1"], teams["p2"]],
+
+
+        **({"closed_sheets": True} if getattr(t, "sheets_declined", False) else {}),
         "bring": [list(bring["p1"]), list(bring["p2"])],
         "turn": t.turn,
 

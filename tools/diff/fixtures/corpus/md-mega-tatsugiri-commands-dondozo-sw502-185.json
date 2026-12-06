@@ -1,0 +1,278 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,59084,49737,42393,27541",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "tatsugiridroopy",
+			"item": "leftovers",
+			"ability": "runaway",
+			"moves": [
+				"dragonpulse",
+				"earthquake",
+				"orderup",
+				"wavecrash"
+			],
+			"nature": "timid",
+			"evs": {
+				"hp": 32,
+				"atk": 32,
+				"def": 11,
+				"spa": 9,
+				"spd": 27,
+				"spe": 30
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "tatsugirinite",
+			"ability": "libero",
+			"moves": [
+				"dracometeor",
+				"protect",
+				"orderup",
+				"dragonpulse"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 28,
+				"def": 4,
+				"spa": 10,
+				"spd": 32,
+				"spe": 30
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "tatsugirinite",
+			"ability": "quickfeet",
+			"moves": [
+				"dragonpulse",
+				"protect",
+				"muddywater",
+				"earthquake"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 8,
+				"def": 26,
+				"spa": 5,
+				"spd": 23,
+				"spe": 27
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiri",
+			"item": "leftovers",
+			"ability": "naturalcure",
+			"moves": [
+				"protect",
+				"icywind",
+				"muddywater",
+				"wavecrash"
+			],
+			"nature": "calm",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 9,
+				"spa": 14,
+				"spd": 30,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "tatsugiri",
+			"item": "choicescarf",
+			"ability": "pickpocket",
+			"moves": [
+				"protect",
+				"dracometeor",
+				"orderup",
+				"wavecrash"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 32,
+				"atk": 29,
+				"def": 32,
+				"spa": 6,
+				"spd": 2,
+				"spe": 19
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "tatsugirinite",
+			"ability": "suctioncups",
+			"moves": [
+				"wavecrash",
+				"protect",
+				"muddywater",
+				"dragonpulse"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 21,
+				"spa": 4,
+				"spd": 9,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "",
+			"ability": "dryskin",
+			"moves": [
+				"orderup",
+				"muddywater",
+				"icywind",
+				"protect"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 8,
+				"spa": 11,
+				"spd": 14,
+				"spe": 15
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiri",
+			"item": "tatsugirinite",
+			"ability": "steelyspirit",
+			"moves": [
+				"dragonpulse",
+				"wavecrash",
+				"protect",
+				"dracometeor"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 20,
+				"def": 21,
+				"spa": 12,
+				"spd": 31,
+				"spe": 15
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 1 1, move 2",
+			"p2": "move 2 2, move 3"
+		},
+		{
+			"p1": "move 4 2, move 1 2 mega",
+			"p2": "move 2 1, move 4 1"
+		},
+		{
+			"p1": "switch 3, pass",
+			"p2": "pass, switch 4"
+		},
+		{
+			"p1": "move 1 1, pass",
+			"p2": "move 2 2, move 2 -1 mega"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 3, pass"
+		}
+	]
+}

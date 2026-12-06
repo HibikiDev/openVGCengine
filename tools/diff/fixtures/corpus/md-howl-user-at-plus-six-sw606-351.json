@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,31634,8768,42522,51028",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "terrakion",
+			"item": "oranberry",
+			"ability": "adaptability",
+			"moves": [
+				"howl",
+				"brickbreak",
+				"noretreat",
+				"machpunch"
+			],
+			"nature": "careful",
+			"evs": {
+				"hp": 32,
+				"atk": 23,
+				"def": 32,
+				"spa": 6,
+				"spd": 11,
+				"spe": 25
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "heatran",
+			"item": "heatrock",
+			"ability": "flowerveil",
+			"moves": [
+				"topsyturvy",
+				"decorate",
+				"pluck",
+				"vinewhip"
+			],
+			"nature": "gentle",
+			"evs": {
+				"hp": 32,
+				"atk": 17,
+				"def": 31,
+				"spa": 17,
+				"spd": 26,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "regigigas",
+			"item": "twistedspoon",
+			"ability": "shielddust",
+			"moves": [
+				"aquajet",
+				"drainingkiss",
+				"electroball",
+				"pound"
+			],
+			"nature": "gentle",
+			"evs": {
+				"hp": 32,
+				"atk": 30,
+				"def": 27,
+				"spa": 0,
+				"spd": 19,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon3",
+			"species": "flamigo",
+			"item": "widelens",
+			"ability": "guarddog",
+			"moves": [
+				"bind",
+				"bulkup",
+				"megahorn",
+				"bulldoze"
+			],
+			"nature": "lonely",
+			"evs": {
+				"hp": 32,
+				"atk": 5,
+				"def": 19,
+				"spa": 10,
+				"spd": 3,
+				"spe": 15
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "flamigo",
+			"item": "icyrock",
+			"ability": "blaze",
+			"moves": [
+				"overdrive",
+				"brutalswing",
+				"acidspray",
+				"headbutt"
+			],
+			"nature": "quiet",
+			"evs": {
+				"hp": 32,
+				"atk": 12,
+				"def": 8,
+				"spa": 22,
+				"spd": 19,
+				"spe": 24
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "regigigas",
+			"item": "latiosite",
+			"ability": "filter",
+			"moves": [
+				"encore",
+				"extrasensory",
+				"razorshell",
+				"powergem"
+			],
+			"nature": "lax",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 1,
+				"spa": 24,
+				"spd": 0,
+				"spe": 3
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon2",
+			"species": "greninjabond",
+			"item": "metalcoat",
+			"ability": "technician",
+			"moves": [
+				"grassyglide",
+				"aquacutter",
+				"rapidspin",
+				"glaiverush"
+			],
+			"nature": "rash",
+			"evs": {
+				"hp": 32,
+				"atk": 28,
+				"def": 1,
+				"spa": 3,
+				"spd": 7,
+				"spe": 21
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "cobalion",
+			"item": "wiseglasses",
+			"ability": "stench",
+			"moves": [
+				"triattack",
+				"magnetrise",
+				"barbbarrage",
+				"tackle"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 32,
+				"atk": 0,
+				"def": 16,
+				"spa": 21,
+				"spd": 5,
+				"spe": 8
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3, move 3 2",
+			"p2": "move 2, move 3 2"
+		},
+		{
+			"p1": "move 3, move 3 1",
+			"p2": "move 4 1, move 1 -1"
+		},
+		{
+			"p1": "move 1, move 2 -1",
+			"p2": "switch 3, move 1 1"
+		},
+		{
+			"p1": "move 1, move 2 1",
+			"p2": "move 2 1, switch 4"
+		},
+		{
+			"p1": "move 1, move 4 2",
+			"p2": "switch 4, move 1 -1"
+		},
+		{
+			"p1": "move 1, move 3 2",
+			"p2": "move 2 2, move 3 2"
+		}
+	]
+}

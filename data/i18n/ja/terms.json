@@ -119,13 +119,13 @@
 	},
 	"lead": {
 		"en": "lead",
-		"ja": "初手",
-		"reviewed": false
+		"ja": "先発",
+		"reviewed": true
 	},
 	"back": {
 		"en": "back",
-		"ja": "裏",
-		"reviewed": false
+		"ja": "後発",
+		"reviewed": true
 	},
 	"team_preview": {
 		"en": "team preview",
@@ -139,8 +139,8 @@
 	},
 	"nature": {
 		"en": "nature",
-		"ja": "能力補正",
-		"reviewed": false
+		"ja": "性格（能力補正）",
+		"reviewed": true
 	},
 	"position": {
 		"en": "position",

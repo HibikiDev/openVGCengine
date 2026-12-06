@@ -76,6 +76,9 @@ def make_client(args):
     team_ids = [t for t in args.team.split(",") if t]
     teams = [lookup_team(t) for t in team_ids]
     agent = Agent(args.checkpoint, args.device, seed=args.seed, temperature=args.temperature, min_p=args.min_p, closer=args.closer)
+    if args.value_bring is not None:
+        on = agent.use_value_brings(args.value_bring)
+        print(f"brings: {'the value net, temperature ' + str(args.value_bring) if on else 'the preview head (this checkpoint has no value net)'}", flush=True)
 
 
     if gpu_lock.configure(args.device):
@@ -318,6 +321,9 @@ def make_parser() -> argparse.ArgumentParser:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--min-p", type=float, default=0.05)
+    ap.add_argument("--value-bring", type=float, default=None, metavar="TEMP",
+                    help="pick the four by the checkpoint's bring-value net: a blind draw over its 90 outcomes at this temperature "
+                         "(the suite's pin, `suite/pins.json` bring; unset, or a checkpoint without the net: the preview head)")
     ap.add_argument("--closer", type=lambda x: None if x == "off" else float(x), default=0.9)
     ap.add_argument("--search", default="8,8", help="k,m of the live search, or off (the raw policy)")
     ap.add_argument("--cand-temp", type=float, default=2.0)

@@ -43,13 +43,13 @@
 {% macro four(o) %}<div class="mx-opt"><div><span class="mx-k">{{ _("lead") }}</span> <b>{{ o.lead|names(' + ') }}</b></div><div><span class="mx-k">{{ _("back") }}</span> {{ o.back|names(' + ') }}</div></div>{% endmacro %}
 <h1>{{ _("Brings per opponent") }}</h1>
 <p class="meta">{{ _("Your team: {team}", team=r.team.species|names(' · ')) }} · {{ _("against {field}", field=_(r.field.name) if r.field.name else _("{n} teams", n=r.field.teams)) }}
-  · {% if r.search and r.search.deep %}{{ _("Search Mode, about {n} games a team", n=r.search.games_per_team) }}{% elif r.search %}{{ _("Search Mode, {n} games a team", n=r.search.games_per_team) }}{% else %}{{ _("No-Search Mode") }}{% endif %}
+  · {% if r.search and r.search.deep %}{{ _("Search Mode, about {n} games a team", n=r.search.games_per_team) }}{% elif r.search %}{{ _("Search Mode, {n} games a team", n=r.search.games_per_team) }}{% else %}{{ _("Fast Mode") }}{% endif %}
   · {{ _("{n} games a matrix cell", n=r.brings.games_per_cell) }} · {{ _("model {model}", model=r.model) }} · {{ job.created|ago if job.created else '' }}</p>
 
 
 {% if r.search and r.search.deep %}<p class="meta">{{ _("<b>How these numbers were made:</b> every number comes from searched games: each team's bring matrix was played with search, and its games were played from that matrix.")|safe }}</p>
 {% elif r.search %}<p class="meta">{{ _("<b>How these numbers were made:</b> the <b>score</b> column comes from searched games ({n} a team). The <b>bring advice</b> (the fours, their worst cases and the counter-switch) comes from a bring matrix played without search, except the cells marked ✓, which a search check replayed.", n=r.search.games_per_team)|safe }}</p>
-{% else %}<p class="meta">{{ _("<b>How these numbers were made:</b> No-Search Mode - every number comes from games played without search: a first look, not a result.")|safe }}</p>{% endif %}
+{% else %}<p class="meta">{{ _("<b>How these numbers were made:</b> Fast Mode - every number comes from games played without search. Good for which fours to bring; a single matchup's number can sit well off the searched one.")|safe }}</p>{% endif %}
 {% if r.brings.best_answer is defined and r.brings.best_answer is not none %}
 {% set fb = checked_field(job.id, r) if checked_field is defined else dict(r.brings, checked=0, teams=r.opponents|selectattr('brings')|list|length) %}
 
@@ -85,8 +85,8 @@
   </tbody>
 </table>
 <ul class="defs">
-  <li>{% if dm %}{{ _('<b>Score</b>: your score when both sides pick their brings well (the searched bring matrix).')|safe }} {% endif %}{% if not dm %}{{ _('<b>Both adapt</b>: your score when both sides pick their brings well. <b>As picked</b>: your usual four against their usual four.')|safe }}{% endif %}{{ _('<b>Counter-switch</b>: if they bring their best answer to your recommended four (shown in full: the same lead with another back can be a different answer), the four that beats it - with its score there and the recommended four\'s; "not needed" when the recommended four\'s worst case is already 50%+.')|safe }}</li>
-  <li>{{ _("<b>Their expected</b>: the four their side brings most when both sides pick well (the mirror of your recommended).")|safe }}<br>{{ _("<b>Recommended</b>: the four both-adapt play brings most.")|safe }}<br>{{ _("<b>Safest</b>: the four with the best worst case.")|safe }}<br>{{ _("<b>Worst case</b>: that four's lowest score over their brings.")|safe }}<br>{{ _("✓ = searched (the team's search check replayed that cell); the rest are fast reads. Self-play numbers: how the bot plays these teams, not a verdict.")|safe }}</li>
+  <li>{% if dm %}{{ _('<b>Score</b>: your score when both sides pick their brings well (the searched bring matrix).')|safe }} {% endif %}{% if not dm %}{{ _('<b>Both adapt</b>: your score when both sides pick their brings well. <b>As picked</b>: your usual four against their usual four.')|safe }}{% endif %}{{ _('<b>Counter-switch</b>: if they bring their best answer to your recommended four, the four that beats it - with its score there and the recommended four\'s; "not needed" when the recommended four\'s worst case is already 50%+.')|safe }}</li>
+  <li>{{ _("<b>Their expected</b>: the four their side brings most when both sides pick well.")|safe }}<br>{{ _("<b>Recommended</b>: the four both-adapt play brings most.")|safe }}<br>{{ _("<b>Safest</b>: the four with the best worst case.")|safe }}<br>{{ _("<b>Worst case</b>: that four's lowest score over their brings.")|safe }}<br>{{ _("✓ = searched; the rest are fast reads. Self-play numbers: how the bot plays these teams, not a verdict.")|safe }}</li>
 </ul>
 
 

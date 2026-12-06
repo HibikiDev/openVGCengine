@@ -23,7 +23,7 @@
       <div><label for="format">{{ _("Format") }}</label><select id="format" name="format">{% for f, short in tool_formats %}<option value="{{ f }}"{{ ' selected' if f == fmt }}>{{ short }}</option>{% endfor %}</select></div>
     </div>
     <label for="text">{{ _("Teams") }}</label>
-    <div class="note small">{{ _("<b>Open team sheets work as they are.</b> Your field's teams need no EVs: paste what the sheet shows, and each set without a spread gets its species' most used one from the usage stats. A nature, if the paste has one, is kept.")|safe }}</div>
+    <div class="note small">{{ _("<b>Open team sheets work as they are.</b> A set without a spread gets its species' most used one.")|safe }}</div>
     <textarea id="text" name="text" required style="min-height:260px; font-family: ui-monospace, Consolas, monospace; font-size:.85rem" placeholder="https://pokepast.es/0123abcd x1.5
 ---
 # Sun core x3
@@ -51,7 +51,7 @@ Ability: Blaze
 
 <div class="card" id="import">
   <h2>{{ _("Import from Showdown backups") }}</h2>
-  <p class="small">{{ _("Paste what Showdown's teambuilder gives you under <b>Backup all teams</b> (the whole list or one format's). Each <code>=== [format] folder/name ===</code> line starts a team; every team goes into a bucket of its own format (<b>{prefix} Reg M-C</b>, <b>{prefix} VGC 2013</b>, ...), named after the team. A team already there isn't added twice.", prefix="Showdown")|safe }}</p>
+  <p class="small">{{ _("Paste what Showdown's teambuilder gives you under <b>Backup all teams</b>. Every team goes into a bucket of its own format (<b>{prefix} Reg M-C</b>, <b>{prefix} VGC 2013</b>, ...), named after the team. A team already there isn't added twice.", prefix="Showdown")|safe }}</p>
   <form method="post" action="/buckets/import">
     <textarea name="backup" rows="10" required placeholder="=== [gen9championsvgc2026regmc] Folder/Team name ===">{{ backup or '' }}</textarea>
     <div class="row">
@@ -63,7 +63,7 @@ Ability: Blaze
   </form>
   {% if imported %}
   {% if imported.skipped %}<p class="small"><b>{{ _("Left out:") }}</b></p><ul class="small">{% for t, why in imported.skipped %}<li>{{ t }}: {{ why }}</li>{% endfor %}</ul>{% endif %}
-  {% if imported.buddy %}<div class="export"><p class="small">{{ _("The same backup for the local Showdown the Buddy opens: its format lines name the practice server's formats, so Showdown files each team under the right one. In Showdown's teambuilder: <b>Backup all teams</b>, paste it below what is there, Save.")|safe }}</p>
+  {% if imported.buddy %}<div class="export"><p class="small">{{ _("The same backup for the local Showdown the Buddy opens. In its teambuilder: <b>Backup all teams</b>, paste it below what is there, Save.")|safe }}</p>
     <pre class="small" style="max-height:16em;overflow:auto">{{ imported.buddy }}</pre><button type="button" class="btn alt inline" onclick="copyExport(this)">{{ _("Copy") }}</button></div>{% endif %}
   {% endif %}
 </div>

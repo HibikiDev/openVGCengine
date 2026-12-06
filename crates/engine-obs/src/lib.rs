@@ -197,6 +197,11 @@ pub struct ObsContext {
 
 
     pub open_sheets: bool,
+
+
+
+
+    pub closed_sheets: bool,
 }
 
 impl ObsContext {
@@ -211,7 +216,13 @@ impl ObsContext {
             }
             sheet
         };
-        ObsContext { sheets: [sheet(0), sheet(1)], brought: [[0, 1, 2, 3]; 2], open_sheets: false }
+        ObsContext { sheets: [sheet(0), sheet(1)], brought: [[0, 1, 2, 3]; 2], open_sheets: false, closed_sheets: false }
+    }
+
+
+
+    pub fn open(&self, rules: &engine_core::rules::Rules) -> bool {
+        !self.closed_sheets && (rules.open_team_sheets || self.open_sheets)
     }
 }
 
@@ -446,7 +457,7 @@ fn encode_mon(battle: &Battle, ctx: &ObsContext, me: u8, side: u8, r: usize, ids
     f[mf::IS_MINE] = mine as u8 as f32;
     let rules = battle.rules();
 
-    let open = rules.open_team_sheets || ctx.open_sheets;
+    let open = ctx.open(rules);
     let sheet_known = mine || open;
     let live = battle_index(ctx, side, r)
         .map(|i| (i, &battle.sides[side as usize].mons[i]))
@@ -662,6 +673,57 @@ fn shown_hp(mon: &Mon, scale: u16, rounds_up: bool) -> u32 {
     (hp / max).max(1)
 }
 
+
+
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FoeGuess {
+    pub max_hp: u16,
+    pub stats: [u16; 5],
+    pub ability: u16,
+}
+
+
+
+
+
+
+
+
+
+
+pub fn client_world(battle: &Battle, me: u8, guesses: &[FoeGuess; 4]) -> Battle {
+    let mut w = *battle;
+    let rules = battle.rules();
+    let (scale, rounds_up, closed) = (rules.shown_hp_scale, rules.shown_hp_rounds_up, !rules.open_team_sheets);
+    let foe = 1 - me as usize;
+    for (k, g) in guesses.iter().enumerate() {
+        if g.max_hp == 0 {
+            continue;
+        }
+        let shown = shown_hp(&battle.sides[foe].mons[k], scale, rounds_up);
+        let m = &mut w.sides[foe].mons[k];
+        if !m.flags.has(mon_flags::TRANSFORMED) {
+            m.stats = g.stats;
+        }
+        let (now_max, base_max) = (m.max_hp.max(1) as u32, m.base_max_hp.max(1) as u32);
+        m.base_max_hp = g.max_hp;
+        m.max_hp = ((g.max_hp as u32 * now_max / base_max) as u16).max(1);
+        m.hp = if shown == 0 { 0 } else { ((shown * m.max_hp as u32 + scale as u32 / 2) / scale as u32).clamp(1, m.max_hp as u32) as u16 };
+        if closed {
+            m.item = 0;
+            m.ability = g.ability;
+            m.base_ability = g.ability;
+        }
+    }
+    w
+}
+
+
+pub fn encode_calc(battle: &Battle, me: u8, guesses: &[FoeGuess; 4], out: &mut [f32; engine_core::calc::CALC_FEATURES]) {
+    engine_core::calc::calc_features(&client_world(battle, me, guesses), me, out);
+}
+
 fn encode_history(battle: &Battle, ctx: &ObsContext, me: u8, h: &mut [i32]) {
     let token = |packed: u8| -> i32 {
         if packed == NO_MON {
@@ -758,6 +820,31 @@ mod tests {
     }
 
     #[test]
+    fn an_open_format_played_closed_hides_the_opponents_sheet_too() {
+
+        let mut battle = test_battle();
+        let open_ctx = ObsContext::from_battle(&battle);
+        let open = encode_owned(&battle, &open_ctx, 0);
+        let foe = ROSTER_SIZE * MON_IDS;
+        assert_ne!(open.ids[foe + mon_id::MOVES], 0, "open sheets: the opponent's moves show");
+        let ctx = ObsContext { closed_sheets: true, ..open_ctx };
+        let o = encode_owned(&battle, &ctx, 0);
+        assert_eq!(o.field[field::FORMAT], 1.0, "still the champions format's slot");
+        assert_eq!(o.ids[mon_id::ITEM], open.ids[mon_id::ITEM], "my own sheet is all there");
+        assert_eq!(o.ids[foe + mon_id::SPECIES], open.ids[foe + mon_id::SPECIES]);
+        assert_eq!(o.ids[foe + mon_id::ITEM], 0);
+        assert_eq!(o.ids[foe + mon_id::ABILITY], 0);
+        assert!(o.ids[foe + mon_id::MOVES..foe + mon_id::MOVES + 4].iter().all(|&m| m == 0));
+        battle.sides[1].mons[0].moves_revealed = 1 << 1;
+        let o = encode_owned(&battle, &ctx, 0);
+        assert_eq!(o.ids[foe + mon_id::MOVES + 1], battle.sides[1].mons[0].moves[1] as i32, "a move it has used shows");
+        assert_eq!(o.ids[foe + mon_id::MOVES], 0);
+
+        let both = ObsContext { open_sheets: true, ..ctx };
+        assert_eq!(encode_owned(&battle, &both, 0).ids[foe + mon_id::ITEM], 0);
+    }
+
+    #[test]
     fn both_perspectives_mirror_each_other() {
         let mut battle = test_battle();
         let ctx = ObsContext::from_battle(&battle);
@@ -795,6 +882,64 @@ mod tests {
 
     fn test_battle() -> Battle {
         engine_fuzz::random_battle(7)
+    }
+
+    fn calc_of(battle: &Battle, me: u8, guesses: &[FoeGuess; 4]) -> [f32; engine_core::calc::CALC_FEATURES] {
+        let mut out = [0.0; engine_core::calc::CALC_FEATURES];
+        encode_calc(battle, me, guesses, &mut out);
+        out
+    }
+
+    fn some_guesses() -> [FoeGuess; 4] {
+        [FoeGuess { max_hp: 180, stats: [120, 100, 110, 100, 90], ability: 0 }; 4]
+    }
+
+    #[test]
+    fn the_computed_inputs_never_see_the_foes_hidden_spreads_or_items() {
+        for seed in 1..40u64 {
+            let mut b = engine_fuzz::random_battle(seed);
+            if !matches!(b.pending, engine_core::pending::Pending::Turn) {
+                continue;
+            }
+            let g = some_guesses();
+            let base = calc_of(&b, 0, &g);
+
+            let mut other = b;
+            for m in other.sides[1].mons.iter_mut() {
+                m.stats = m.stats.map(|s| s / 2 + 7);
+                if m.hp > 0 {
+                    m.hp = ((m.hp as u32 * 2).min(m.max_hp as u32 * 2)) as u16;
+                }
+                m.max_hp *= 2;
+                m.base_max_hp *= 2;
+            }
+            assert_eq!(base, calc_of(&other, 0, &g), "seed {seed}: the foe's true spread leaked");
+
+            b.format = engine_core::rules::Format::Gen5Vgc13;
+            let closed = calc_of(&b, 0, &g);
+            for m in b.sides[1].mons.iter_mut() {
+                m.item = if m.item == 0 { 1 } else { 0 };
+                m.ability = m.ability.wrapping_add(1);
+                m.base_ability = m.ability;
+            }
+            assert_eq!(closed, calc_of(&b, 0, &g), "seed {seed}: the foe's true item or ability leaked on closed sheets");
+        }
+    }
+
+    #[test]
+    fn the_client_world_keeps_my_side_exact_and_the_foes_shown_hp() {
+        let b = test_battle();
+        let w = client_world(&b, 0, &some_guesses());
+        for (a, c) in b.sides[0].mons.iter().zip(w.sides[0].mons.iter()) {
+            assert_eq!((a.hp, a.max_hp, a.stats, a.item, a.ability), (c.hp, c.max_hp, c.stats, c.item, c.ability));
+        }
+        let scale = b.rules().shown_hp_scale;
+        for (a, c) in b.sides[1].mons.iter().zip(w.sides[1].mons.iter()) {
+            assert_eq!(c.stats, [120, 100, 110, 100, 90]);
+            assert_eq!(a.hp == 0, c.hp == 0, "standing / fainted kept");
+            let up = b.rules().shown_hp_rounds_up;
+            assert_eq!(shown_hp(a, scale, up), shown_hp(c, scale, up), "the client world shows the same HP");
+        }
     }
 
     fn random_actions(battle: &Battle, rng: &mut engine_core::rng::Rng) -> [engine_core::action::JointAction; 2] {

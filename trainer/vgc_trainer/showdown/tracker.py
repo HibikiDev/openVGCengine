@@ -35,7 +35,9 @@ FORMATS = {None: (0, True), "gen5vgc2013": (1, False),
            "gen8vgc2020": (6, False), "gen8vgc2021": (6, False), "gen8vgc2022": (6, False)}
 TERA_FORMATS = (4, 5)
 DYNAMAX_FORMATS = (6,)
-PREVIEW_HIDES_ITEMS = (6,)
+
+
+PREVIEW_HIDES_ITEMS = (0, 4, 5, 6)
 
 GMAX_RESIDUALS = ("gmaxvinelash", "gmaxwildfire", "gmaxcannonade", "gmaxvolcalith")
 
@@ -272,6 +274,8 @@ PERISH_SONG = ve.lookup("move", "Perish Song")
 ABSORBERS = {"Lightning Rod", "Storm Drain", "Volt Absorb", "Water Absorb", "Flash Fire", "Sap Sipper", "Motor Drive", "Dry Skin",
              "Earth Eater", "Well-Baked Body", "Wind Rider", "Levitate", "Good as Gold", "Bulletproof", "Soundproof", "Telepathy"}
 ILLUSION = ve.lookup("ability", "Illusion")
+FLASH_FIRE = ve.lookup("ability", "Flash Fire")
+FLAMETHROWER = ve.lookup("move", "Flamethrower")
 SHADOW_TAG = ve.lookup("ability", "Shadow Tag")
 ARENA_TRAP, MAGNET_PULL, LEVITATE = (ve.lookup("ability", n) for n in ("Arena Trap", "Magnet Pull", "Levitate"))
 AIR_BALLOON, IRON_BALL = ve.lookup("item", "Air Balloon"), ve.lookup("item", "Iron Ball")
@@ -294,7 +298,11 @@ MUST_PRESSURE = {ve.lookup("move", n) for n in ("Imprison", "Spikes", "Stealth R
 
 
 class Tracker:
-    def __init__(self, me: str, my_sheet: list[dict], foe_sheet: list[dict], fmt: str | None = None):
+    def __init__(self, me: str, my_sheet: list[dict], foe_sheet: list[dict], fmt: str | None = None, closed: bool = False):
+
+
+
+
 
 
 
@@ -305,6 +313,8 @@ class Tracker:
             raise ValueError(f"no tracker support for format {fmt!r}")
         self.fmt = None if FORMATS[fmt][0] == 0 else fmt
         self.format_index, self.open_sheets = FORMATS[fmt]
+        self.sheets_declined = closed and self.open_sheets
+        self.open_sheets = self.open_sheets and not closed
         self.foe = "p2" if me == "p1" else "p1"
         if not self.open_sheets:
 
@@ -330,7 +340,7 @@ class Tracker:
         if self.format_index in DYNAMAX_FORMATS:
             for s, m in zip(my_sheet, self.mons[self.me]):
                 m.gmax = bool(s.get("gigantamax"))
-        if self.format_index in PREVIEW_HIDES_ITEMS:
+        if self.format_index in PREVIEW_HIDES_ITEMS and not self.open_sheets:
             for m in self.mons[self.foe]:
                 m.item = UNKNOWN_ITEM
         self.names = {side: [to_id(s.get("name") or s["species"]) for s in sheet] for side, sheet in ((self.me, my_sheet), (self.foe, foe_sheet))}
@@ -378,6 +388,8 @@ class Tracker:
         self.started = False
         self._spent: dict = {}
         self._last_move = None
+
+        self._ff_pending = None
         self.battle_last_move = 0
         self.battle_last_move_z = False
         self.fainted_at_turn: dict[int, dict[str, int]] = {}
@@ -528,7 +540,62 @@ class Tracker:
                 m.vol.pop("lockedmove")
 
 
+    def _flash_fire_watch(self, side: str, idx: int, mid: int, a: list[str]) -> None:
+
+
+
+
+
+
+        self._ff_pending = None
+        if not mid or move_type(mid) != move_type(FLAMETHROWER) or any(x in ("[still]", "[notarget]", "[miss]") for x in a[3:]):
+            return
+        tgt = ve.move_target(mid).lower()
+        if tgt in ("alladjacentfoes", "alladjacent"):
+            sides = (self.me, self.foe) if tgt == "alladjacent" else (self.foe if side == self.me else self.me,)
+            cands = [(s2, k) for s2 in sides for k, o in enumerate(self.mons[s2]) if o.slot is not None and not o.fainted]
+            lone = False
+        else:
+            if len(a) < 3 or len(a[2].split(": ", 1)[0]) != 3 or a[2][:2] not in (self.me, self.foe):
+                return
+            cands = [self._mon(a[2])[:2]]
+            lone = True
+        keep = []
+        for s2, k in cands:
+            o = self.mons[s2][k]
+            unknown = lone and not o.ability and "gastroacid" not in o.vol and "ngas" not in o.vol and not self.open_sheets
+            if (s2, k) != (side, idx) and "abilityflashfire" not in o.vol and (o.ability == FLASH_FIRE or unknown):
+                keep.append((s2, k))
+        if keep:
+            self._ff_pending = ((side, idx), keep, lone, set())
+
+    def _flash_fire_settle(self, kind: str, a: list[str]) -> None:
+
+
+        user, cands, lone, named = self._ff_pending
+        if kind.startswith("-"):
+            if kind == "-fail" or (kind == "-activate" and len(a) > 1 and a[1] == "move: Powder"):
+                self._ff_pending = None
+                return
+            for x in a[:2] if kind in ("-miss", "-activate", "-immune", "-block") else a[:1]:
+                if len(x.split(": ", 1)[0]) == 3 and x[:2] in (self.me, self.foe):
+                    named.add(self._mon(x)[:2])
+            return
+        self._ff_pending = None
+        for s2, k in cands:
+            o = self.mons[s2][k]
+            if (s2, k) in named or o.fainted or o.slot is None:
+                continue
+            o.vol["abilityflashfire"] = True
+            if not o.ability:
+                self._set_ability(o, FLASH_FIRE)
+            res = self.mons[user[0]][user[1]].result
+            if res is not None:
+                res["miss"] = True
+
     def _line(self, kind: str, a: list[str]) -> None:
+        if self._ff_pending is not None:
+            self._flash_fire_settle(kind, a)
         if self._last_move and kind.startswith("-"):
             user = self.mons[self._last_move[0]][self._last_move[1]]
             if user.result is not None:
@@ -584,6 +651,8 @@ class Tracker:
 
                 o = self.mons[side][out]
                 keys = ("confusion", "perish", "taunt", "healblock", "substitute", "trapped", "trapped_by", "gmax_trap", "gastroacid")
+                if o.fmt is not None and o.fmt.startswith("gen9champions"):
+                    keys += ("abilityflashfire",)
                 baton = (list(o.boosts), {k: o.vol[k] for k in keys if k in o.vol})
             elif out is not None and "[from] Shed Tail" in a[3:]:
 
@@ -1313,6 +1382,8 @@ class Tracker:
             of = next((x[5:] for x in a[2:] if x.startswith("[of] ")), None)
             if of:
                 o = self._mon(of)[2]
+                self._end_flash_fire(m)
+                self._end_flash_fire(o)
                 named = [x for x in a[2:4] if not x.startswith("[")]
                 if len(named) == 2 and all(named):
 
@@ -1611,6 +1682,7 @@ class Tracker:
                     first = (pos[:2], at[0])
             self._event(EV_MOVE, (side, idx), first, mid, outcome=1)
             self._last_move = (side, idx, mid, len(self.history) - 1, a[0][:3])
+            self._flash_fire_watch(side, idx, mid, a)
             return
         if kind == "cant" and len(a) > 1 and a[1] == "Shell Trap":
 
@@ -1699,6 +1771,13 @@ class Tracker:
     @staticmethod
     def _real_ability(m: MonState) -> int:
         return m.vol["gastroacid"] if "gastroacid" in m.vol else m.vol["ngas"] if "ngas" in m.vol else m.ability
+
+    @staticmethod
+    def _end_flash_fire(m: MonState) -> None:
+
+
+        if not (m.mega and m.fmt is not None and m.fmt.startswith("gen9champions")):
+            m.vol.pop("abilityflashfire", None)
 
     @staticmethod
     def _set_ability(m: MonState, ability: int) -> None:

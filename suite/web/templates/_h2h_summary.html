@@ -48,11 +48,11 @@
       <div class="pa-row">{{ _("opening with") if S0.after_lead_by is defined else _("leading with") }} {% if X.four is defined %}{{ four(X.four) }}{% else %}{{ X.lead|names(' + ') }}{% endif %}</div>
       {% if X.lost %}<div class="pa-row"><span class="pa-k lost">{{ _("after a loss") }}</span> {% if X.lost.kept_lead == 0 %}{{ _("switches to") }}{% else %}{{ _("keeps it {pct}, else", pct=X.lost.kept_lead|pct) }}{% endif %} {{ four(X.lost.fours[0]) }}</div>{% endif %}
       {% if X.won %}<div class="pa-row"><span class="pa-k won">{{ _("after a win") }}</span> {% if X.won.kept_lead >= 0.995 %}{{ _("always keeps it") }}{% else %}{{ _("keeps it {pct}", pct=X.won.kept_lead|pct) }}{% endif %}</div>{% endif %}
-    {% endif %}</div>{% endfor %}</div>{% elif S0.after is defined %}<p class="pred-note">{{ _("How each side adjusts between games is shown for runs from 22 Nov on - run this matchup again to see it.") }}</p>{% endif %}{% endif %}
+    {% endif %}</div>{% endfor %}</div>{% elif S0.after is defined %}<p class="pred-note">{{ _("Run this matchup again to see how each side adjusts between games.") }}</p>{% endif %}{% endif %}
   {% if r.matrix and r.matrix.summary %}{% set mx = r.matrix %}{% set eqb = mx.equilibrium.theirs %}{% set jb = eqb.index(eqb|max) if eqb else none %}
   <div class="pred-adapt-both"><span class="pa-k">{{ _("both adapt") }}</span> {{ four(mx.my_options[mx.summary.recommended.row]) }}{% if jb is not none %} <span class="muted">{{ _("vs") }}</span> {{ four(mx.their_options[jb]) }}{% endif %}
     <span>{{ _("settles around {pct} for {name}", pct=mx.equilibrium.value|pct, name=NA) }}</span></div>{% endif %}
-  <p class="pred-foot">{{ _("The bot piloting both teams ({mode}): how it plays the matchup, not how two humans would.", mode=_("Search Mode") if r.deep else _("No-Search Mode")) }}{% if r.format_name %} · {{ r.format_name }}{% endif %} · openVGCengine</p>
+  <p class="pred-foot">{{ _("The bot piloting both teams ({mode}): how it plays the matchup, not how two humans would.", mode=_("Search Mode") if r.deep else _("Fast Mode")) }}{% if r.format_name %} · {{ r.format_name }}{% endif %} · openVGCengine</p>
 </div>
 <script>
 // "copy as image" (user 11-22): the card as a PNG - cloned with every computed style inlined and every sprite inlined as a data URL,

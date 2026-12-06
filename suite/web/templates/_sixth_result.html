@@ -14,13 +14,13 @@
       <td class="num">{{ m.brought|pct }}</td><td class="num">{{ m.led|pct }}</td><td class="num">{{ m.score_when_brought|pct }}</td>
       <td class="small">{% for x in (m.moves or [])[:3] if x.share > 0 %}{{ x.move|dex('move') }} <b>{{ x.share|prob }}</b>{{ " · " if not loop.last }}{% endfor %}{% if m.mega is not none %}<br><span class="muted">{{ _("Mega Evolves in {pct}", pct=m.mega|pct) }}</span>{% endif %}</td></tr>{% endfor %}
   </table></div>
-  <p class="small muted">{{ _("Same games for every candidate: gaps under ~{n} points are ties.", n=2 if not r.search else (130 / (r.games_each ** 0.5))|round|int) }}{% if not r.search %} {{ _("No-Search Mode - rerun the top few with Search Mode.") }}{% endif %} {{ _("<b>Brought</b>: how often the bot brings it at all.")|safe }}</p>
+  <p class="small muted">{{ _("Same games for every candidate: gaps under ~{n} points are ties.", n=2 if not r.search else (130 / (r.games_each ** 0.5))|round|int) }}{% if not r.search %} {{ _("Fast Mode - rerun the top few with Search Mode.") }}{% endif %} {{ _("<b>Brought</b>: how often the bot brings it at all.")|safe }}</p>
 </div>
 {% if r.robust %}{% set R = r.robust %}
 {% set by = {} %}{% for c in r.rows if c.robust %}{% set _ = by.update({c.label: c}) %}{% endfor %}
 <div class="card">
   <h2>{{ _("When both sides bring well: the best {n}", n=R.order|length) }} <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search') }}">{{ _("fast read") }}</span></h2>
-  <p class="muted small">{{ (_("Ordered by <b>as picked</b> (searched).") if r.search else _("Ordered by <b>as picked</b>."))|safe }} {{ _("<b>Both adapt</b> - each six's score when both sides bring well, averaged over the field - comes from games without search: a first look, not a ranking.")|safe }}</p>
+  <p class="muted small">{{ (_("Ordered by <b>as picked</b> (searched).") if r.search else _("Ordered by <b>as picked</b>."))|safe }} {{ _("<b>Both adapt</b>: each six's score when both sides bring well, averaged over the field - a fast read, not a ranking.")|safe }}</p>
   <details class="howto small"><summary>{{ _("How this pass works") }}</summary><p>{{ _("Each six plays a bring matrix against every team: the brings the preview models list, plus their best answers to your usual four and your most robust fours from all 15 of each side; {n} games a cell, from both sides of the board.", n=R.games_per_cell)|safe }}<br>{{ _("<b>If they know your four</b>: how exploitable always bringing it is.")|safe }}<br>{{ _("<b>Vs human-style</b>: against what a human preview model brings vs this sheet (a weak model - a hint).")|safe }}</p></details>
   <div class="scroll"><table class="tbl">
     <tr><th></th><th>{{ _("candidate") }}</th><th class="num">{{ _("both adapt") }}</th><th class="num">{{ _("if they know<br>your four")|safe }}</th><th class="num">{{ _("vs a human") }}</th><th class="num">{{ _("as picked") }}</th><th class="num">{{ _("in your mix<br>when both adapt")|safe }}</th></tr>
@@ -30,7 +30,7 @@
       <td class="num"><b>{{ x.equilibrium|pct }}</b></td><td class="num">{{ x.best_answer|pct }}</td><td class="num">{{ x.vs_human|pct }}</td><td class="num muted">{{ c.overall.score|pct }}</td>
       <td class="num">{{ x.sixth_share|pct }}</td></tr>{% endfor %}
   </table></div>
-  <p class="small muted">{{ _('Far above its both-adapt number "as picked" = it wins by its effect on their preview. <b>In your mix</b> near 0% = its value is sheet presence. Single teams are ±6 points: read the averages.')|safe }}</p>
+  <p class="small muted">{{ _("Single teams are ±6 points: read the averages.") }} <a href="/docs#slot">{{ _("How this works") }}</a></p>
   <h3 style="margin-top:14px">{{ _("Team by team, both adapt") }} <span class="tag mx-alt" title="{{ _('Fast estimate from games the model plays without search') }}">{{ _("fast read") }}</span></h3>
   <div class="scroll"><table class="tbl small">
     <tr><th>{{ _("team") }}</th>{% for lab in R.order %}<th class="num">{{ lab|cand_label }}</th>{% endfor %}</tr>

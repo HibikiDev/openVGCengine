@@ -650,6 +650,11 @@ pub mod mon_flags {
 
 
     pub const BOND_TRIGGERED: u64 = 1 << 59;
+
+
+
+
+    pub const RIPEN_WEAKEN: u64 = 1 << 63;
 }
 
 
@@ -951,6 +956,9 @@ pub mod move_result {
     pub const SUCCESS: u8 = 1;
     pub const FAILED: u8 = 2;
     pub const NULL: u8 = 3;
+
+
+    pub const SUB_BLOCKED: u8 = 4;
 }
 
 

@@ -247,10 +247,11 @@ class Buddy:
             p.drills.pop(fmt, None)
 
     def label_for(self, user: str, fmt: str = MAIN) -> str:
-        from .core.buckets import DEFAULT, default_spec
+        from .core.buckets import default_spec
         p = self.profile(user)
         label = p.team_label if fmt == MAIN else p.format_teams.get(fmt, {}).get("label", "my rotation")
-        return f"the {DEFAULT} bucket" if label == "my rotation" and default_spec(fmt) else label
+        spec = default_spec(fmt)
+        return f"the {spec[7:]} bucket" if label == "my rotation" and spec else label
 
     def game_started(self, user: str) -> None:
         self.profile(user).games += 1
@@ -478,6 +479,9 @@ def practice_command(root: Path) -> list[str]:
            "--logs", str(root / P["logs"]), "--results", str(root / P["results"]), "--drain-file", str(root / P["drain"]),
            "--search-arms", _pins()["search_arm"]["name"], "--reply-temps", "1", "--lead-arms", "v3", "--device", pick_device().type, "--max-battles", "2", "--join-rooms", "lobby",
            "--reply-policy", str(pinned("reply_policy")), "--foe-preview", str(pinned("preview_head"))]
+    from .core import bring as _bring
+    if _bring.setting("practice")["picker"] == "value":
+        cmd += ["--value-bring", str(_bring.setting("practice")["temp"])]
 
 
     from vgc_trainer.showdown.live_search import SEARCH_ARMS

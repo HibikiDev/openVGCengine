@@ -22,7 +22,7 @@ def _mode(r: dict, games: int) -> dict:
     if s and s.get("deep"):
         return {"search": s["games_per_team"], "arm": s.get("arm"), "label": i18n.t("Search Mode, about {n} a team", n=s['games_per_team'])}
     return {"search": s["games_per_team"], "arm": None, "label": i18n.t("Search Mode, {n} a team", n=s['games_per_team'])} if s else \
-        {"search": 0, "arm": None, "label": i18n.t("No-Search Mode, {n} games", n=f"{games:,}")}
+        {"search": 0, "arm": None, "label": i18n.t("Fast Mode, {n} games", n=f"{games:,}")}
 
 
 def _entries(j: dict) -> list[dict]:
@@ -112,7 +112,7 @@ def compare(entries: list[dict]) -> dict:
         warn.append(i18n.t("These runs used different models ({models}): a gap can be the model's, not the team's - rerun the older ones to compare like with like.",
                            models=", ".join(sorted({str(e["model"]) for e in rows}))))
     if len({bool(e["mode"]["search"]) for e in rows}) > 1:
-        warn.append(i18n.t("No-Search Mode and Search Mode runs are mixed: No-Search numbers can sit ~20 points off a matchup the way the bot really plays it, so compare like with like."))
+        warn.append(i18n.t("Fast Mode and Search Mode runs are mixed: a Fast Mode score uses the bot's own brings, a Search Mode score both sides bringing well - compare like with like."))
     if len({e["mode"].get("arm") or "" for e in rows if e["mode"]["search"]}) > 1:
         warn.append(i18n.t("Some searched runs are from before the search changed (version 0.3.0): a gap can be the search's, not the team's - rerun the older ones to compare like with like."))
     if len(shared) < len(teams):

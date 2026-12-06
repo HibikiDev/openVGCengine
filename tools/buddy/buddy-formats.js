@@ -9,6 +9,7 @@
 
 
 const BASE = [
+	'[Gen 9 Champions] VGC 2026 Reg M-D', '[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)',
 	'[Gen 9 Champions] VGC 2026 Reg M-C', '[Gen 9 Champions] VGC 2026 Reg M-C (Bo3)',
 	'[Gen 5] VGC 2013', '[Gen 6] VGC 2014', '[Gen 6] VGC 2015', '[Gen 6] VGC 2016',
 	'[Gen 7] VGC 2017', '[Gen 7] VGC 2018', '[Gen 7] VGC 2019',

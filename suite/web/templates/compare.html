@@ -3,7 +3,7 @@
 {% block main %}
 <div class="card">
   <h1>{{ _("Compare runs") }}</h1>
-  <p>{{ _("Your Team Deep Dives against one field, side by side - tick the runs to compare (nothing is replayed).") }}</p>
+  <p>{{ _("Your Team Deep Dives against one field, side by side - tick the runs to compare.") }}</p>
   <form method="get" action="/compare" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
     <label for="field" style="margin:0">{{ _("Field") }}</label>
     <select id="field" name="field" onchange="this.form.submit()">
@@ -32,7 +32,7 @@
       {% for e in cmp.rows %}{% set o = e.opponents.get(t) %}{% if o %}<td class="cell" style="background: {{ o.score|heat }}" title="{{ _('{n} games', n=o.games) }}">{% if o.score == cmp.best[t] and cmp.rows|length > 1 %}<b>{{ o.score|pct }}</b> ★{% else %}{{ o.score|pct }}{% endif %}{% if o.both_adapt is not none %}<div style="opacity:.75">{{ o.both_adapt|pct }}</div>{% endif %}</td>{% else %}<td class="num muted">-</td>{% endif %}{% endfor %}
       {% if two %}{% set oa = A.opponents.get(t) %}{% set ob = B.opponents.get(t) %}{{ diff(oa.score if oa else none, ob.score if ob else none) }}{% endif %}</tr>{% endfor %}
   </table></div>
-  <p class="small muted">{{ _("Each cell: that run's score vs that team (★ the best of the runs), both adapt below it; hardest teams first.") if cmp.has_both else _("Each cell: that run's score vs that team (★ the best of the runs); hardest teams first.") }} {{ _("A searched run with the bot's own picks is ±14 points a team, No-Search Mode ±5: read smaller gaps as ties.") }}{% if two %} {{ _("The difference column greys gaps inside the noise (under {n} points a team, 4 overall).", n=thr) }}{% endif %}</p>
+  <p class="small muted">{{ _("Each cell: that run's score vs that team (★ the best of the runs), both adapt below it; hardest teams first.") if cmp.has_both else _("Each cell: that run's score vs that team (★ the best of the runs); hardest teams first.") }} {{ _("A searched run with the bot's own picks is ±14 points a team, Fast Mode ±5: read smaller gaps as ties.") }}{% if two %} {{ _("The difference column greys gaps inside the noise (under {n} points a team, 4 overall).", n=thr) }}{% endif %}</p>
 </div>
 {% endif %}
 {% if field %}

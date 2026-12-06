@@ -22,7 +22,7 @@
     set(); n.addEventListener("currententrychange", set); addEventListener("pageshow", set); document.addEventListener("DOMContentLoaded", set); })();</script>{% endif %}
   {% if not standalone %}
 
-  {% set team = ['validate', 'muselfplay', 'slot', 'spreads'] %}{% set lab = ['h2h', 'playout', 'fieldplay', 'preview', 'crawler', 'turn1', 'mxcheck', 'tournament'] %}{% set rep = ['analyze'] %}
+  {% set team = ['validate', 'muselfplay', 'slot', 'spreads'] %}{% set lab = ['h2h', 'playout', 'fieldplay', 'preview', 'crawler', 'turn1', 'mxcheck', 'tournament', 'topcut'] %}{% set rep = ['analyze'] %}
   {% set dev = ['prep', 'nice', 'matchups', 'opp', 'meta'] %}
   <nav>
     <a class="tab{% if active in team %} on{% endif %}" href="/validate">{{ _("Team Lab") }}</a>
@@ -30,6 +30,7 @@
     <a class="tab{% if active in rep %} on{% endif %}" href="/analyze">{{ _("Replays") }}</a>
     <a class="tab{% if active == 'buddy' %} on{% endif %}" href="/buddy">{{ _("Buddy") }}</a>
     <a class="tab{% if active == 'buckets' %} on{% endif %}" href="/buckets">{{ _("Buckets") }}</a>
+    <a class="tab{% if active == 'docs' %} on{% endif %}" href="/docs">{{ _("Docs") }}</a>
     {% if private %}<a class="tab{% if active == 'status' %} on{% endif %}" href="/status">Status</a>
     <details class="devmenu"><summary class="tab{% if active in dev %} on{% endif %}">Dev ▾</summary>
       <div class="devlist"><a href="/prep">Prep</a><a href="/status/matchups">Matchups</a><a href="/status/meta">Metagame</a><a href="/status/nice">Nice</a></div></details>
@@ -42,11 +43,11 @@
     <button type="submit" class="langbtn" lang="{{ 'en' if lang() == 'ja' else 'ja' }}" title="{{ 'Switch to English' if lang() == 'ja' else '日本語に切り替える' }}">{{ 'English' if lang() == 'ja' else '日本語' }}</button></form>
 </div></header>
 <main><div class="wrap">
-{% if not standalone %}{% set sub = [('validate', _('Team Deep Dive')), ('slot', _('Change a slot')), ('spreads', _('Tune spreads'))] if active in team else [('h2h', _('Head-to-head')), ('playout', _('Play-out')), ('fieldplay', _('Series vs a field')), ('preview', _('Preview Advisor')), ('crawler', _('Line Crawler')), ('tournament', _('Fictional tournament'))] if active in lab
+{% if not standalone %}{% set sub = [('validate', _('Team Deep Dive')), ('slot', _('Change a slot')), ('spreads', _('Tune spreads'))] if active in team else [('h2h', _('Head-to-head')), ('playout', _('Play-out')), ('fieldplay', _('Series vs a field')), ('preview', _('Preview Advisor')), ('crawler', _('Line Crawler')), ('tournament', _('Fictional tournament')), ('topcut', _('Top cut simulator'))] if active in lab
    else ([('analyze', _('Analyzer'))] if active in rep else []) %}
 {% if sub %}<div class="subnav">{% for key, label in sub %}<a class="{{ 'on' if active == key or (key == 'preview' and active == 'turn1') }}" href="/{{ key }}">{{ label }}</a>{% endfor %}
   <button type="button" class="subclear" data-clear="{{ 'team' if active in team else 'lab' if active in lab else 'rep' }}">{{ _('clear team') if active in team else _('clear teams') if active in lab else _('clear replay') }}</button></div>{% endif %}{% endif %}
-{% if not standalone and gpu is defined and not gpu.on and (active in team or active in lab) %}<div class="card flat cpubar small">{{ _("<b>Running on the CPU</b> &middot; no GPU the tools can use was found, so runs here use No-Search Mode (the model's first read, without search) unless you tick Search Mode, which is much slower on the CPU.")|safe }}</div>{% endif %}
+{% if not standalone and gpu is defined and not gpu.on and (active in team or active in lab) %}<div class="card flat cpubar small">{{ _("<b>Running on the CPU</b> &middot; no usable GPU was found: runs use Fast Mode unless you tick Search Mode, which is much slower on the CPU.")|safe }} <a href="/docs#modes">{{ _("details") }}</a></div>{% endif %}
 
 {% if not standalone and browser_mode() %}<form class="card flat cpubar small appbar" method="post" action="/app/quit">{{ _("<b>Running in your browser</b> &middot; this PC doesn't have Microsoft's Edge WebView2 Runtime, so openVGCengine opened here instead of in its own window (installing the runtime brings the window back). Closing every tab closes the app after a while; to close it now:")|safe }} <button type="submit" class="btn inline">{{ _("Close the app") }}</button></form>{% endif %}
 {% set _lk = suite_lock() %}{% if _lk %}<div class="card flat lockbar"><b>{{ _("Tools paused") }}</b> &middot; {{ _("this PC is busy:") }} {{ _lk.reason }}{% if _lk.until %} ({{ _("until about {time}", time=_lk.until) }}){% endif %}. {{ _("Status, results and history still work; new runs and the Line Crawler wait until it's done.") }}</div>{% endif %}

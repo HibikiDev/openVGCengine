@@ -83,8 +83,8 @@ away. Real spreads are more exact when you know them.
 | **Buckets** | Named, saved sets of teams - say, the field you expect at an event - each weighted by how often you expect it. Open team sheets are enough: no EVs needed. | The "against" field for the Deep Dive, Series, the buddy. |
 | **Buddy** | The training buddy's control panel (below). | Practice. |
 
-**One searched mode.** With a GPU, every tool plays the way the bot plays for real, with its search - there's no mode to pick.
-Without a GPU the tools run in No-Search Mode (the network's instinct: much faster, a rough first read) unless you tick Search
+**Two modes.** Search Mode plays the way the bot plays for real, with its search. Fast Mode is the network's first read, without search: much faster, good for ranking teams and for which fours to bring, less exact on a single matchup. With a GPU, the tools that play single games always search; the Preview Advisor and the Head-to-head, which play a whole bring matrix, start in Fast Mode and have a Search Mode box, and the Team Deep Dive searches its games and has a box to search its bring matrices too.
+Without a GPU every tool runs in Fast Mode unless you tick Search
 Mode, which works on the CPU too but makes for long runs; the app says so on every tool page.
 
 ## The training buddy
@@ -208,7 +208,7 @@ cd openVGCengine
 
 # 1. Showdown at the version the engine ports (vendor/ - not part of this repo)
 git clone https://github.com/smogon/pokemon-showdown vendor/pokemon-showdown
-git -C vendor/pokemon-showdown checkout 3661ce40bf9001d185ce078b8920e12304204609     # SHOWDOWN_PIN.md
+git -C vendor/pokemon-showdown checkout d5a4a8f1e89e9a996bf72665daf12dd851b48bda     # SHOWDOWN_PIN.md
 (cd vendor/pokemon-showdown && npm ci --omit=dev && node build)
 
 # 2. Python: PyTorch first, in the build for your GPU (the table below - here CUDA 13.0), then the rest

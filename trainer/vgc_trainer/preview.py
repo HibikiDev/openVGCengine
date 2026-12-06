@@ -10,9 +10,30 @@ from __future__ import annotations
 
 import itertools
 
+import numpy as np
 import torch
 import torch.nn as nn
 import vgc_engine as ve
+
+
+KNOWN_NONE, KNOWN_LEAD, KNOWN_BACK, KNOWN_OUT = 0, 1, 2, 3
+
+
+
+
+KNOWN_SCALE = 100.0
+
+
+def known_tokens(bring) -> np.ndarray:
+
+
+    bring = np.asarray(bring)
+    out = np.zeros((len(bring), 12), np.int8)
+    out[:, 6:] = KNOWN_OUT
+    rows = np.arange(len(bring))
+    for j, tag in ((0, KNOWN_LEAD), (1, KNOWN_LEAD), (2, KNOWN_BACK), (3, KNOWN_BACK)):
+        out[rows, 6 + bring[:, j]] = tag
+    return out
 
 
 class PreviewNet(nn.Module):
@@ -30,7 +51,14 @@ class PreviewNet(nn.Module):
         self.scores = nn.Linear(d, 2)
         self.value = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
 
-    def forward(self, sheet_ids):
+
+
+
+        self.known_emb = nn.Embedding(4, d)
+        nn.init.zeros_(self.known_emb.weight)
+
+    def forward(self, sheet_ids, known=None):
+
 
         ids = sheet_ids.long()
 
@@ -43,6 +71,11 @@ class PreviewNet(nn.Module):
             + self.type_emb(ids[..., 7:9]).sum(-2)
             + self.owner(owner)
         )
+        if known is not None:
+
+
+            marked = (known > 0).any(1)[:, None, None]
+            x = x + KNOWN_SCALE * self.known_emb(known.long()) * marked
         x = self.norm(self.encoder(x))
         s = self.scores(x[:, :6]).float()
         return s[..., 0], s[..., 1], self.value(x.mean(1)).squeeze(-1).float()

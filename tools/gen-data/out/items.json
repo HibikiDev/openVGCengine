@@ -42,6 +42,20 @@
 		"boosts": null
 	},
 	{
+		"id": "adrenalineorb",
+		"name": "Adrenaline Orb",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 30
+		},
+		"boosts": {
+			"spe": 1
+		}
+	},
+	{
 		"id": "aerodactylite",
 		"name": "Aerodactylite",
 		"megaStone": {
@@ -135,6 +149,18 @@
 		},
 		"fling": {
 			"basePower": 10
+		},
+		"boosts": null
+	},
+	{
+		"id": "assaultvest",
+		"name": "Assault Vest",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
 		},
 		"boosts": null
 	},
@@ -468,8 +494,32 @@
 		"boosts": null
 	},
 	{
+		"id": "choiceband",
+		"name": "Choice Band",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 10
+		},
+		"boosts": null
+	},
+	{
 		"id": "choicescarf",
 		"name": "Choice Scarf",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 10
+		},
+		"boosts": null
+	},
+	{
+		"id": "choicespecs",
+		"name": "Choice Specs",
 		"megaStone": null,
 		"megaEvolves": null,
 		"isBerry": false,
@@ -753,6 +803,19 @@
 		"boosts": null
 	},
 	{
+		"id": "flameorb",
+		"name": "Flame Orb",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 30,
+			"status": "brn"
+		},
+		"boosts": null
+	},
+	{
 		"id": "floettite",
 		"name": "Floettite",
 		"megaStone": {
@@ -1014,6 +1077,20 @@
 		"boosts": null
 	},
 	{
+		"id": "heatranite",
+		"name": "Heatranite",
+		"megaStone": {
+			"Heatran": "Heatran-Mega"
+		},
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
+		},
+		"boosts": null
+	},
+	{
 		"id": "heatrock",
 		"name": "Heat Rock",
 		"megaStone": null,
@@ -1131,6 +1208,34 @@
 		"fling": {
 			"basePower": 30,
 			"volatileStatus": "flinch"
+		},
+		"boosts": null
+	},
+	{
+		"id": "latiasite",
+		"name": "Latiasite",
+		"megaStone": {
+			"Latias": "Latias-Mega"
+		},
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
+		},
+		"boosts": null
+	},
+	{
+		"id": "latiosite",
+		"name": "Latiosite",
+		"megaStone": {
+			"Latios": "Latios-Mega"
+		},
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
 		},
 		"boosts": null
 	},
@@ -1417,6 +1522,18 @@
 	{
 		"id": "miracleseed",
 		"name": "Miracle Seed",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 30
+		},
+		"boosts": null
+	},
+	{
+		"id": "mirrorherb",
+		"name": "Mirror Herb",
 		"megaStone": null,
 		"megaEvolves": null,
 		"isBerry": false,
@@ -2104,6 +2221,22 @@
 		"boosts": null
 	},
 	{
+		"id": "tatsugirinite",
+		"name": "Tatsugirinite",
+		"megaStone": {
+			"Tatsugiri": "Tatsugiri-Curly-Mega",
+			"Tatsugiri-Droopy": "Tatsugiri-Droopy-Mega",
+			"Tatsugiri-Stretchy": "Tatsugiri-Stretchy-Mega"
+		},
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
+		},
+		"boosts": null
+	},
+	{
 		"id": "terrainextender",
 		"name": "Terrain Extender",
 		"megaStone": null,
@@ -2112,6 +2245,19 @@
 		"naturalGift": null,
 		"fling": {
 			"basePower": 60
+		},
+		"boosts": null
+	},
+	{
+		"id": "toxicorb",
+		"name": "Toxic Orb",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 30,
+			"status": "tox"
 		},
 		"boosts": null
 	},
@@ -2183,6 +2329,21 @@
 			"basePower": 10
 		},
 		"boosts": null
+	},
+	{
+		"id": "weaknesspolicy",
+		"name": "Weakness Policy",
+		"megaStone": null,
+		"megaEvolves": null,
+		"isBerry": false,
+		"naturalGift": null,
+		"fling": {
+			"basePower": 80
+		},
+		"boosts": {
+			"atk": 2,
+			"spa": 2
+		}
 	},
 	{
 		"id": "whiteherb",

@@ -277,10 +277,7 @@
 		{
 			"p1": "pass, move 1 -1",
 			"p2": "move 4 2, switch 4"
-		},
-		{
-			"p1": "pass, switch 4",
-			"p2": "pass, pass"
 		}
-	]
+	],
+	"pin_note": "Cut from 5 to 4 steps for the Showdown pin after 2026-11 (md-pin, 11-29): the same seed plays other dice there and the choice at step 5 is refused. The full battle on the 10-02 pin: git history before md-pin."
 }

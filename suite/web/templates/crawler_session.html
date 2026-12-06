@@ -42,7 +42,7 @@
         <td>{% if d.options %}<select name="d{{ d.i }}"><option value=""{% if not d.forced %} selected{% endif %}>{{ _("as the dice fall") }}</option>{% for v, t in d.options %}<option value="{{ v }}"{% if d.forced and v == d.value %} selected{% endif %}>{{ t|dice_word }}</option>{% endfor %}</select>{% else %}<span class="small muted">{{ _("fixed") }}</span>{% endif %}</td></tr>{% endfor %}
     </table></div>
     <button class="btn alt" type="submit" title="{{ _('the same choices and the same dice, except the rolls you set: a sibling branch') }}">{{ _("Re-run this turn with these dice") }}</button>
-    <span class="small muted">{{ _("Rolls that stop existing (a forced miss has no damage roll) are dropped; later rolls in the turn keep their dice where they can.") }}</span>
+    <a class="small" href="/docs#crawler">{{ _("details") }}</a>
   </form></details>
   {% endif %}
   <form method="post" action="/crawler/s/{{ c.id }}/play" style="display: inline"><input type="hidden" name="n" value="{{ nid }}"><input type="hidden" name="mode" value="reroll">
@@ -55,7 +55,7 @@
   <label class="small" style="font-weight:400">{{ _("as") }} <select name="side" style="width:auto"><option value="p1">{{ NAMES[0] }}</option><option value="p2">{{ NAMES[1] }}</option></select></label>
   <label class="small" style="font-weight:400">{{ _("your name there") }} <input name="me" value="{{ line_name or '' }}" required style="width: 10em"></label>
   <button class="btn alt" type="submit">{{ _("Open it") }}</button>
-  <div class="muted">{{ _("The engine's own state - HP, status, boosts, PP, items, the field and its turns - with a new seed. Sleep and confusion turns are drawn afresh; other effects on a mon don't carry over.") }}</div>
+  <div class="muted">{{ _("HP, status, boosts, PP, items and the field carry over, with a new seed. Sleep and confusion turns are drawn afresh; other effects on a mon don't carry over.") }}</div>
   {% from "_branches.html" import branch_list %}{{ branch_list(branches if branches is defined else [], 'this position') }}
 </form>{% endif %}
 {% endif %}

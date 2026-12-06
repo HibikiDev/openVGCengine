@@ -5,6 +5,8 @@
 		"pichuspikyeared": {"name": "ギザみみピチュー", "source": "official name (HGSS event); PokeAPI has no Japanese form name for it", "reviewed": false}
 	},
 	"items": {
+		"heatranite": {"name": "ヒードランナイト", "source": "Reg M-D's new Mega Stone, not in any source yet (12-04); formed as every Mega Stone is: the species' Japanese name + ナイト", "reviewed": false},
+		"tatsugirinite": {"name": "シャリタツナイト", "source": "Reg M-D's new Mega Stone, not in any source yet (12-04); formed as every Mega Stone is: the species' Japanese name + ナイト", "reviewed": false},
 		"mail": {"name": "メール", "source": "the generic Mail placeholder; each mail item has its own name in the games", "reviewed": false}
 	},
 	"abilities": {

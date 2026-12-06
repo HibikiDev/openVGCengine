@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Docs") }} · openVGCengine{% endblock %}
+
+
+
+{% block main %}
+<div class="card" id="modes">
+  <h1>{{ _("Docs") }}</h1>
+  <h2>{{ _("Fast Mode and Search Mode") }}</h2>
+  <p>{{ _("<b>Search Mode</b> plays the way the bot plays for real: it thinks every decision through with its search. Much slower, and it evaluates matchups more accurately.")|safe }}</p>
+  <p>{{ _("<b>Fast Mode</b> is the model's first read, without search: much faster, good for ranking teams and for which fours to bring, less exact on a single matchup.")|safe }}</p>
+  <p>{{ _("With a GPU, the tools that play single games always search. The Preview Advisor and the Head-to-head, which play a whole bring matrix, start in Fast Mode and have a Search Mode box; the Team Deep Dive searches its games and has a box to search its bring matrices too. Without a GPU every tool runs in Fast Mode unless you tick Search Mode, which works on the CPU too but makes for long runs.") }}</p>
+  <h3>{{ _("What Search Mode does in each tool") }}</h3>
+  <ul>
+    <li><b>{{ _("Team Deep Dive") }}</b>: {{ _("every team's bring matrix played with search; every number on the page then comes from those games, with both sides bringing well") }}</li>
+    <li><b>{{ _("Change a slot") }}</b>: {{ _("each candidate's games searched, as the bot picks") }}</li>
+    <li><b>{{ _("Head-to-head") }}</b>: {{ _("both sides search every turn, and in the Champions regulations the bring matrix (each side's likely fours against each other) is played first") }}</li>
+    <li><b>{{ _("Preview Advisor") }}</b>: {{ _("every pairing played with search") }}</li>
+    <li><b>{{ _("Play-out") }}</b>, <b>{{ _("Series vs a field") }}</b>: {{ _("both sides search every decision, like the practice bot") }}</li>
+    <li><b>{{ _("Fictional tournament") }}</b>, <b>{{ _("Top cut simulator") }}</b>: {{ _("the bot's search on both sides of every game") }}</li>
+    <li><b>{{ _("Replay Analyzer") }}</b>: {{ _("every turn searched 8 times, the played line scored next to the best one found") }}</li>
+  </ul>
+</div>
+<div class="card" id="deepdive">
+  <h2>{{ _("Team Deep Dive") }}</h2>
+  <p>{{ _("Your team against a field of teams: overall score, every matchup, which four to bring against each, and how the bot plays your team.") }}</p>
+  <p>{{ _("The bot pilots both teams, so this measures how well <em>the bot</em> plays your team - one that needs a human touch may rate lower than it deserves.")|safe }}</p>
+  <p>{{ _("With a GPU the games are always played with search: every team in the field gets the number of games you set, each side bringing as the bot would, and the scores come from those games. Beside them a bring matrix per team - your likeliest fours against theirs, plus the fours that answer them - is played as a fast read, without search: good for which fours to bring.") }}</p>
+  <p>{{ _("<b>Search the bring matrices too</b> plays every team's matrix with search instead. Every number then comes from those games, and each score is the matchup with both sides bringing well - so it can differ from the default run's score, which uses the bot's own brings. A much longer run.")|safe }}</p>
+  <p>{{ _("Without a GPU the default is Fast Mode: {n}× the games without search and no bring matrices. Ticking Search Mode there plays the searched matrices.", n=FAST_FACTOR) }}</p>
+</div>
+<div class="card" id="preview">
+  <h2>{{ _("Preview Advisor") }}</h2>
+  <p>{{ _("Your team and theirs: which four to bring and lead, what they will likely bring, and how every pairing plays out.") }}</p>
+  <p>{{ _("The same bring matrix in both modes: each side's likeliest fours and its best answers to the other side's, every pairing played. Search Mode plays every pairing with search and spends more games on the pairings that decide the answer. The recommended four rarely moves much; single cells can.") }}</p>
+</div>
+<div class="card" id="h2h">
+  <h2>{{ _("Head-to-head") }}</h2>
+  <p>{{ _("Two teams against each other: who wins, what each brings and leads, and how turn 1 goes.") }}</p>
+  <p>{{ _("Fast Mode plays the games without search, each side bringing as the bot would, with a fast-read bring matrix beside them (GPU, Champions regulations). Search Mode searches every turn, plays the matrix first with search and has every game - and games 2 and 3 of a series - bring from it; the shareable report gets its turn-1 log.") }}</p>
+  <p>{{ _("In a best-of-three, each side changes its lead by the bot's rule: switch after a bad game, keep after a convincing win. When the bring matrix was searched, the four comes from it: a kept lead with its best backs, or a switch to the four that does best against the other side's mix.") }}</p>
+</div>
+<div class="card" id="slot">
+  <h2>{{ _("Change a slot") }}</h2>
+  <p>{{ _("Find the sixth for five Pokémon, or try replacing one of your six: each candidate plays the same games against the field.") }}</p>
+  <p>{{ _("Candidates are ranked by their points against your current team with the bot's own brings (\"as picked\"). A Team Deep Dive with its bring matrices searched scores both sides bringing well instead, so its numbers for the same six can differ.") }}</p>
+  <h3>{{ _("When both sides bring well") }}</h3>
+  <p>{{ _("A second table shows the best candidates when both sides bring well (\"both adapt\"). It is a fast read and doesn't decide the ranking. A candidate that is far above its both-adapt number \"as picked\" wins by its effect on their preview. <b>In your mix</b> near 0% means its value is being on the sheet, not being brought. Single teams are ±6 points: read the averages.")|safe }}</p>
+</div>
+<div class="card" id="spreads">
+  <h2>{{ _("Tune spreads") }}</h2>
+  <p>{{ _("Each of your Pokémon's spread tuned into a field on the damage calc: which hits it survives, which Pokémon it knocks out in one hit, and where moving first decides the exchange. You get a few options for each, from \"better on every count\" to bulkier or harder-hitting, and a copy of your team with the ones you pick.") }}</p>
+  <ul>
+    <li>{{ _("<b>The field</b>: every Pokémon on the field's teams, weighted by its team's weight. Each is calculated with the spread written in the bucket and with the most used spreads for it in this format's ladder usage, so you aren't tuning against one guess.")|safe }}</li>
+    <li>{{ _("<b>The counts</b> for each spread: the share of the field whose best move can knock your Pokémon out in one hit from full HP, the share your best move knocks out in one hit, and Speed only where it decides an exchange - the share you move before and knock out in one hit, and the share that moves before you and knocks you out in one hit. Roll odds count: a 50% chance counts half.")|safe }}</li>
+    <li>{{ _("<b>The options</b>: <i>better on every count</i> never makes any count worse; <i>more bulk</i> and <i>more damage</i> keep your Speed and trade the rest; <i>Speed where it counts</i> may change your Speed to move first where an OHKO is in play, giving up at most a few points of OHKOs dealt or survived. Your Speed is otherwise kept, since you usually set it for a reason the field may not show.")|safe }}</li>
+    <li>{{ _("<b>Not counted</b>: Terastallization, Dynamax and Z-Moves, Focus Sash and similar, stat boosts, Intimidate, screens, Helping Hand, critical hits, and weather or terrain other than your own team's. Multi-hit moves count one hit.")|safe }}</li>
+  </ul>
+  <p>{{ _("Each opposing Pokémon is calculated with its spread from the bucket and its most used spreads on the ladder, and every number for it comes from the one that's worst for you: the hardest-hitting when you take a hit, the bulkiest when you attack. Its chance is a plain damage-calc roll chance (in 1/16 steps), and the counts above add those chances up over the field. On a team with two Mega Stones, each stone holder counts half its games as its Mega and half in its base forme, on your side and theirs.") }}</p>
+</div>
+<div class="card" id="tournament">
+  <h2>{{ _("Fictional tournament") }}</h2>
+  <p>{{ _("A bucket's teams, each as often as its weight says, become a field of players, and the event plays out as a real one runs: best-of-three open-team-sheet matches in the official tournament structure for that many players, with the model playing every seat.") }}</p>
+  <ul>
+    <li>{{ _("<b>Structure</b>: the Swiss rounds, the match points needed for the second Swiss phase (records carried over) and the top cut all follow the player count.")|safe }}</li>
+    <li>{{ _("<b>Top cut</b>: everyone with at least the match points of the last seeded place gets in, up to 16 players; when that isn't a power of two, the top seeds sit out the first round.")|safe }}</li>
+    <li>{{ _("<b>Drops</b>: a player who reaches the chosen record plays no more rounds of the first phase, as players out of contention do at a real event. Their record and place stay and they can't make the top cut; nobody drops in the second phase. Fewer games are played that way, most of all in Search Mode.")|safe }}</li>
+    <li>{{ _("<b>Events</b>: one event's top cut is a handful of players, so to read a metagame, play several events. The result page takes them all together and also shows each one in full.")|safe }}</li>
+  </ul>
+</div>
+<div class="card" id="topcut">
+  <h2>{{ _("Top cut simulator") }}</h2>
+  <p>{{ _("A bucket's teams play a single-elimination bracket of best-of-three open-team-sheet matches, over and over, with the seeding shuffled each time and the model playing every seat. Put an event's top cut teams into a bucket to see which team wins whatever its path, and how much the draw decided.") }}</p>
+  <ul>
+    <li>{{ _("<b>Teams</b>: every team of the bucket enters once, 2 to {n} teams; the bucket's weights play no part.", n=LIMITS.topcut_teams)|safe }}</li>
+    <li>{{ _("<b>Bracket</b>: first seed against last, as in a real top cut. When the number of teams isn't a power of two, that bracket's top seeds sit out the first round.")|safe }}</li>
+    <li>{{ _("<b>Brackets played</b>: one bracket has one winner, so a team's title count needs many brackets to mean something. The pairings' records fill in faster, and the result also works each team's chances out from those.")|safe }}</li>
+  </ul>
+</div>
+<div class="card" id="analyze">
+  <h2>{{ _("Replay Analyzer") }}</h2>
+  <p>{{ _("A replay turn by turn: how the model rates each side, and what it would have clicked next to what was played.") }}</p>
+  <p>{{ _("Search Mode looks ahead on every turn the way the bot does when it plays, and scores the line that was played next to the best one it finds. One search alone often changes its mind, so a turn only reads as costly when most of them agree.") }}</p>
+  <p>{{ _("<b>Choices and dice</b> splits each turn's swing in the win estimate in two: what both players' clicks did (the turn replayed with the same clicks over many dice), and how the dice landed against that average.")|safe }}</p>
+  <h3>{{ _("Playing on from a turn") }}</h3>
+  <p>{{ _("A position played on from a replay is approximate: a replay doesn't hold the battle's seed or the spreads. The position is rebuilt from what the log shows - HP to the percent, the format's most common spreads, the likeliest unseen moves, items and abilities, a new seed - and the bot decides fresh. The field and the Pokémon already seen come back as the replay showed them, turn by turn.") }}</p>
+</div>
+<div class="card" id="luck">
+  <h2>{{ _("How luck is measured") }}</h2>
+  <p>{{ _("The luck tables of the Team Deep Dive and the Head-to-head replay each chance roll both ways - the chance event and the usual outcome. The gap in the model's win estimate, times the event's chance, is the roll's worth per game. The rolls are measured in games without search, also in a searched run.") }}</p>
+  <p>{{ _("Chance events are misses, crits, added effects that fire, confusion, full paralysis, short sleeps, thaws and Quick Claw; guaranteed effects don't count. Luck a team \"creates\" is its own rolls that help it, luck it \"carries\" its own rolls that hurt it; damage rolls are shown as a spread.") }}</p>
+</div>
+<div class="card" id="crawler">
+  <h2>{{ _("Line Crawler") }}</h2>
+  <p>{{ _("One game, one turn at a time: you pick both sides' moves, with the bot's read beside them. Every different choice or roll becomes a branch you can return to.") }}</p>
+  <p>{{ _("When you re-run a turn with dice you set, rolls that stop existing (a forced miss has no damage roll) are dropped; later rolls in the turn keep their dice where they can.") }}</p>
+</div>
+<div class="card" id="buddy">
+  <h2>{{ _("Training Buddy") }}</h2>
+  <p>{{ _("Practise against the bot on the local Showdown server, then review the turns where it would have played differently.") }}</p>
+  <p>{{ _("<b>Your name</b>: if you use your regular Showdown name, the local Showdown asks for your password, because Showdown's client checks registered names against the real Showdown servers even on the local server. You can always use a name that isn't registered instead.")|safe }}</p>
+  <p>{{ _("<b>Open team sheets</b>: switched off, the bot declines open sheets (closed-sheet practice). It then plays on a guess at your sets, and in a format normally played with open sheets it plays less well than with them.")|safe }}</p>
+  <p>{{ _('<b>In a browser</b>: when you open the local Showdown in a browser instead of the app\'s own window, use {local} (<b>localhost</b>, not 127.0.0.1): Chrome blocks the client that 127.0.0.1 sends you to and shows "can\'t connect to server". In Safari it is the other way round: use {ip}, or it stays on "Connecting...".', local='<a href="http://localhost:8000" target="_blank" rel="noopener">localhost:8000</a>', ip='<a href="http://127.0.0.1:8000" target="_blank" rel="noopener">127.0.0.1:8000</a>')|safe }}</p>
+</div>
+<div class="card" id="sheets">
+  <h2>{{ _("Open and closed team sheets") }}</h2>
+  <p>{{ _("<b>Open team sheets</b>: each side knows the other's moves, items and abilities from the start. Spreads stay hidden (sheets before Champions show no nature or EVs), so the bot's search guesses those. Example games on the practice server still play with closed sheets.")|safe }}</p>
+  <p>{{ _("<b>Closed team sheets</b>: neither side knows the other's moves, items or spreads until they show up in battle. The bot's search guesses what it hasn't seen yet, as the practice bot does.")|safe }}</p>
+</div>
+{% endblock %}

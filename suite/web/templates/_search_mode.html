@@ -5,6 +5,12 @@
 
 
 
-{% macro search_mode(name="deep", what="", warn="", default_on=false) %}{% if gpu.on %}<input type="hidden" name="{{ name }}" value="1" data-fixed>
-{% else %}<p><label><input type="checkbox" name="{{ name }}" value="1" data-search{{ ' checked' if default_on }}> {{ _("<b>Search Mode</b>")|safe }}{% if what %} - {{ what }}{% endif %}</label>
-  <span class="small cpu-warn">{{ warn or _("No GPU here, so this runs in No-Search Mode (the model's first read, without search) unless you tick Search Mode - which works on the CPU too, but makes it a long run.") }}</span></p>{% endif %}{% endmacro %}
+
+
+
+
+
+{% macro search_mode(name="deep", what="", warn="", default_on=false, choice=false, label="") %}{% if gpu.on and choice %}<p><label><input type="checkbox" name="{{ name }}" value="1" data-search> {{ (label or _("<b>Search Mode</b>"))|safe }} - {{ _("much slower, but evaluates matchups more accurately") }}</label> <a class="small" href="/docs#modes">{{ _("details") }}</a></p>
+{% elif gpu.on %}<input type="hidden" name="{{ name }}" value="1" data-fixed>
+{% else %}<p><label><input type="checkbox" name="{{ name }}" value="1" data-search{{ ' checked' if default_on }}> {{ _("<b>Search Mode</b>")|safe }} - {{ _("much slower, but evaluates matchups more accurately") }}</label> <a class="small" href="/docs#modes">{{ _("details") }}</a>
+  <span class="small cpu-warn">{{ warn or _("No GPU here: Search Mode works on the CPU too, but makes for a long run.") }}</span></p>{% endif %}{% endmacro %}

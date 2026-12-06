@@ -26,22 +26,22 @@
   <h3>{{ _("How to play it") }}</h3>
   <ol class="small">
     {% if in_app() %}<li>{{ _("{button} - the local Showdown in its own window (it starts the server if needed) - and pick the name you set below.", button='<a class="btn inline" href="/buddy/play">' ~ _("Open Showdown") ~ '</a>')|safe }}</li>
-    {% else %}<li>{{ _('Open the local Showdown at {local} on this PC (use <b>localhost</b>, not 127.0.0.1: Chrome blocks the client 127.0.0.1 sends you to, and it shows "can\'t connect to server"; in Safari it is the other way round - use {ip}, or it stays on "Connecting...") and pick the name you set below.', local='<a href="http://localhost:8000" target="_blank" rel="noopener">localhost:8000</a>', ip='<a href="http://127.0.0.1:8000" target="_blank" rel="noopener">127.0.0.1:8000</a>')|safe }}</li>{% endif %}
-    <li>{{ _('Challenge <b>{bot}</b> in a <b>buddy</b> format - <b>[Gen 9 Champions] VGC 2026 Reg M-C buddy</b> (Bo1), its Bo3 twin, or an older format\'s buddy twin (under "Training buddy (local)") - with your team. The buddy plays only these: same rules as the real formats, defined only on this local server.', bot=d.bot|e)|safe }}</li>
+    {% else %}<li>{{ _('Open the local Showdown at {local} on this PC (in Safari: {ip}) and pick the name you set below.', local='<a href="http://localhost:8000" target="_blank" rel="noopener">localhost:8000</a>', ip='<a href="http://127.0.0.1:8000" target="_blank" rel="noopener">127.0.0.1:8000</a>')|safe }} <a class="small" href="/docs#buddy">{{ _("details") }}</a></li>{% endif %}
+    <li>{{ _('Challenge <b>{bot}</b> with your team in a <b>buddy</b> format (under "Training buddy (local)"). The buddy plays only these: same rules as the real formats.', bot=d.bot|e)|safe }}</li>
     <li>{{ _("Settings saved here apply from the next challenge; no restart needed.") }}</li>
   </ol>
-  <p class="small muted">{% if d.rotation %}{{ _("It plays with the same model and search as the tools; its own teams when you don't pick one: {teams}.", teams=d.rotation) }}{% elif d.default_bucket %}{{ _('It plays with the same model and search as the tools; in Reg M-C it\'s ready to play out of the box, with a team from your {bucket} each game, until you set your own below. Other formats need a team set below.', bucket='<a href="/buckets">' ~ _("Default bucket") ~ '</a>')|safe }}{% else %}{{ _("It plays with the same model and search as the tools; it plays the team you set below for each format.") }}{% endif %}</p>
+  <p class="small muted">{% if d.rotation %}{{ _("It plays with the same model and search as the tools; its own teams when you don't pick one: {teams}.", teams=d.rotation) }}{% elif d.default_bucket %}{{ _('It plays with the same model and search as the tools; in the current regulation it\'s ready to play out of the box, with a team from your {bucket} each game, until you set your own below. Other formats need a team set below.', bucket='<a href="/buckets">' ~ _("Default bucket") ~ '</a>')|safe }}{% else %}{{ _("It plays with the same model and search as the tools; it plays the team you set below for each format.") }}{% endif %}</p>
   {% if d.tail %}<details><summary class="small">{{ _("Practice bot log (last lines)") }}</summary><pre class="small" style="white-space:pre-wrap">{{ d.tail|join('\n') }}</pre></details>{% endif %}
 </div>
 
 <div class="card">
   <h2>{{ _("Your practice settings") }}</h2>
-  <div class="note small">{{ _("If you use your regular Showdown name, it asks for your password: Showdown's client checks registered names against the real Showdown servers, even on this local server. You can always use a name that isn't registered instead.") }}</div>
+  <div class="note small">{{ _("A registered Showdown name asks for its password, even on this local server. A name that isn't registered works too.") }} <a href="/docs#buddy">{{ _("details") }}</a></div>
   <form method="post" action="/buddy/settings">
     <div class="row">
       <div><label for="user">{{ _("Your name on the local server") }}</label><input id="user" name="user" maxlength="18" required value="{{ me.user if me else '' }}"></div>
       <div><label><input type="checkbox" name="sheets"{% if not me or me.sheets %} checked{% endif %}> {{ _("Open team sheets") }}</label>
-        <div class="small muted">{{ _("Off: the bot declines open sheets (closed-sheet practice).") }}</div></div>
+        <div class="small muted">{{ _("Off: closed-sheet practice. The bot guesses your sets, and plays less well in a format normally played with open sheets.") }}</div></div>
       <div><label><input type="checkbox" name="coach"{% if me and me.coach %} checked{% endif %}> {{ _("Coach") }}</label>
         <div class="small muted">{{ _("Each turn of your games, a panel only you see: the model's win estimate and the line its search suggests. Off by default, so practice stays your own.") }}</div></div>
     </div>

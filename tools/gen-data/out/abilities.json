@@ -135,6 +135,24 @@
 		"flags": []
 	},
 	{
+		"id": "colorchange",
+		"name": "Color Change",
+		"rating": 0,
+		"flags": []
+	},
+	{
+		"id": "commander",
+		"name": "Commander",
+		"rating": 0,
+		"flags": [
+			"failroleplay",
+			"failskillswap",
+			"noentrain",
+			"noreceiver",
+			"notrace"
+		]
+	},
+	{
 		"id": "competitive",
 		"name": "Competitive",
 		"rating": 2.5,
@@ -158,6 +176,12 @@
 		"id": "corrosion",
 		"name": "Corrosion",
 		"rating": 2.5,
+		"flags": []
+	},
+	{
+		"id": "costar",
+		"name": "Costar",
+		"rating": 0,
 		"flags": []
 	},
 	{
@@ -214,9 +238,21 @@
 		]
 	},
 	{
+		"id": "download",
+		"name": "Download",
+		"rating": 3.5,
+		"flags": []
+	},
+	{
 		"id": "dragonize",
 		"name": "Dragonize",
 		"rating": 4,
+		"flags": []
+	},
+	{
+		"id": "dragonsmaw",
+		"name": "Dragon's Maw",
+		"rating": 3.5,
 		"flags": []
 	},
 	{
@@ -1217,6 +1253,12 @@
 		"flags": []
 	},
 	{
+		"id": "slowstart",
+		"name": "Slow Start",
+		"rating": -1,
+		"flags": []
+	},
+	{
 		"id": "slushrush",
 		"name": "Slush Rush",
 		"rating": 3,
@@ -1341,6 +1383,14 @@
 		"id": "stickyhold",
 		"name": "Sticky Hold",
 		"rating": 1.5,
+		"flags": [
+			"breakable"
+		]
+	},
+	{
+		"id": "stormdrain",
+		"name": "Storm Drain",
+		"rating": 3,
 		"flags": [
 			"breakable"
 		]
@@ -1474,6 +1524,12 @@
 		"flags": []
 	},
 	{
+		"id": "toxicboost",
+		"name": "Toxic Boost",
+		"rating": 3,
+		"flags": []
+	},
+	{
 		"id": "toxicdebris",
 		"name": "Toxic Debris",
 		"rating": 3.5,
@@ -1489,6 +1545,12 @@
 			"noreceiver",
 			"notrace"
 		]
+	},
+	{
+		"id": "transistor",
+		"name": "Transistor",
+		"rating": 3.5,
+		"flags": []
 	},
 	{
 		"id": "unaware",
@@ -1550,6 +1612,14 @@
 		"id": "waterbubble",
 		"name": "Water Bubble",
 		"rating": 4.5,
+		"flags": [
+			"breakable"
+		]
+	},
+	{
+		"id": "waterveil",
+		"name": "Water Veil",
+		"rating": 2,
 		"flags": [
 			"breakable"
 		]

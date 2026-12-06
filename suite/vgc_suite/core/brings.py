@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import numpy as np
+import torch
 
 from .preview_advisor import _names, _top, equilibrium, head_orders, head_view, human_view
 from .selfplay import play_fixed
@@ -50,6 +51,7 @@ class Options:
             self.top_me, self.top_foe = self.top_me[:k], self.top_foe[:k]
         self.seq_me, self.seq_foe = head_orders(agent, mine, theirs, fmt), head_orders(agent, theirs, mine, fmt)
         self.n_head_foe = self.n_head_me = None
+        self.source = "screen"
 
 
 def _flip(seq) -> list[int]:
@@ -141,6 +143,7 @@ def derive(agent, mine: list[dict], theirs: list[dict], o: Options, m: np.ndarra
         "best_answer": {"value": round(float(m[0].min()), 3), "col": int(m[0].argmin()),
                         "outside_heads": bool(o.n_head_foe is not None and int(m[0].argmin()) >= o.n_head_foe)},
         "screened": None if o.n_head_foe is None else {"mine_from": o.n_head_me, "theirs_from": o.n_head_foe},
+        "option_source": o.source,
         "safest": {"row": safest, "value": round(float(worst[safest]), 3)},
         "equilibrium": {"value": round(value, 3), "mine": [round(float(v), 3) for v in r_mix], "theirs": [round(float(v), 3) for v in c_mix]},
         "vs_human": None if vs_h is None else [round(float(v), 3) for v in vs_h],
@@ -149,10 +152,48 @@ def derive(agent, mine: list[dict], theirs: list[dict], o: Options, m: np.ndarra
     }
 
 
+VALUE_TOP, VALUE_ANSWERS = 5, 2
+
+
+@torch.inference_mode()
+def value_options(agent, mine: list[dict], theirs: list[dict], fmt: str | None, top: int = VALUE_TOP,
+                  answers: int = VALUE_ANSWERS) -> Options | None:
+
+
+
+
+
+
+
+    from vgc_trainer.bring_value import OUTCOME_SEQ
+
+    from . import bring
+    from .preview_advisor import _tokens
+    if bring.matrix_options() != "value" or getattr(agent, "value_bring", None) is None or len(mine) != 6 or len(theirs) != 6:
+        return None
+    o = Options(agent, mine, theirs, 1, 0, trim=True, fmt=fmt)
+    net = agent.value_bring[0]
+    blind_me, blind_foe = [int(v) for v in np.argsort(-o.p_me)[:top]], [int(v) for v in np.argsort(-o.p_foe)[:top]]
+
+    def answer(a, b, their_outs):
+        x = torch.from_numpy(_tokens(a, b, fmt)).to(agent.dev).repeat(len(their_outs), 1, 1)
+        th = torch.from_numpy(OUTCOME_SEQ[np.asarray(their_outs)]).to(agent.dev)
+        return [int(v) for v in net.all_options(x, th).float().argmax(1).cpu().numpy()]
+    extra_me = [v for v in dict.fromkeys(answer(mine, theirs, blind_foe[:answers])) if v not in blind_me]
+    extra_foe = [v for v in dict.fromkeys(answer(theirs, mine, blind_me[:answers])) if v not in blind_foe]
+    o.top_me, o.top_foe = np.array(blind_me + extra_me), np.array(blind_foe + extra_foe)
+    o.source = "value"
+    return o
+
+
 def screen_options(agent, mine: list[dict], theirs: list[dict], k: int, seed: int, fmt: str | None, screen_games: int = 64, keep_me: int = 3,
                    keep_foe: int = 4) -> Options:
 
 
+
+    v = value_options(agent, mine, theirs, fmt)
+    if v is not None:
+        return v
     o = Options(agent, mine, theirs, k, k, trim=True, fmt=fmt)
     o.n_head_foe, o.n_head_me = len(o.top_foe), len(o.top_me)
     extra = [oc for oc in screen_answers(agent, mine, theirs, o, screen_games, seed + 2000, keep_foe) if oc not in o.top_foe]
@@ -167,8 +208,8 @@ def summary(agent, mine: list[dict], theirs: list[dict], k: int = 3, games: int 
 
 
 
-    o = Options(agent, mine, theirs, k, k, trim=True, fmt=fmt)
-    if screen:
+    o = (value_options(agent, mine, theirs, fmt) if screen else None) or Options(agent, mine, theirs, k, k, trim=True, fmt=fmt)
+    if screen and o.source != "value":
         o.n_head_foe, o.n_head_me = len(o.top_foe), len(o.top_me)
         extra = [oc for oc in screen_answers(agent, mine, theirs, o, screen_games, seed + 2000, screen_keep) if oc not in o.top_foe]
         o.top_foe = np.concatenate([o.top_foe, np.array(extra, dtype=o.top_foe.dtype)]) if extra else o.top_foe

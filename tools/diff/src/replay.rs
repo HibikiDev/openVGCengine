@@ -222,8 +222,11 @@ fn seat_switch_parts(parts: JointAction, owed: [bool; 2]) -> JointAction {
 
 
 
+
+
 fn obs_json(battle: &Battle) -> Value {
-    let ctx = engine_obs::ObsContext::from_battle(battle);
+    let mut ctx = engine_obs::ObsContext::from_battle(battle);
+    ctx.closed_sheets = std::env::var("DIFF_OBS_CLOSED").is_ok_and(|v| v == "1");
     let mut sides = Vec::new();
     for side in 0..2u8 {
         let [fs, is, ms, hs] = engine_obs::BUFFER_SIZES;

@@ -1,0 +1,48 @@
+
+
+{% set L = r.labels|map('replace', '…', '')|list %}{% set L = L if not (L and L[0][:2].isdigit() and ' ' in L[0]) else L|map('truncate', 2, True, '')|list %}
+{% set SIX = [] %}{% for sp in r.species %}{% set _x = SIX.append(sp|six) %}{% endfor %}
+{% macro cell(i) %}<div data-no-icons>{{ L[i] }}{% if r.seeds is defined and r.seeds %} <span class="muted small">· {{ _("seed {n}", n=r.seeds[i]) }}</span>{% endif %}</div><div class="small muted">{{ SIX[i] }}</div>{% endmacro %}
+{% set E = r.events %}
+<div class="card">
+  <h2>{{ _("{n} teams", n=r.n) }} · {{ _("{n} brackets", n=E) }} · {{ _("bucket {name}", name=r.bucket) }} · {{ _("Search Mode") if r.mode == 'search' else _("Fast Mode") }}</h2>
+  <p class="small muted">{{ r.format_name }} · {{ _("model {model}", model=r.model) }} · {{ _("seed {seed}", seed=r.seed) }} · {{ _("{n} series", n=r.series) }} · {{ _("{n} games", n=r.games) }} ·
+    {{ _("the bucket's order as the seeding in every bracket") if r.fixed else _("seeding shuffled for every bracket") }}</p>
+  {% if job is defined and job.id %}<p><a class="btn alt" href="/job/{{ job.id }}/topcut-report" target="_blank" rel="noopener">{{ _("Report page") }}</a></p>{% endif %}
+  {% if r.skipped %}<p class="small">{{ _("Left out:") }} {{ r.skipped|join('; ') }}</p>{% endif %}
+  {% if r.replayed %}<p class="small muted">{{ _("{n} series were decided by a coin: their games could not be finished.", n=r.replayed) }}</p>{% endif %}
+</div>
+<div class="card"><h2>{{ _("How each team did") }}</h2>
+  <p class="small muted">{{ _("<b>Titles</b>: the brackets a team won. <b>Title chance, any draw</b>: its chance to win a bracket with a random seeding, worked out from every pairing's record - the steadier number. <b>Series win %, even field</b>: its chance to win a series against the other teams, each counted equally.")|safe }}</p>
+  <div class="scroll"><table class="tbl"><tr><th>{{ _("Team") }}</th><th>{{ _("Titles") }}</th><th>{{ _("Title chance, any draw") }}</th><th>{{ _("Finals") }}</th>{% if r.rounds >= 2 %}<th>{{ _("Semifinals") }}</th>{% endif %}
+    <th>{{ _("Series") }}</th><th>{{ _("Games") }}</th><th>{{ _("Series win %, even field") }}</th></tr>
+  {% for t in r.teams %}<tr><td>{{ cell(loop.index0) }}</td>
+    <td data-v="{{ t.titles }}"><b>{{ t.titles }}</b> ({{ t.title_rate|pct }})</td>
+    <td data-v="{{ t.free_title }}"><b>{{ t.free_title|pct }}</b></td>
+    <td data-v="{{ t.finals }}">{{ t.finals }} ({{ (t.finals / E)|pct }})</td>
+    {% if r.rounds >= 2 %}<td data-v="{{ t.semis }}">{{ t.semis }} ({{ (t.semis / E)|pct }})</td>{% endif %}
+    <td data-v="{{ t.series_rate if t.series_rate is not none else -1 }}">{{ t.series_won }}-{{ t.series - t.series_won }}{% if t.series_rate is not none %} ({{ t.series_rate|pct }}){% endif %}</td>
+    <td>{{ t.games_won }}-{{ t.games_lost }}</td>
+    <td data-v="{{ t.field_rate }}">{{ t.field_rate|pct }}</td></tr>{% endfor %}</table></div></div>
+{% if not r.fixed and r.n > 2 %}<div class="card"><h2>{{ _("How much the draw matters") }}</h2>
+  <p class="small muted">{{ _("Each team's title chance with its kindest and its hardest first opponent, worked out from the pairings' records in this run.") }}
+    {% if r.draw_spread is not none %}{{ _("Across the teams, weighted by how often each wins, the first opponent moves the title chance by <b>{x} points</b>.", x=(r.draw_spread * 100)|round|int)|safe }}{% endif %}</p>
+  <div class="scroll"><table class="tbl"><tr><th>{{ _("Team") }}</th><th>{{ _("Title chance, any draw") }}</th><th>{{ _("Kindest first opponent") }}</th><th>{{ _("Hardest first opponent") }}</th><th>{{ _("Difference") }}</th></tr>
+  {% for t in r.teams %}{% if t.best_first and t.worst_first %}<tr><td>{{ cell(loop.index0) }}</td><td data-v="{{ t.free_title }}">{{ t.free_title|pct }}</td>
+    <td data-v="{{ t.best_first.title }}"><span data-no-icons>{{ _("bye") if t.best_first.vs == 'bye' else t.best_first.vs }}</span>: {{ t.best_first.title|pct }}</td>
+    <td data-v="{{ t.worst_first.title }}"><span data-no-icons>{{ _("bye") if t.worst_first.vs == 'bye' else t.worst_first.vs }}</span>: {{ t.worst_first.title|pct }}</td>
+    <td data-v="{{ t.best_first.title - t.worst_first.title }}">{{ _("{x} points", x=((t.best_first.title - t.worst_first.title) * 100)|round|int) }}</td></tr>{% endif %}{% endfor %}</table></div></div>{% endif %}
+<div class="card"><h2>{{ _("Team against team") }}</h2>
+  {% if job is defined and job.id %}<p><a class="btn alt" href="/job/{{ job.id }}/topcut-matrix" target="_blank" rel="noopener">{{ _("Open the whole grid, large") }}</a></p>{% endif %}
+  <p class="small muted">{{ _("The % of series the row's team won against the column's, every bracket together. Hover a cell for the count; a pale cell has fewer than 5 series.") }}</p>
+  <div class="scroll"><table class="tbl" style="width:auto"><tr><th style="position:sticky; left:0; z-index:3; background:var(--paper)"></th>{% for b_ in range(r.n) %}<th style="font-weight:inherit; text-transform:none; vertical-align:bottom">{{ cell(b_) }}</th>{% endfor %}</tr>
+  {% for a_ in range(r.n) %}<tr><td style="white-space:nowrap; position:sticky; left:0; z-index:1; background:var(--paper)">{{ cell(a_) }}</td>
+    {% for b_ in range(r.n) %}{% set c = r.pairs[a_][b_] %}{% if not c or not c.met %}<td class="num muted">{{ '·' if a_ == b_ else '' }}</td>
+    {% else %}{% set v = c.won / c.met %}<td title="{{ L[a_] }} v {{ L[b_] }}: {{ _('{won} of {n} series', won=c.won, n=c.met) }}" style="text-align:center; background: {{ v|heat }}{% if c.met < 5 %}; opacity:.45{% endif %}">{{ (v * 100)|round|int }}%</td>{% endif %}{% endfor %}</tr>{% endfor %}
+  </table></div></div>
+{% for ev in r.brackets %}<details style="margin: 0 0 12px"><summary class="btn alt inline">{{ _("Bracket {n} in full", n=loop.index) }} · <span data-no-icons>{{ _("won by {team}", team=r.champions[loop.index0]) }}</span></summary>
+<div class="card">{% for rd in ev %}<h3>{{ rd.label|tour_round }}</h3><ul class="small" data-no-icons>
+  {% for m in rd.matches %}<li>{% if m.b is none %}{{ m.a_label }} · {{ _("bye") }}{% else %}{% set w = m.winner_label %}{% set l = m.b_label if m.winner == m.a else m.a_label %}{% set gw = m.games|select('equalto', m.winner)|list|length %}
+    <b>{{ w }}</b> &nbsp;<b>{{ gw }}-{{ m.games|length - gw }}</b>&nbsp; {{ l }}{% if m.note %} ({{ _("decided by a coin: the games could not be finished") }}){% endif %}{% endif %}</li>{% endfor %}</ul>{% endfor %}
+</div></details>{% endfor %}
+{% if E > r.brackets|length %}<p class="small muted">{{ _("The first {n} brackets are kept in full.", n=r.brackets|length) }}</p>{% endif %}

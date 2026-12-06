@@ -17,7 +17,7 @@
   <p>{{ r.species|six }}</p>
   <p class="small">{{ _("Against {field} · {format} · {n} different opposing sets from {t} teams", field=r.field_label, format=r.format_name, n=r.field_sets, t=r.teams) }}{% if r.picked %} · {{ r.picked }}{% endif %}</p>
   <p class="small muted">{{ _("<b>OHKO'd by</b>: the share of the field whose best move can knock this Pokémon out in one hit from full HP.")|safe }}<br>{{ _("<b>OHKOs</b>: the share its best move knocks out in one hit.")|safe }}<br>{{ _("<b>Moves first to OHKO</b>: the share it moves before and knocks out in one hit.")|safe }}<br>{{ _("<b>OHKO'd before it moves</b>: the share that moves first and knocks it out in one hit (lower is better). Moving first means under Trick Room for a Trick Room set.")|safe }}</p>
-  <p class="small muted">{{ _("Each opposing Pokémon is calculated with its spread from the bucket and its most used spreads on the ladder, and every number for it comes from the one that's worst for you: the hardest-hitting when you take a hit, the bulkiest when you attack. Its chance is a plain damage-calc roll chance (in 1/16 steps), and the counts above add those chances up over the field. On a team with two Mega Stones, each stone holder counts half its games as its Mega and half in its base forme, on your side and theirs.") }}</p>
+  <p class="small muted">{{ _("Each opposing Pokémon counts with the spread that's worst for you.") }} <a href="/docs#spreads">{{ _("How this works") }}</a></p>
   {% if r.field_spreads %}<details><summary class="small">{{ _("The spreads each opposing Pokémon is calculated with") }}</summary>
     <div class="scroll"><table class="tbl small">
       <tr><th>{{ _("Pokémon") }}</th><th>{{ _("From the bucket") }}</th><th>{{ _("Most used on the ladder") }}</th></tr>
@@ -31,7 +31,7 @@
 {% if old %}<div class="card"><p class="small">{{ _("This run was made by an older version of Tune spreads: run it again to see it with today's counts.") }}</p></div>{% endif %}
 {% for m in (r.mons if not old else []) %}{% set mi = loop.index0 %}
 <div class="card sp-mon" data-mon="{{ mi }}">
-  <h3>{{ m.species|dex('species') }}{% if m.item %} <span class="small muted">@ {{ m.item|dex('items') }}</span>{% endif %}</h3>
+  <h3>{{ m.species|dex('species') }}{% if m.item %} <span class="small muted">@ {{ m.item|dex('item') }}</span>{% endif %}</h3>
   {% if m.error %}<p class="small">{{ _("The calc couldn't run this Pokémon: {error}", error=m.error) }}</p>
   {% else %}
   {% set c = m.current.show %}
@@ -50,10 +50,10 @@
   <details{{ ' open' if name == 'improve' }}><summary class="small">{{ _("What \"{option}\" changes", option=NAMES[name]) }}</summary>
 
     <div class="small sp-changes">
-      {% if ch.safe %}<p>{{ _("<b>Now survives</b>:")|safe }}</p><ul>{% for x in ch.safe[:8] %}<li>{{ ours(x) }}{{ _("{species}'s {move}", species=x.who|dex('species'), move=x.move|dex('moves')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
-      {% if ch.ko_by %}<p>{{ _("<b>Now OHKO'd by</b>:")|safe }}</p><ul>{% for x in ch.ko_by[:8] %}<li>{{ ours(x) }}{{ _("{species}'s {move}", species=x.who|dex('species'), move=x.move|dex('moves')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
-      {% if ch.kos %}<p>{{ _("<b>Now OHKOs</b>:")|safe }}</p><ul>{% for x in ch.kos[:8] %}<li>{{ ours(x) }}{{ x.who|dex('species') }} {{ _("with {move}", move=x.move|dex('moves')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
-      {% if ch.no_ko %}<p>{{ _("<b>No longer OHKOs</b>:")|safe }}</p><ul>{% for x in ch.no_ko[:8] %}<li>{{ ours(x) }}{{ x.who|dex('species') }} {{ _("with {move}", move=x.move|dex('moves')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
+      {% if ch.safe %}<p>{{ _("<b>Now survives</b>:")|safe }}</p><ul>{% for x in ch.safe[:8] %}<li>{{ ours(x) }}{{ _("{species}'s {move}", species=x.who|dex('species'), move=x.move|dex('move')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
+      {% if ch.ko_by %}<p>{{ _("<b>Now OHKO'd by</b>:")|safe }}</p><ul>{% for x in ch.ko_by[:8] %}<li>{{ ours(x) }}{{ _("{species}'s {move}", species=x.who|dex('species'), move=x.move|dex('move')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
+      {% if ch.kos %}<p>{{ _("<b>Now OHKOs</b>:")|safe }}</p><ul>{% for x in ch.kos[:8] %}<li>{{ ours(x) }}{{ x.who|dex('species') }} {{ _("with {move}", move=x.move|dex('move')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
+      {% if ch.no_ko %}<p>{{ _("<b>No longer OHKOs</b>:")|safe }}</p><ul>{% for x in ch.no_ko[:8] %}<li>{{ ours(x) }}{{ x.who|dex('species') }} {{ _("with {move}", move=x.move|dex('move')) }} ({{ _("OHKO chance {a} → {b}", a=odds(x['from']), b=odds(x.to)) }})</li>{% endfor %}</ul>{% endif %}
       {% if ch.faster %}<p>{{ _("<b>Now moves before</b>:")|safe }}</p><ul>{% for x in ch.faster[:10] %}<li>{{ x.who|dex('species') }} ({{ x.spe }})</li>{% endfor %}</ul>{% endif %}
       {% if ch.slower %}<p>{{ _("<b>No longer moves before</b>:")|safe }}</p><ul>{% for x in ch.slower[:10] %}<li>{{ x.who|dex('species') }} ({{ x.spe }})</li>{% endfor %}</ul>{% endif %}
       {% if not (ch.safe or ch.ko_by or ch.kos or ch.no_ko or ch.faster or ch.slower) %}<p class="muted">{{ _("No single matchup moves much: small gains spread over the field.") }}</p>{% endif %}

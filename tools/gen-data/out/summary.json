@@ -11,12 +11,12 @@
 	],
 	"banlist": [],
 	"counts": {
-		"species": 390,
-		"megaForms": 82,
-		"moves": 533,
-		"abilities": 223,
-		"items": 166,
+		"species": 422,
+		"megaForms": 88,
+		"moves": 521,
+		"abilities": 233,
+		"items": 178,
 		"types": 19
 	},
-	"generatedAt": "2026-10-09T20:50:28.745Z"
+	"generatedAt": "2026-12-02T08:06:27.800Z"
 }

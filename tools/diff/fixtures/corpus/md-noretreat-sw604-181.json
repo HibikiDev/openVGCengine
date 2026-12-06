@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,22434,588,47649,38170",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "kecleon",
+			"item": "wiseglasses",
+			"ability": "marvelscale",
+			"moves": [
+				"tailslap",
+				"axekick",
+				"aurasphere",
+				"spiritshackle"
+			],
+			"nature": "timid",
+			"evs": {
+				"hp": 32,
+				"atk": 7,
+				"def": 21,
+				"spa": 8,
+				"spd": 13,
+				"spe": 31
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "heatran",
+			"item": "choicescarf",
+			"ability": "electromorphosis",
+			"moves": [
+				"endure",
+				"recycle",
+				"healbell",
+				"lowsweep"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 31,
+				"def": 28,
+				"spa": 27,
+				"spd": 0,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "tatsugiristretchy",
+			"item": "chartiberry",
+			"ability": "moody",
+			"moves": [
+				"substitute",
+				"armorcannon",
+				"freezedry",
+				"phantomforce"
+			],
+			"nature": "adamant",
+			"evs": {
+				"hp": 32,
+				"atk": 6,
+				"def": 9,
+				"spa": 32,
+				"spd": 9,
+				"spe": 11
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiri",
+			"item": "chartiberry",
+			"ability": "steelyspirit",
+			"moves": [
+				"bodypress",
+				"stompingtantrum",
+				"allyswitch",
+				"closecombat"
+			],
+			"nature": "lax",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 28,
+				"spa": 12,
+				"spd": 27,
+				"spe": 18
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "cobalion",
+			"item": "ironball",
+			"ability": "whitesmoke",
+			"moves": [
+				"firstimpression",
+				"recycle",
+				"block",
+				"mirrorcoat"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 32,
+				"atk": 1,
+				"def": 3,
+				"spa": 12,
+				"spd": 26,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "zangoose",
+			"item": "wiseglasses",
+			"ability": "hypercutter",
+			"moves": [
+				"noretreat",
+				"tailwind",
+				"lockon",
+				"grassyglide"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 20,
+				"def": 27,
+				"spa": 27,
+				"spd": 18,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "zangoose",
+			"item": "colburberry",
+			"ability": "shellarmor",
+			"moves": [
+				"shellsmash",
+				"flamecharge",
+				"volttackle",
+				"triplearrows"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 4,
+				"def": 28,
+				"spa": 7,
+				"spd": 25,
+				"spe": 11
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "dondozo",
+			"item": "blackglasses",
+			"ability": "static",
+			"moves": [
+				"quash",
+				"roar",
+				"powertrick",
+				"tackle"
+			],
+			"nature": "adamant",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 2,
+				"spa": 25,
+				"spd": 30,
+				"spe": 11
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 2 1, move 2",
+			"p2": "move 3 1, move 1"
+		},
+		{
+			"p1": "move 4 1, move 2",
+			"p2": "move 3 -2, move 4 1"
+		},
+		{
+			"p1": "move 2 -2, switch 4",
+			"p2": "move 3 2, move 3 -1"
+		},
+		{
+			"p1": "move 3 -2, move 1 -1",
+			"p2": "move 2, move 3 2"
+		},
+		{
+			"p1": "move 1 1, move 4 1",
+			"p2": "move 3 2, move 1"
+		},
+		{
+			"p1": "move 2 -2, move 4 1",
+			"p2": "move 3 -2, move 4 -1"
+		}
+	]
+}

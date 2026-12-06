@@ -7,6 +7,6 @@
     · <b>{{ _("both adapt") }}</b> {{ b.equilibrium.value|pct }}{% if b.vs_human %} · <b>{{ _("vs a human") }}</b> {{ b.vs_human[rec.row]|pct }}
     <span class="muted">{{ _("(their model covers {pct})", pct=b.human_coverage|pct) }}</span>{% endif %}
     {% if searched %}<span class="muted">· {{ _("every cell searched: {n} games, up to {m} where it decides the answer", n=searched.stage1, m=searched.stage2) }}</span>
-    {% else %}<span class="muted">· {{ _("±{n} points a cell · games without search: a first look", n=(b.se * 100)|round(0)|int) }}</span>{% endif %}</p>
+    {% else %}<span class="muted">· {{ _("±{n} points a cell · games without search", n=(b.se * 100)|round(0)|int) }}</span>{% endif %}</p>
 </div>
 {% endmacro %}

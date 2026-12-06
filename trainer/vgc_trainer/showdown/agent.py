@@ -37,7 +37,8 @@ def perish_doomed(mon_ids: torch.Tensor, feats: torch.Tensor) -> torch.Tensor:
     return active & (feats[:, :6, M_PERISH] > 0.01) & ~free & foe_tag[:, None]
 
 
-def sheet_tokens(sheet: list[dict], fmt: str | None = None, as_opponent: bool = False) -> np.ndarray:
+def sheet_tokens(sheet: list[dict], fmt: str | None = None, as_opponent: bool = False, closed: bool = False) -> np.ndarray:
+
 
 
 
@@ -49,7 +50,10 @@ def sheet_tokens(sheet: list[dict], fmt: str | None = None, as_opponent: bool = 
     padded = (list(sheet) * ve.ROSTER_SIZE)[: ve.ROSTER_SIZE]
     tid = pool.register_team(padded) if fmt is None else pool.register_team(padded, fmt)
     from ..env import SHEETS_OPEN
-    pool.sheet_ids(tid, out, as_opponent, *((True,) if SHEETS_OPEN.get() and fmt is not None else ()))
+    if closed and as_opponent and hasattr(ve.BattlePool, "set_closed_sheets"):
+        pool.sheet_ids(tid, out, True, False, True)
+    else:
+        pool.sheet_ids(tid, out, as_opponent, *((True,) if SHEETS_OPEN.get() and fmt is not None else ()))
     out[n:] = 0
     return out
 
@@ -122,6 +126,9 @@ class Agent:
         self.gen.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
         self.policy = self.preview = None
+
+
+        self.bring_value = self.value_bring = None
         self.last_explain: dict | None = None
         if checkpoint != "random":
             ck = torch.load(checkpoint, map_location=self.dev)
@@ -133,6 +140,41 @@ class Agent:
             if ck.get("preview"):
                 self.preview = PreviewNet().to(self.dev).eval()
                 load_weights(self.preview, ck["preview"])
+            from ..bring_value import load_bring_value
+            self.bring_value = load_bring_value(ck, self.dev)
+
+    def use_value_brings(self, temp: float) -> bool:
+
+
+        if self.bring_value is None:
+            return False
+        self.value_bring = (self.bring_value, float(temp))
+        return True
+
+    def _bring_by_value(self, x: np.ndarray, force_lead, avoid_set: list[set]) -> list[int]:
+
+
+
+
+        from ..bring_value import OUTCOME_SEQ, outcome_mask, value_draw, value_probs
+        net, temp = self.value_bring
+        mask = outcome_mask(6, force_lead, [sorted(s) for s in avoid_set] if force_lead is None else None)
+        xt = torch.from_numpy(x).to(self.dev)
+        four, logits = value_draw(net, xt, temp, self.gen, allowed=torch.from_numpy(mask)[None].to(self.dev))
+        bring = [int(v) for v in four[0]]
+        if force_lead is not None:
+            bring[:2] = [int(force_lead[0]), int(force_lead[1])]
+        p = value_probs(logits.float().cpu(), temp)[0].numpy()
+        share: dict[tuple, float] = {}
+        for o, seq in enumerate(OUTCOME_SEQ):
+            k = tuple(sorted(int(v) for v in seq[:2]))
+            share[k] = share.get(k, 0.0) + float(p[o])
+        top = sorted(share, key=lambda k: -share[k])[:3]
+        self.last_alt = False
+        self.last_preview = {"lead_p": round(share[tuple(sorted(bring[:2]))], 3), "top_p": round(share[top[0]], 3),
+                             "changed": bool(avoid_set or force_lead is not None), "by_human_head": False, "picker": "value",
+                             "top_pairs": [[list(k), round(share[k], 3)] for k in top]}
+        return bring
 
     def load_preview_head(self, path: str) -> torch.nn.Module:
 
@@ -162,7 +204,12 @@ class Agent:
 
 
         closed = fmt is not None if closed is None else closed
-        x = np.concatenate([sheet_tokens(my_sheet, fmt), sheet_tokens(foe_sheet, fmt, as_opponent=closed)])[None]
+        x = np.concatenate([sheet_tokens(my_sheet, fmt), sheet_tokens(foe_sheet, fmt, as_opponent=closed, closed=closed)])[None]
+        if self.value_bring is not None and n == 6:
+
+            avoid = [set(v) for v in (avoid_leads or [])] + ([set(avoid_lead)] if avoid_lead else [])
+            ok_force = force_lead is not None and len(set(force_lead)) == 2 and set(force_lead) <= set(range(6))
+            return self._bring_by_value(x, force_lead if ok_force else None, [s for s in avoid if len(s) == 2 and s <= set(range(6))])
         lead, back, _ = self.preview(torch.from_numpy(x).to(self.dev))
         if n < 6:
             lead[:, n:] = float("-inf")

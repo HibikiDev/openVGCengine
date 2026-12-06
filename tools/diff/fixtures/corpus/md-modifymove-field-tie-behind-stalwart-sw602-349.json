@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,1437,104,58992,6027",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "greninjabond",
+			"item": "adrenalineorb",
+			"ability": "furcoat",
+			"moves": [
+				"dig",
+				"wonderroom",
+				"pound",
+				"afteryou"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 6,
+				"def": 5,
+				"spa": 8,
+				"spd": 12,
+				"spe": 19
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "flamigo",
+			"item": "mysticwater",
+			"ability": "solidrock",
+			"moves": [
+				"accelerock",
+				"pounce",
+				"solarbeam",
+				"frenzyplant"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 25,
+				"spa": 30,
+				"spd": 23,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "virizion",
+			"item": "occaberry",
+			"ability": "overgrow",
+			"moves": [
+				"bounce",
+				"lastresort",
+				"tripleaxel",
+				"waterpulse"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 3,
+				"spa": 2,
+				"spd": 22,
+				"spe": 10
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon3",
+			"species": "seviper",
+			"item": "ironball",
+			"ability": "soundproof",
+			"moves": [
+				"memento",
+				"hydrocannon",
+				"recover",
+				"electroshot"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 31,
+				"def": 11,
+				"spa": 0,
+				"spd": 31,
+				"spe": 9
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "regice",
+			"item": "psychicseed",
+			"ability": "stalwart",
+			"moves": [
+				"gravity",
+				"perishsong",
+				"drainingkiss",
+				"switcheroo"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 32,
+				"atk": 24,
+				"def": 30,
+				"spa": 27,
+				"spd": 17,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "latios",
+			"item": "passhoberry",
+			"ability": "steadfast",
+			"moves": [
+				"powertrip",
+				"hurricane",
+				"rockwrecker",
+				"cottonguard"
+			],
+			"nature": "relaxed",
+			"evs": {
+				"hp": 32,
+				"atk": 3,
+				"def": 14,
+				"spa": 20,
+				"spd": 10,
+				"spe": 4
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "latias",
+			"item": "blackglasses",
+			"ability": "angerpoint",
+			"moves": [
+				"protect",
+				"aquastep",
+				"bellydrum",
+				"hex"
+			],
+			"nature": "relaxed",
+			"evs": {
+				"hp": 32,
+				"atk": 19,
+				"def": 24,
+				"spa": 14,
+				"spd": 1,
+				"spe": 3
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "greninja",
+			"item": "chartiberry",
+			"ability": "hypercutter",
+			"moves": [
+				"noretreat",
+				"seismictoss",
+				"peck",
+				"ancientpower"
+			],
+			"nature": "quiet",
+			"evs": {
+				"hp": 32,
+				"atk": 15,
+				"def": 8,
+				"spa": 25,
+				"spd": 21,
+				"spe": 28
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 4 2, move 3 1",
+			"p2": "move 1, move 1 2"
+		},
+		{
+			"p1": "move 2, move 1",
+			"p2": "move 3 1, move 2 -1"
+		},
+		{
+			"p1": "move 3 1, move 3 1",
+			"p2": "move 1, move 3 -1"
+		},
+		{
+			"p1": "move 4 2, move 1",
+			"p2": "move 3 1, move 1"
+		},
+		{
+			"p1": "move 3 1, move 2 -1",
+			"p2": "move 4 1, move 3 2"
+		},
+		{
+			"p1": "move 3 2, move 3 1",
+			"p2": "move 4 1, move 1"
+		}
+	]
+}

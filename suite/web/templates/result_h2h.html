@@ -18,10 +18,10 @@
   {% set named = r.ids.a != "Team A" or r.ids.b != "Team B" %}
   <p class="six"><b>{{ NA }}</b> <span style="display:inline-block; vertical-align:top">{{ r.species.a|six }}</span><br><b>{{ NB }}</b> <span style="display:inline-block; vertical-align:top">{{ r.species.b|six }}</span></p>
   <p class="muted small">{{ _("model {model}", model=r.model) }} · {{ _("{n} self-play games, {turns} turns on average", n=r.games, turns=r.turns) }}{% if r.deep %} · {{ _("<b>Search Mode</b>: both sides searched")|safe }}{% endif %}{% if r.bring_temp != 1 %} · {{ _("team preview varied") }}{% endif %} · <a href="/h2h">{{ _("another matchup") }}</a></p>
-  {% if not r.deep %}<p class="small" style="color:#b5483a">{{ _("<b>No-Search Mode</b>: a rough screen - re-run with Search Mode before relying on it.")|safe }}</p>{% endif %}
-  {% if r.brings_from == 'matrix' %}<p class="small muted">{{ _("<b>Both sides bring well:</b> the searched bring matrix below was played first, and each game's fours are drawn from its both-adapt mix - so the score, leads and turn-1 plans describe the matchup with both sides picking their brings well. What their usual bring does is in the matrix (<b>vs {b}'s likely</b>).", b=NB|e)|safe }}</p>{% endif %}
+  {% if not r.deep %}<p class="small muted">{{ _("<b>Fast Mode</b>: games without search, each side bringing as the bot would. Good for a first read and for which fours matter; for a number you will rely on, run it in Search Mode.")|safe }}</p>{% endif %}
+  {% if r.brings_from == 'matrix' %}<p class="small muted">{{ _("<b>Both sides bring well:</b> each game's fours come from the searched bring matrix below, so the score, leads and turn-1 plans describe the matchup with both sides picking their brings well.")|safe }}</p>{% endif %}
   <div class="stats">
-    <div><div class="big">{{ o.score|pct }}</div><div class="small muted">{{ _("{name}'s score (95%: {lo}–{hi})", name=NA, lo=o.ci[0]|pct, hi=o.ci[1]|pct) }}</div></div>
+    <div><div class="big">{{ o.score|pct }}</div><div class="small muted">{% if not r.deep and r.matrix %}{{ _("{name}'s score, the bot's own brings (95%: {lo}–{hi})", name=NA, lo=o.ci[0]|pct, hi=o.ci[1]|pct) }}{% else %}{{ _("{name}'s score (95%: {lo}–{hi})", name=NA, lo=o.ci[0]|pct, hi=o.ci[1]|pct) }}{% endif %}</div></div>
     <div><div class="big" style="font-size:2rem">{{ "%+d"|format(o.elo|int) }}</div><div class="small muted">{{ _("Elo, {a} over {b}", a=NA, b=NB) }}</div></div>
     {% if r.matrix and r.matrix.equilibrium %}<div><div class="big" style="font-size:2rem">{{ r.matrix.equilibrium.value|pct }}</div><div class="small muted">{{ _("{name} when both adapt their brings", name=NA) }} {% if r.matrix.searched %}<span class="tag" title="{{ _("Every cell played with search") }}">{{ _("searched") }}</span>{% else %}<span class="tag mx-alt" title="{{ _("Fast estimate from games the model plays without search (also in Search Mode)") }}">{{ _("fast read") }}</span>{% endif %}</div></div>{% endif %}
   </div>
@@ -45,13 +45,13 @@
     {% for x in L.top %}<tr><td>{{ x.side }}</td><td class="small">{{ x.mon|dex('species') }}</td><td class="small">{{ x.move|dex('move') }}</td><td class="small">{{ x.event|luck_event }}</td>
       <td class="num {{ 'hirec' if x.per_game > 0 else 'lowrec' }}">{{ pts(x.per_game) }}</td></tr>{% endfor %}
   </table></div>
-  <details class="howto small"><summary>{{ _("How luck is measured") }}</summary><p>{{ _("{n} games without search (even in a searched run), each chance roll replayed both ways - the chance event and the usual outcome; the gap in the model's win estimate times the event's chance is its worth per game.", n=L.games)|safe }}<br>{{ _("<b>Creates</b> / <b>carries</b>: a side's own rolls that help / hurt it. Guaranteed effects don't count; damage rolls are two-sided.")|safe }}</p></details>
+  <details class="howto small"><summary>{{ _("How luck is measured") }}</summary><p>{{ _("<b>Creates</b> / <b>carries</b>: a side's own rolls that help / hurt it. Guaranteed effects don't count; damage rolls are two-sided.")|safe }}<br>{{ _("Measured in {n} games without search, also in a searched run.", n=L.games) }} <a href="/docs#luck">{{ _("details") }}</a></p></details>
 </div>
 {% elif r.luck_error %}<div class="note">{{ _("The luck card failed: {error}", error=r.luck_error) }}</div>{% endif %}
 {% if r.bo3 %}{% set S = r.bo3 %}
 <div class="card flat">
   <h3>{{ _("Best-of-three") }}</h3>
-  {% if not S.series %}<div class="note">{{ _("No complete series in this run (a bug before 10-29 stopped every series at game 1) - run it again.") }}</div>{% else %}
+  {% if not S.series %}<div class="note">{{ _("No complete series in this run - run it again.") }}</div>{% else %}
   <div class="stats">
     <div><div class="big">{{ S.score|pct }}</div><div class="small muted">{{ _("{name}'s series win rate ({n} series; 95%: {lo}–{hi})", name=NA, n=S.series, lo=S.ci[0]|pct, hi=S.ci[1]|pct) }}</div></div>
     <div><div class="big" style="font-size:2rem">{{ S.to_g3|pct }}</div><div class="small muted">{{ _("of series go to game 3") }}</div></div>
@@ -61,7 +61,7 @@
     <td class="small">{% for x in g.a %}<div>{{ x.name.split(' + ')|names(' + ') }} <span class="muted">{{ x.share|pct }} · {{ x.score|pct }}</span></div>{% endfor %}</td>
     <td class="small">{% for x in g.b %}<div>{{ x.name.split(' + ')|names(' + ') }} <span class="muted">{{ x.share|pct }} · {{ x.score|pct }}</span></div>{% endfor %}</td></tr>{% endfor %}</table></div>
   <p class="small">{% for side, lab in (("a", NA), ("b", NB)) %}{% set c = S.changes[side] %}{{ _("<b>{side}</b> changed its lead in {pct} of later games (its own score {changed} after changing, {kept} after keeping).", side=lab|e, pct=c.changed|pct, changed=c.score_changed|pct, kept=c.score_kept|pct)|safe }}{{ " " if loop.first }}{% endfor %}</p>
-  <p class="small muted">{% if r.brings_from == 'matrix' %}{{ _("Lead changes follow the bot's rule: switch after a bad game, keep after a convincing win. The four comes from the searched bring matrix: a kept lead with its best backs there, a switch to the four that does best against the other side's mix.") }}{% else %}{{ _("Lead changes follow the bot's rule: switch after a bad game, keep after a convincing win.") }}{% endif %}</p>
+  <p class="small muted">{% if r.brings_from == 'matrix' %}{{ _("Lead changes follow the bot's rule: switch after a bad game, keep after a convincing win.") }} {{ _("The four comes from the searched bring matrix.") }} <a href="/docs#h2h">{{ _("details") }}</a>{% else %}{{ _("Lead changes follow the bot's rule: switch after a bad game, keep after a convincing win.") }}{% endif %}</p>
 </div>
 {% endif %}
 <div class="grid2">
@@ -92,11 +92,11 @@
 <div class="card flat">
   {% if mx.searched %}
   <h3>{{ _("Bring against bring") }} <span class="tag" title="{{ _("Every cell played with search") }}">{{ _("searched") }}</span></h3>
-  <p class="small muted">{{ _("Every pairing played with search: {n} games each, and the cells the answer rests on up to {m} (±{se}% at worst). Cells are {a}'s score; <span class=\"tag mx-alt\">screened</span>: found by trying all fours without search, which only picks the fours to look at.", a=NA|e, n=mx.searched.stage1, m=mx.searched.stage2, se=(mx.matrix_se * 100)|round|int)|safe }}</p>
+  {% if mx.option_source == "value" %}<p class="small muted">{{ _("Every pairing played with search: {n} games each, and the cells the answer rests on up to {m} (±{se}% at worst). Cells are {a}'s score. Each side's fours are its likeliest brings and its best answers to the other side's likeliest.", a=NA|e, n=mx.searched.stage1, m=mx.searched.stage2, se=(mx.matrix_se * 100)|round|int)|safe }}</p>{% else %}<p class="small muted">{{ _("Every pairing played with search: {n} games each, and the cells the answer rests on up to {m} (±{se}% at worst). Cells are {a}'s score; <span class=\"tag mx-alt\">screened</span>: found by trying all fours without search, which only picks the fours to look at.", a=NA|e, n=mx.searched.stage1, m=mx.searched.stage2, se=(mx.matrix_se * 100)|round|int)|safe }}</p>{% endif %}
   {% else %}
   <h3>{{ _("Bring against bring") }} <span class="tag mx-alt" title="{{ _("Fast estimate from games the model plays without search") }}">{{ _("fast read") }}</span></h3>
-  <p class="small muted">{{ _("Games without search: a first look at which fours matter, not a result.") }}</p>
-  <p class="small muted">{{ _("The model's top {k} brings for each side, every pairing played out ({n} games each, ±{se}% at worst). Cells are {a}'s score; <span class=\"tag mx-alt\">screened</span>: found by trying all fours.", a=NA|e, k=mx.k, n=mx.games_per_cell, se=(mx.matrix_se * 100)|round|int)|safe }}</p>
+  <p class="small muted">{% if mx.option_source == "value" %}{{ _("Games without search: the fast read of which fours to bring. For one pairing's firmer number, run it in Search Mode.") }}{% else %}{{ _("Games without search: a first look at which fours matter, not a result.") }}{% endif %}</p>
+  {% if mx.option_source == "value" %}<p class="small muted">{{ _("Each side's likeliest brings and its best answers to the other side's likeliest, every pairing played out ({n} games each, ±{se}% at worst). Cells are {a}'s score.", a=NA|e, k=mx.k, n=mx.games_per_cell, se=(mx.matrix_se * 100)|round|int)|safe }}</p>{% else %}<p class="small muted">{{ _("The model's top {k} brings for each side, every pairing played out ({n} games each, ±{se}% at worst). Cells are {a}'s score; <span class=\"tag mx-alt\">screened</span>: found by trying all fours.", a=NA|e, k=mx.k, n=mx.games_per_cell, se=(mx.matrix_se * 100)|round|int)|safe }}</p>{% endif %}
   {% endif %}
 
 

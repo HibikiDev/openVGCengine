@@ -182,7 +182,8 @@ WAIT: dict[str, str] = {}
 FAST_FACTOR = 80
 LIMITS = {"search_games": 128, "search_total": 4096, "brings_games": 512, "preview_games": 256, "preview_k": 8,"validate_games": 20000, "sixth_games": 10000, "sixth_candidates": 16, "sixth_field_top": 12, "sixth_robust_top": 8, "h2h_games": 20000, "h2h_deep_games": 4000, "h2h_examples": 5, "turn1_n": 24, "t1sheet_n": 64, "playout_games": 10, "playout_series": 5,
           "tour_players": 4096, "tour_search_players": 2048,
-          "tour_events": 50, "tour_search_events": 10}
+          "tour_events": 50, "tour_search_events": 10,
+          "topcut_teams": 64, "topcut_events": 1000, "topcut_search_events": 256}
 
 
 
@@ -279,7 +280,7 @@ class Jobs:
         favs = favorites()
         if fav_only or every:
             n = 1000
-        out, seen = [], set()
+        out, seen, ids = [], set(), set()
         live = [j for j in self.jobs.values() if j["tool"] == tool]
         for f in sorted(JOB_DIR.glob("*.json"), reverse=True):
             if len(out) >= n or len(seen) > 400:
@@ -300,9 +301,12 @@ class Jobs:
 
             model = j.get("model") if PRIVATE else None
             key = j["id"] if (fav_only or every) else json.dumps({"params": j.get("params") or {}, "model": model}, sort_keys=True)
-            if key in seen:
+
+
+            if key in seen or j["id"] in ids:
                 continue
             seen.add(key)
+            ids.add(j["id"])
             teams = run_teams(tool, j.get("params") or {})
             if j.get("status") == "error" and any(not t["species"] for t in teams):
                 continue
@@ -317,7 +321,7 @@ class Jobs:
 
 
                 mode = _i18n.t("Search Mode") if srch.get("deep") else \
-                    _i18n.t("Search Mode {n} a team", n=srch['games_per_team']) if srch else _i18n.t("No-Search Mode")
+                    _i18n.t("Search Mode {n} a team", n=srch['games_per_team']) if srch else _i18n.t("Fast Mode")
                 if res.get("sweep"):
                     best = (res.get("rows") or [{}])[0]
                     summary = f"{fld} · {mode} · " + _i18n.t("{kind}: best {label} {pct}", kind=_i18n.t("slot") if res.get('slot') else _i18n.t("sixth"),
@@ -342,6 +346,20 @@ class Jobs:
             self._agents = {key: load_agent(ckpt, self.device)}
         return self._agents[key]
 
+    def _release_idle(self) -> None:
+
+
+
+        if not self.q.empty():
+            return
+        try:
+            from vgc_trainer import gpu_lock
+            from vgc_trainer.amp import free_memory
+            with gpu_lock.section():
+                free_memory()
+        except Exception:
+            pass
+
     def _work(self) -> None:
         while True:
             jid = self.q.get()
@@ -349,6 +367,7 @@ class Jobs:
             if job.get("cancel"):
                 job.update(status="error", error="Cancelled before it started.", finished=time.time())
                 (JOB_DIR / f"{jid}.json").write_text(json.dumps(job, indent=1, default=str), encoding="utf8")
+                self._release_idle()
                 continue
             while suite_lock.state() is not None:
                 job["status"] = "queued"
@@ -407,16 +426,7 @@ class Jobs:
                     CALC_ON.reset(calc_token)
             job["finished"] = time.time()
             (JOB_DIR / f"{jid}.json").write_text(json.dumps(job, indent=1, default=str), encoding="utf8")
-            if self.q.empty():
-
-
-                try:
-                    from vgc_trainer import gpu_lock
-                    from vgc_trainer.amp import free_memory
-                    with gpu_lock.section():
-                        free_memory()
-                except Exception:
-                    pass
+            self._release_idle()
 
 
 
@@ -574,7 +584,9 @@ class Jobs:
         a, b = _read(_team_src(src["params"]["mine"]), fmt, "Your team"), _read(_team_src(src["params"]["theirs"]), fmt, "Their team")
         oa, ai = _turn1_bring(params, "a", r["my_options"], a)
         ob, bi = _turn1_bring(params, "b", r["their_options"], b)
-        rep = turn1_lab(a, b, oa["bring"], ob["bring"], newest_checkpoint(), n=_int(params, "n", 12, LIMITS["turn1_n"]),
+
+
+        rep = turn1_lab(a, b, oa["bring"], ob["bring"], (dev_model_path() or newest_checkpoint()), n=_int(params, "n", 12, LIMITS["turn1_n"]),
                         device=self.device, full=params.get("full") == "1", fmt=fmt, progress=self._progress)
         if "error" in rep:
             return rep
@@ -637,7 +649,7 @@ class Jobs:
             raise BadInput(_i18n.t("At most {max_teams} teams (this field has {n}).", max_teams=buckets.FIELD_MAX, n=len(fld)))
         n = _int(params, "series", 2, 3)
         deep = _searched(params, legacy=False if params.get("raw") == "1" else None)
-        ckpt, mine = newest_checkpoint(), _ready(team, fmt)
+        ckpt, mine = (dev_model_path() or newest_checkpoint()), _ready(team, fmt)
         games, teams = [], []
         total = len(fld) * n
         for k, (label, sets) in enumerate(fld):
@@ -720,7 +732,7 @@ class Jobs:
             weights.append(w)
         if not teams:
             raise BadInput(_i18n.t("No team of this bucket can be played."))
-        ckpt = newest_checkpoint()
+        ckpt = (dev_model_path() or newest_checkpoint())
         where = {"label": "", "k": 0, "total": 1, "e": 0}
 
         def round_prog(label, k, total):
@@ -768,6 +780,63 @@ class Jobs:
         rep["event_list"] = event_list
         rep.update(labels=labels, species=[[s["species"] for s in x] for x in teams], skipped=skipped, bucket=name, seed=seed,
                    mode="search" if deep else "quick", model=ckpt.name, games=runner.games, format=fmt, format_name=get_format(fmt).short)
+        return rep
+
+    def _run_topcut(self, params: dict) -> dict:
+
+
+
+        import torch
+        from vgc_suite.core import buckets, topcut
+        from vgc_suite.core.models import newest_checkpoint
+        from vgc_suite.core.teams import legal
+        from vgc_suite.core.tournament import SelfPlayRunner
+        from vgc_suite.core.validator import _ready
+        from vgc_suite.formats import engine, get as get_format
+        name = params.get("bucket", "")
+        if name not in buckets.names():
+            raise BadInput(_i18n.t("unknown field"))
+        fmt = buckets.format_of(name)
+        deep = _searched(params)
+        events = _int(params, "events", 64, LIMITS["topcut_search_events" if deep else "topcut_events"])
+        seed = _int(params, "seed", int(time.time()) % 100000, 10**9)
+        fixed = params.get("fixed") == "1"
+        labels, teams, skipped, ranks = [], [], [], []
+        for k, (label, sets, _w) in enumerate(buckets.teams(name)):
+            try:
+                legal(sets, fmt)
+                teams.append(_ready(sets, fmt))
+            except ValueError as e:
+                skipped.append(f"{label}: {e}")
+                continue
+            labels.append(label)
+
+
+            v = str(params.get(f"rank_{k}", "")).strip()
+            ranks.append((int(v) if v.isdigit() and int(v) > 0 else k + 1, k))
+        if fixed:
+            order = sorted(range(len(teams)), key=lambda i: ranks[i])
+            teams, labels = [teams[i] for i in order], [labels[i] for i in order]
+        if len(teams) < 2:
+            raise BadInput(_i18n.t("A top cut needs at least 2 teams that can be played."))
+        if len(teams) > LIMITS["topcut_teams"]:
+            raise BadInput(_i18n.t("A top cut holds up to {n} teams; this bucket has {m}.", n=LIMITS["topcut_teams"], m=len(teams)))
+        ckpt = (dev_model_path() or newest_checkpoint())
+        where = {"k": 0, "total": 1}
+
+        def round_prog(_label, k, total):
+            where.update(k=k, total=total)
+
+        def series_prog(label, done, m, _elapsed):
+            self._progress(_i18n.t("{round} ({k} of {n}) · series decided: {done} of {m}", round=_tour_round(label), k=where["k"],
+                                   n=where["total"], done=done, m=m), where["k"] - 1 + done / max(m, 1), where["total"], "rounds")
+        runner = SelfPlayRunner(teams, ckpt, torch.device(self.device), seed=seed, fmt=engine(fmt), progress=series_prog, deep=deep)
+        raw = topcut.run_events(len(teams), events, runner, seed=seed, fixed=fixed, progress=round_prog)
+        rep = topcut.report(raw, labels, seed=seed)
+        rep.update(species=[[s["species"] for s in teams[t]] for t in rep["order"]], skipped=skipped, bucket=name, seed=seed,
+                   mode="search" if deep else "quick", model=ckpt.name, games=runner.games, format=fmt, format_name=get_format(fmt).short)
+        if fixed:
+            rep["seeds"] = [t + 1 for t in rep["order"]]
         return rep
 
     def _run_spreads(self, params: dict) -> dict:
@@ -822,7 +891,7 @@ class Jobs:
             bo3 = params.get("bo3") == "1"
             deep = _searched(params, legacy=False if params.get("raw") == "1" else None)
             n = _int(params, "n", 2 if bo3 else 4, LIMITS["playout_series" if bo3 else "playout_games"])
-            games = play_examples(a, b, newest_checkpoint(), n, deep=deep, device=self.device, seed=int(time.time()) % 100000, bo3=bo3,
+            games = play_examples(a, b, (dev_model_path() or newest_checkpoint()), n, deep=deep, device=self.device, seed=int(time.time()) % 100000, bo3=bo3,
                                   progress=self._progress, fmt=fmt)
             if games and all("error" in g for g in games):
                 return {"error": games[0]["error"]}
@@ -847,7 +916,7 @@ class Jobs:
         fb = _forced_turn1(params, "b", names_b, ob["bring"], [names_a[i] for i in oa["bring"][:2]])
         fa = _with_turn2(params, "a", names_a, oa["bring"], fa)
         fb = _with_turn2(params, "b", names_b, ob["bring"], fb)
-        rep = turn1_lab(a, b, oa["bring"], ob["bring"], newest_checkpoint(), n=_int(params, "n", 8, LIMITS["turn1_n"]),
+        rep = turn1_lab(a, b, oa["bring"], ob["bring"], (dev_model_path() or newest_checkpoint()), n=_int(params, "n", 8, LIMITS["turn1_n"]),
                         device=self.device, full=params.get("full") == "1", force_a=fa, force_b=fb,
                         policy_a=params.get("pa") == "1", policy_b=params.get("pb") == "1", fmt=fmt, progress=self._progress)
         if "error" in rep:
@@ -916,12 +985,21 @@ class Jobs:
         slot_lab = params.get("lab") == "slot"
 
 
-        deep = searched and not slot_lab and len(team) == 6 and not (params.get("replace") or "").strip()
+        full_six = not slot_lab and len(team) == 6 and not (params.get("replace") or "").strip()
+
+
+
+        mixed = fast and not legacy and str(self.device) != "cpu" and full_six
+        if mixed:
+            searched, fast = True, False
+        deep = searched and not mixed and full_six
         search_games = per_team if searched else 0
 
         quick_games = _int(params, "games", 4000, LIMITS["validate_games"]) if legacy else \
             FAST_FACTOR * min(per_team * len(fld), LIMITS["search_total"])
-        with_brings = legacy and params.get("brings") == "1"
+
+
+        with_brings = (legacy and params.get("brings") == "1") or mixed
         if len(team) == 5 and not slot_lab and not legacy:
             raise BadInput(_i18n.t("Five Pokémon: find the sixth under Team Lab → Change a slot."))
         if slot_lab and len(team) == 6 and not (params.get("replace") or "").strip():
@@ -931,6 +1009,8 @@ class Jobs:
             legal_notes.append(picked)
         if len(fld) > buckets.FIELD_MAX:
             raise BadInput(_i18n.t("Team Lab plays at most {max_teams} teams, and this field has {n}: pick a bucket (the Buckets page makes one).", max_teams=buckets.FIELD_MAX, n=len(fld)))
+        if mixed:
+            search_games = min(search_games, max(8, LIMITS["search_total"] // len(fld) // 2 * 2))
         if search_games * len(fld) > LIMITS["search_total"] and not deep:
             raise BadInput(_i18n.t("Search Mode plays at most {search_total} games at once: {search_games} a team x {n} teams is {value} - use {value2} or fewer a team.", search_total=LIMITS['search_total'], search_games=search_games, n=len(fld), value=search_games * len(fld), value2=LIMITS['search_total'] // len(fld)))
         if closed:
@@ -964,7 +1044,7 @@ class Jobs:
             t, fld, ckpt, games=quick_games, dev=torch.device(self.device), team_id=tid,
             weights=weights, field_name=f"bucket {field[7:]}" if field.startswith("bucket:") else "Current Metagame" if field == "meta" else None,
             brings_agent=self._agent()[0] if with_brings else None,
-            brings_games=_int(params, "brings_games", 256, LIMITS["brings_games"]), progress=tag(who), search_games=search_games, fmt=efmt)
+            brings_games=_int(params, "brings_games", 256 if legacy else 96, LIMITS["brings_games"]), progress=tag(who), search_games=search_games, fmt=efmt)
         ref = None
         if ref_src:
             ref = _read(_team_src(ref_src), fmt, "The reference team")
@@ -1248,7 +1328,9 @@ class Jobs:
         deep = _searched(params)
 
 
-        matrix = deep and params.get("matrix") != "0"
+
+
+        matrix = (deep or str(self.device) != "cpu") and params.get("matrix") != "0"
         games = max(200, _int(params, "games", 800 if deep else 4000, LIMITS["h2h_deep_games"] if deep else LIMITS["h2h_games"]))
         ta, tb = _legal(_read(a, fmt, "Team A"), "Team A", fmt), _legal(_read(b, fmt, "Team B"), "Team B", fmt)
 
@@ -2141,7 +2223,7 @@ def status_page(rep_h: float = 6) -> dict:
     sv = ["SV regc", "SV regd", "SV regg", "SV regi"]
     start_u = 217250
     if reads and reads[-1].get("ref_name"):
-        rest = [k for k in reads[-1]["rows"] if k != "M-C"]
+        rest = [k for k in reads[-1]["rows"] if k != "M-C" and not k.startswith("MD ")]
         gauntlet_chart = line_chart(
             [("Reg M-C vs the app's model", "#7c5f4a", [(r["update"], (r["rows"].get("M-C", {}).get("bot") or {}).get("elo")) for r in reads]),
              (f"Reg M-C vs {reads[-1]['ref_name']}", "#aadc26", [(r["update"], (r["rows"].get("M-C", {}).get("ref") or {}).get("elo")) for r in reads]),
@@ -2216,6 +2298,7 @@ from vgc_suite import formats as _formats
 ENV.globals["tool_formats"] = [(f, _formats.FORMATS[f].short) for f in _formats.IN_TOOLS]
 ENV.globals["format_short"] = {k: f.short for k, f in _formats.FORMATS.items()}
 ENV.globals["current_format"] = _formats.CURRENT
+ENV.globals["meta_format"] = _formats.MC
 
 
 from vgc_trainer import i18n as _i18n
@@ -2243,7 +2326,7 @@ def _tpl_t(text, **slots):
 
 ENV.globals["_"] = _tpl_t
 
-EXTRA_TITLES = {"muselfplay": "Matchup self-play", "mxcheck": "Matrix checked with search", "mxsearch": "Matchup searched", "turn1": "Turn-1 lab", "tournament": "Fictional tournament", "spreads": "Tune spreads", "t1sheet": "Turn-1 plays for the brings sheet"}
+EXTRA_TITLES = {"muselfplay": "Matchup self-play", "mxcheck": "Matrix checked with search", "mxsearch": "Matchup searched", "turn1": "Turn-1 lab", "tournament": "Fictional tournament", "topcut": "Top cut simulator", "spreads": "Tune spreads", "t1sheet": "Turn-1 plays for the brings sheet"}
 ENV.globals["tool_title"] = lambda tool: _i18n.t((TOOLS.get(tool) or (EXTRA_TITLES.get(tool, "Turn-1 lab"),))[0])
 ENV.globals["lang"] = _i18n.language
 ENV.globals["dev_models"] = dev_models
@@ -2310,6 +2393,19 @@ def _bucket_format(name: str) -> str:
 
 
 ENV.globals["bucket_format"] = _bucket_format
+
+
+def _bucket_teams(name: str) -> list[dict]:
+
+
+    from vgc_suite.core import buckets
+    try:
+        return [{"label": t.get("label") or "", "species": t.get("species") or []} for t in buckets.get(name)["teams"]]
+    except Exception:
+        return []
+
+
+ENV.globals["bucket_teams"] = _bucket_teams
 
 
 def _bucket_backup(name: str) -> str:
@@ -2880,6 +2976,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send("Not in this build.", "text/plain; charset=utf-8", 404)
         if path == "":
             return self._page("index.html", recent=self.jobs.recent(), active="home")
+        if path == "docs":
+            return self._page("docs.html", active="docs", FAST_FACTOR=FAST_FACTOR)
         if path == "about":
             from vgc_suite import __version__, about
             g = ENV.globals.get("gpu") or {}
@@ -3092,6 +3190,8 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs as qs
             q = qs(urlparse(self.path).query)
             return self._buddy_page(q.get("msg", [])[:1], who=q.get("who", [""])[0])
+        if path == "topcut":
+            return self._page("topcut.html", active="topcut", history=self.jobs.history("topcut"))
         if path == "tournament":
             return self._page("tournament.html", active="tournament", history=self.jobs.history("tournament"))
         if path == "spreads":
@@ -3145,7 +3245,7 @@ class Handler(BaseHTTPRequestHandler):
                 pair = _deepdive_matchup(dd, q.get("opp", [""])[0], q.get("sixth", [""])[0])
                 if pair:
                     (a, b) = [k for _, k in TEAM_FIELDS[path]]
-                    prefill = {a: pair[0], b: pair[1], **({"deep": "1", "bo3": "1"} if path == "h2h" else {"all_rows": "1"} if path == "preview" else {})}
+                    prefill = {a: pair[0], b: pair[1], **({"bo3": "1", **({"deep": "1"} if (dd.get("result") or {}).get("search") else {})} if path == "h2h" else {"all_rows": "1", **({"deep": "1"} if (dd.get("result") or {}).get("search") else {})} if path == "preview" else {})}
                     if (dd.get("params") or {}).get("format"):
                         prefill["format"] = dd["params"]["format"]
                     if path == "playout":
@@ -3236,6 +3336,20 @@ class Handler(BaseHTTPRequestHandler):
             if not job or job.get("tool") != "h2h" or not r.get("overall"):
                 return self._send("This run has no head-to-head report.", "text/plain; charset=utf-8", 404)
             return self._page("h2h_report.html", job=job, r=r)
+        if path.startswith("job/") and path.endswith("/topcut-matrix"):
+
+            job = self.jobs.get(path[4:].rsplit("/", 1)[0])
+            r = (job or {}).get("result") or {}
+            if not job or job.get("tool") != "topcut" or not r.get("pairs"):
+                return self._send("This run has no team-against-team grid.", "text/plain; charset=utf-8", 404)
+            return self._page("topcut_matrix.html", job=job, r=r)
+        if path.startswith("job/") and path.endswith("/topcut-report"):
+
+            job = self.jobs.get(path[4:].rsplit("/", 1)[0])
+            r = (job or {}).get("result") or {}
+            if not job or job.get("tool") != "topcut" or not r.get("teams"):
+                return self._send("This run has no top cut report.", "text/plain; charset=utf-8", 404)
+            return self._page("topcut_report.html", job=job, r=r)
         if path.startswith("job/") and path.endswith("/brings-print"):
 
             job = self.jobs.get(path[4:].rsplit("/", 1)[0])
@@ -3281,7 +3395,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("job/"):
             job = self.jobs.get(path[4:])
 
-            if job is None or (job["tool"] not in TOOLS and job["tool"] not in ("turn1", "muselfplay", "mxcheck", "mxsearch", "tournament", "spreads", "t1sheet")):
+            if job is None or (job["tool"] not in TOOLS and job["tool"] not in ("turn1", "muselfplay", "mxcheck", "mxsearch", "tournament", "topcut", "spreads", "t1sheet")):
                 return self._send(ENV.get_template("base.html").render(missing=True), code=404)
             ahead = self.jobs.ahead_of(job["id"]) if job["status"] == "queued" else 0
             sheets = _preview_sheets(job) if job["tool"] == "preview" and job["status"] == "done" else None
@@ -3719,7 +3833,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", f"/job/{dd}#brings")
             self.end_headers()
             return
-        if tool not in TOOLS and tool not in ("turn1", "muselfplay", "mxcheck", "mxsearch", "tournament", "spreads", "t1sheet"):
+        if tool not in TOOLS and tool not in ("turn1", "muselfplay", "mxcheck", "mxsearch", "tournament", "topcut", "spreads", "t1sheet"):
             return self._send("not found", "text/plain", 404)
         n = min(int(self.headers.get("Content-Length") or 0), 2_000_000)
         params = {k: v[0] for k, v in parse_qs(self.rfile.read(n).decode("utf8"), keep_blank_values=True).items()}

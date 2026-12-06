@@ -9,6 +9,7 @@ pub mod action;
 pub mod battle;
 pub mod boosts;
 pub mod bots;
+pub mod calc;
 pub mod damage;
 pub mod event;
 pub mod field;

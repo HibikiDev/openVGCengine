@@ -289,34 +289,11 @@
 		{
 			"p1": "switch 4, move 2 -1",
 			"p2": "move 1 1, move 1 2"
-		},
-		{
-			"p1": "pass, switch 3",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "pass, switch 3",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "switch 4, move 3 -1",
-			"p2": "move 2 -2, move 2 2 mega"
-		},
-		{
-			"p1": "pass, switch 4",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "move 2 1, move 1 -1",
-			"p2": "switch 4, move 3 -1"
-		},
-		{
-			"p1": "pass, move 2 -1",
-			"p2": "move 3 1, move 4"
 		}
 	],
 	"teams": [
 		"BA-73",
 		"FR-144"
-	]
+	],
+	"pin_note": "Cut from 15 to 9 steps for the Showdown pin after 2026-11 (md-pin, 11-29): the same seed plays other dice there and the choice at step 10 is refused. The full battle on the 10-02 pin: git history before md-pin."
 }

@@ -100,6 +100,7 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
                 fmt: str | None = None, tick=None) -> list[dict]:
     from vgc_suite.formats import CURRENT, FORMATS, engine
     from vgc_trainer.showdown.agent import Agent
+    from .bring import apply as bring_apply
     from vgc_trainer.showdown.buddy_client import BuddyClient
     from vgc_trainer.showdown.live_search import SEARCH_ARMS
     from vgc_suite.core.bundle import live_search as bundle_live_search
@@ -108,7 +109,7 @@ async def _pair(a, b, bring_a, bring_b, ckpt, n, device, seed, port, tag, full=F
     for name, sheet, bring, fz, raw in ((f"t1A{tag}", a, bring_a, force[0], policy[0]), (f"t1B{tag}", b, bring_b, force[1], policy[1])):
         efmt = engine(fmt)
         bfmt = (efmt or fmt or CURRENT) + "buddy"
-        c = BuddyClient(port, name, Agent(str(ckpt), device, seed=seed), sheet, fmt=bfmt, formats=[bfmt])
+        c = BuddyClient(port, name, bring_apply(Agent(str(ckpt), device, seed=seed)), sheet, fmt=bfmt, formats=[bfmt])
         c.closed_sheet_search = efmt is not None and not FORMATS[efmt].open_sheets
         c.teams = [sheet]
         c.request_timer = False

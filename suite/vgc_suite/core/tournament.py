@@ -391,9 +391,9 @@ class SelfPlayRunner:
 
 
     def __init__(self, teams: list[list[dict]], ckpt, dev, seed: int = 0, fmt: str | None = None, progress=None, deep: bool = False):
-        from vgc_trainer.pilot import Agent
+        from .bring import pilot_agent
         self.teams, self.dev, self.fmt, self.progress, self.deep = teams, dev, fmt, progress, deep
-        self.pilot = Agent(str(ckpt), dev)
+        self.pilot = pilot_agent(ckpt, dev)
         self.human = None
         if self.pilot.preview is not None:
             from .positions import _human_preview
@@ -407,9 +407,9 @@ class SelfPlayRunner:
         from vgc_trainer.amp import amp
         from vgc_trainer.batch import Batch, preview_inputs, side_actions
         from vgc_trainer.env import VecEnv
-        from vgc_trainer.preview import sample_bring
         from vgc_trainer.showdown.sheets import lead_rule_v3
         from .h2h import _backs, _bring_outside
+        from .bring import draw as bring_draw, series_pick
 
         self.calls += 1
         seed = self.seed * 1000 + self.calls
@@ -435,17 +435,20 @@ class SelfPlayRunner:
 
         def bring_fn(idx, pairs):
             x = torch.from_numpy(preview_inputs(env, pairs).reshape(2 * len(idx), 12, -1)).to(self.dev)
-            with torch.inference_mode():
-                lead, back, _ = pilot.preview(x)
-                lead, back = lead.float(), back.float()
-                bring = sample_bring(lead, back, gen)[0].cpu().numpy().reshape(len(idx), 2, 4).astype(np.int64)
-            bk, hl, hb = back.cpu().numpy(), None, None
+            drawn, lead, back = bring_draw(pilot, x, gen)
+            bring = drawn.reshape(len(idx), 2, 4).astype(np.int64)
+            bk, hl, hb = (None if back is None else back.cpu().numpy()), None, None
             for j, i in enumerate(idx):
                 for side in (0, 1):
                     if not live[i] or not hist[i][side]:
                         continue
                     kw = lead_rule_v3(hist[i][side], rng.random())
-                    if "force_lead" in kw:
+                    got = series_pick(pilot, x[2 * j + side], kw, gen)
+                    if got is not None:
+                        bring[j, side] = got
+                    elif bk is None:
+                        pass
+                    elif "force_lead" in kw:
                         f = tuple(int(v) for v in kw["force_lead"])
                         bring[j, side] = [f[0], f[1], *_backs(bk[2 * j + side], f, rng)]
                     elif "avoid_leads" in kw:

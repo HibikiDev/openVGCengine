@@ -265,58 +265,11 @@
 		{
 			"p1": "move 4 2, move 1 2",
 			"p2": "move 3 -2, move 2 2"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "pass, switch 4"
-		},
-		{
-			"p1": "move 4 2 mega, move 2 2",
-			"p2": "move 3 1, move 4 2"
-		},
-		{
-			"p1": "move 3 2, move 4",
-			"p2": "move 3 1, move 1 -1"
-		},
-		{
-			"p1": "move 1, move 2 1",
-			"p2": "move 3 -2, move 4 -1"
-		},
-		{
-			"p1": "move 1, move 2 1",
-			"p2": "move 2 -2 mega, move 2"
-		},
-		{
-			"p1": "switch 4, move 2 1",
-			"p2": "move 1 2, move 2"
-		},
-		{
-			"p1": "pass, pass",
-			"p2": "switch 3, pass"
-		},
-		{
-			"p1": "move 2 2, move 4",
-			"p2": "move 2 -2, move 1 1"
-		},
-		{
-			"p1": "move 4 2, move 2 -1",
-			"p2": "move 3, pass"
-		},
-		{
-			"p1": "switch 4, pass",
-			"p2": "pass, pass"
-		},
-		{
-			"p1": "move 4 2, move 1 1",
-			"p2": "move 2 2, pass"
-		},
-		{
-			"p1": "pass, switch 4",
-			"p2": "pass, pass"
 		}
 	],
 	"teams": [
 		"MC126",
 		"MC15"
-	]
+	],
+	"pin_note": "Cut from 15 to 3 steps for the Showdown pin after 2026-11 (md-pin, 11-29): the same seed plays other dice there and the choice at step 4 is refused. The full battle on the 10-02 pin: git history before md-pin."
 }

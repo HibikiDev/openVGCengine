@@ -45,7 +45,8 @@ impl Format {
 
     pub fn from_id(id: &str) -> Option<Format> {
         match id {
-            "gen9championsvgc2026regmc" | "gen9championsvgc2026regmcbo3" => Some(Format::ChampionsMC),
+
+            "gen9championsvgc2026regmc" | "gen9championsvgc2026regmcbo3" | "gen9championsvgc2026regmd" | "gen9championsvgc2026regmdbo3" => Some(Format::ChampionsMC),
             "gen9championsvgc2026regmb" | "gen9championsvgc2026regmbbo3" => Some(Format::ChampionsMB),
             "gen5vgc2013" => Some(Format::Gen5Vgc13),
             "gen6vgc2014" | "gen6vgc2015" | "gen6vgc2016" => Some(Format::Gen6Vgc),
@@ -223,6 +224,26 @@ pub struct AbilityRules {
     pub emergency_exit_clears_switches: bool,
 
 
+
+
+    pub sheer_force_spares_emergency_exit: bool,
+
+
+
+
+    pub flash_fire_stays_on_megas: bool,
+
+
+    pub flash_fire_baton_passed: bool,
+
+
+    pub stalwart_bypasses_substitute: bool,
+
+
+
+    pub modify_move_handlers_counted: bool,
+
+
     pub unseen_fist_strips_protect_flag: bool,
 }
 
@@ -367,6 +388,10 @@ pub struct MoveEffectRules {
 
 
     pub scald_thaws_target: bool,
+
+
+
+    pub last_resort_disabled: bool,
 
 
     pub weather_event_updates: bool,
@@ -552,7 +577,9 @@ impl Rules {
         natural_gift: &engine_data::items_table::NATURAL_GIFT,
         stat_formula: StatFormula::ChampionsPoints,
         open_team_sheets: true,
-        preview_shows_items: true,
+
+
+        preview_shows_items: false,
         shown_hp_scale: 100,
         shown_hp_rounds_up: false,
         pp_formula: PpFormula::Champions,
@@ -621,6 +648,11 @@ impl Rules {
             transistor_modifier: (5325, 4096),
             sword_shield_every_switch_in: false,
             emergency_exit_clears_switches: false,
+            sheer_force_spares_emergency_exit: false,
+            flash_fire_stays_on_megas: true,
+            flash_fire_baton_passed: true,
+            stalwart_bypasses_substitute: true,
+            modify_move_handlers_counted: true,
             unseen_fist_strips_protect_flag: false,
         },
         items: ItemRules { gem_modifier: (5325, 4096), confusion_berry_pinch: (1, 4), confusion_berry_heal: (1, 3), life_orb_modern: true, eject_button_cancels_user_switch: false, jaboca_needs_standing_attacker: true, griseous_orb_locked: false },
@@ -671,6 +703,7 @@ impl Rules {
             charge_ends_on_any_move: false,
             pollen_puff_full_ally_fails: false,
             scald_thaws_target: true,
+            last_resort_disabled: true,
             weather_event_updates: true,
             secondary_chance_overflow: false,
         },
@@ -756,6 +789,11 @@ impl Rules {
             transistor_modifier: (6144, 4096),
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
+            sheer_force_spares_emergency_exit: true,
+            flash_fire_stays_on_megas: false,
+            flash_fire_baton_passed: false,
+            stalwart_bypasses_substitute: false,
+            modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
         },
         items: ItemRules { gem_modifier: (6144, 4096), confusion_berry_pinch: (1, 2), confusion_berry_heal: (1, 8), life_orb_modern: false, eject_button_cancels_user_switch: true, jaboca_needs_standing_attacker: false, griseous_orb_locked: true },
@@ -806,6 +844,7 @@ impl Rules {
             charge_ends_on_any_move: true,
             pollen_puff_full_ally_fails: false,
             scald_thaws_target: false,
+            last_resort_disabled: false,
             weather_event_updates: false,
             secondary_chance_overflow: true,
         },
@@ -898,6 +937,11 @@ impl Rules {
             transistor_modifier: (6144, 4096),
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
+            sheer_force_spares_emergency_exit: true,
+            flash_fire_stays_on_megas: false,
+            flash_fire_baton_passed: false,
+            stalwart_bypasses_substitute: false,
+            modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
         },
         items: ItemRules { gem_modifier: (5325, 4096), confusion_berry_pinch: (1, 2), confusion_berry_heal: (1, 8), life_orb_modern: false, eject_button_cancels_user_switch: true, jaboca_needs_standing_attacker: false, griseous_orb_locked: true },
@@ -948,6 +992,7 @@ impl Rules {
             charge_ends_on_any_move: true,
             pollen_puff_full_ally_fails: false,
             scald_thaws_target: true,
+            last_resort_disabled: false,
             weather_event_updates: false,
             secondary_chance_overflow: true,
         },
@@ -1039,6 +1084,11 @@ impl Rules {
             transistor_modifier: (6144, 4096),
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
+            sheer_force_spares_emergency_exit: true,
+            flash_fire_stays_on_megas: false,
+            flash_fire_baton_passed: false,
+            stalwart_bypasses_substitute: false,
+            modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
         },
         items: ItemRules { gem_modifier: (5325, 4096), confusion_berry_pinch: (1, 4), confusion_berry_heal: (1, 2), life_orb_modern: true, eject_button_cancels_user_switch: true, jaboca_needs_standing_attacker: true, griseous_orb_locked: true },
@@ -1089,6 +1139,7 @@ impl Rules {
             charge_ends_on_any_move: true,
             pollen_puff_full_ally_fails: true,
             scald_thaws_target: true,
+            last_resort_disabled: false,
             weather_event_updates: true,
             secondary_chance_overflow: true,
         },
@@ -1189,6 +1240,11 @@ impl Rules {
             transistor_modifier: (6144, 4096),
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
+            sheer_force_spares_emergency_exit: true,
+            flash_fire_stays_on_megas: false,
+            flash_fire_baton_passed: false,
+            stalwart_bypasses_substitute: false,
+            modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
         },
         items: ItemRules { gem_modifier: (5325, 4096), confusion_berry_pinch: (1, 4), confusion_berry_heal: (1, 3), life_orb_modern: true, eject_button_cancels_user_switch: true, jaboca_needs_standing_attacker: true, griseous_orb_locked: true },
@@ -1240,6 +1296,7 @@ impl Rules {
             charge_ends_on_any_move: true,
             pollen_puff_full_ally_fails: false,
             scald_thaws_target: true,
+            last_resort_disabled: false,
             weather_event_updates: true,
             secondary_chance_overflow: true,
         },
@@ -1337,6 +1394,11 @@ impl Rules {
             transistor_modifier: (5325, 4096),
             sword_shield_every_switch_in: false,
             emergency_exit_clears_switches: true,
+            sheer_force_spares_emergency_exit: true,
+            flash_fire_stays_on_megas: false,
+            flash_fire_baton_passed: false,
+            stalwart_bypasses_substitute: false,
+            modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
         },
 
@@ -1393,6 +1455,7 @@ impl Rules {
             charge_ends_on_any_move: false,
             pollen_puff_full_ally_fails: false,
             scald_thaws_target: true,
+            last_resort_disabled: false,
             weather_event_updates: true,
             secondary_chance_overflow: false,
         },
@@ -1404,7 +1467,15 @@ impl Rules {
 
 
 
-    pub const CHAMPIONS_MB: Rules = Rules { pp_formula: PpFormula::ChampionsRegMB, ..Rules::CHAMPIONS_MC };
+
+
+
+    pub const CHAMPIONS_MB: Rules = Rules {
+        pp_formula: PpFormula::ChampionsRegMB,
+        moves: &MOVES_CHAMPIONS_MB,
+        abilities: AbilityRules { flash_fire_stays_on_megas: false, stalwart_bypasses_substitute: false, ..Rules::CHAMPIONS_MC.abilities },
+        ..Rules::CHAMPIONS_MC
+    };
 
     pub const GEN9_SV_PREDLC: Rules = Rules {
         ability_flag_overrides: engine_data::abilities_table::ABILITY_FLAG_OVERRIDES_GEN9_PREDLC,
@@ -1503,3 +1574,18 @@ mod tests {
         }
     }
 }
+
+
+
+
+pub static MOVES_CHAMPIONS_MB: [engine_data::moves_table::MoveData; engine_data::moves_table::MOVE_COUNT] = {
+    use engine_data::moves_table::{move_ids, Accuracy, Secondary, SecondaryEffect, MOVES};
+    let mut m = MOVES;
+    m[(move_ids::ROCKSLIDE - 1) as usize].accuracy = Accuracy::Percent(90);
+    m[(move_ids::ROCKSLIDE - 1) as usize].secondary = Some(Secondary { chance: 30, effect: SecondaryEffect::Flinch });
+    m[(move_ids::FROSTBREATH - 1) as usize].accuracy = Accuracy::Percent(90);
+    m[(move_ids::STEELWING - 1) as usize].accuracy = Accuracy::Percent(90);
+    m[(move_ids::METALSOUND - 1) as usize].accuracy = Accuracy::Percent(85);
+    m[(move_ids::SCREECH - 1) as usize].accuracy = Accuracy::Percent(85);
+    m
+};

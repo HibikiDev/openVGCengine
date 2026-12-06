@@ -4071,6 +4071,77 @@
 		"evos": []
 	},
 	{
+		"id": "grumpig",
+		"name": "Grumpig",
+		"num": 326,
+		"baseSpecies": "Grumpig",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Psychic"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 45,
+			"def": 65,
+			"spa": 90,
+			"spd": 110,
+			"spe": 80
+		},
+		"abilities": {
+			"0": "Thick Fat",
+			"1": "Own Tempo",
+			"H": "Gluttony"
+		},
+		"weightkg": 71.5,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": "Spoink",
+		"evos": []
+	},
+	{
+		"id": "flygon",
+		"name": "Flygon",
+		"num": 330,
+		"baseSpecies": "Flygon",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Ground",
+			"Dragon"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 100,
+			"def": 80,
+			"spa": 80,
+			"spd": 80,
+			"spe": 100
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 82,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": "Vibrava",
+		"evos": []
+	},
+	{
 		"id": "altaria",
 		"name": "Altaria",
 		"num": 334,
@@ -4132,6 +4203,76 @@
 			"0": "Pixilate"
 		},
 		"weightkg": 20.6,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "zangoose",
+		"name": "Zangoose",
+		"num": 335,
+		"baseSpecies": "Zangoose",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Normal"
+		],
+		"baseStats": {
+			"hp": 73,
+			"atk": 115,
+			"def": 60,
+			"spa": 60,
+			"spd": 60,
+			"spe": 90
+		},
+		"abilities": {
+			"0": "Immunity",
+			"H": "Toxic Boost"
+		},
+		"weightkg": 40.3,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "seviper",
+		"name": "Seviper",
+		"num": 336,
+		"baseSpecies": "Seviper",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Poison"
+		],
+		"baseStats": {
+			"hp": 73,
+			"atk": 100,
+			"def": 60,
+			"spa": 100,
+			"spd": 60,
+			"spe": 65
+		},
+		"abilities": {
+			"0": "Shed Skin",
+			"H": "Infiltrator"
+		},
+		"weightkg": 52.5,
 		"nfe": false,
 		"gender": "",
 		"genderRatio": {
@@ -4304,6 +4445,41 @@
 			"0": "Forecast"
 		},
 		"weightkg": 0.8,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "kecleon",
+		"name": "Kecleon",
+		"num": 352,
+		"baseSpecies": "Kecleon",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Normal"
+		],
+		"baseStats": {
+			"hp": 60,
+			"atk": 90,
+			"def": 70,
+			"spa": 60,
+			"spd": 120,
+			"spe": 40
+		},
+		"abilities": {
+			"0": "Color Change",
+			"H": "Protean"
+		},
+		"weightkg": 22,
 		"nfe": false,
 		"gender": "",
 		"genderRatio": {
@@ -4764,6 +4940,251 @@
 		"gender": "N",
 		"genderRatio": {
 			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "regirock",
+		"name": "Regirock",
+		"num": 377,
+		"baseSpecies": "Regirock",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Rock"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 100,
+			"def": 200,
+			"spa": 50,
+			"spd": 100,
+			"spe": 50
+		},
+		"abilities": {
+			"0": "Clear Body",
+			"H": "Sturdy"
+		},
+		"weightkg": 230,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "regice",
+		"name": "Regice",
+		"num": 378,
+		"baseSpecies": "Regice",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Ice"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 50,
+			"def": 100,
+			"spa": 100,
+			"spd": 200,
+			"spe": 50
+		},
+		"abilities": {
+			"0": "Clear Body",
+			"H": "Ice Body"
+		},
+		"weightkg": 175,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "registeel",
+		"name": "Registeel",
+		"num": 379,
+		"baseSpecies": "Registeel",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Steel"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 75,
+			"def": 150,
+			"spa": 75,
+			"spd": 150,
+			"spe": 50
+		},
+		"abilities": {
+			"0": "Clear Body",
+			"H": "Light Metal"
+		},
+		"weightkg": 205,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "latias",
+		"name": "Latias",
+		"num": 380,
+		"baseSpecies": "Latias",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Psychic"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 80,
+			"def": 90,
+			"spa": 110,
+			"spd": 130,
+			"spe": 110
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 40,
+		"nfe": false,
+		"gender": "F",
+		"genderRatio": {
+			"M": 0,
+			"F": 1
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "latiasmega",
+		"name": "Latias-Mega",
+		"num": 380,
+		"baseSpecies": "Latias",
+		"forme": "Mega",
+		"battleOnly": "Latias",
+		"isMega": true,
+		"requiredItem": "Latiasite",
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Psychic"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 100,
+			"def": 120,
+			"spa": 140,
+			"spd": 150,
+			"spe": 110
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 52,
+		"nfe": false,
+		"gender": "F",
+		"genderRatio": {
+			"M": 0,
+			"F": 1
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "latios",
+		"name": "Latios",
+		"num": 381,
+		"baseSpecies": "Latios",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Psychic"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 90,
+			"def": 80,
+			"spa": 130,
+			"spd": 110,
+			"spe": 110
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 60,
+		"nfe": false,
+		"gender": "M",
+		"genderRatio": {
+			"M": 1,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "latiosmega",
+		"name": "Latios-Mega",
+		"num": 381,
+		"baseSpecies": "Latios",
+		"forme": "Mega",
+		"battleOnly": "Latios",
+		"isMega": true,
+		"requiredItem": "Latiosite",
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Psychic"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 130,
+			"def": 100,
+			"spa": 160,
+			"spd": 120,
+			"spe": 110
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 70,
+		"nfe": false,
+		"gender": "M",
+		"genderRatio": {
+			"M": 1,
 			"F": 0
 		},
 		"prevo": null,
@@ -5772,6 +6193,42 @@
 		"evos": []
 	},
 	{
+		"id": "porygonz",
+		"name": "Porygon-Z",
+		"num": 474,
+		"baseSpecies": "Porygon-Z",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Normal"
+		],
+		"baseStats": {
+			"hp": 85,
+			"atk": 80,
+			"def": 70,
+			"spa": 135,
+			"spd": 75,
+			"spe": 90
+		},
+		"abilities": {
+			"0": "Adaptability",
+			"1": "Download",
+			"H": "Analytic"
+		},
+		"weightkg": 34,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": "Porygon2",
+		"evos": []
+	},
+	{
 		"id": "gallade",
 		"name": "Gallade",
 		"num": 475,
@@ -6115,6 +6572,112 @@
 			"0": "Levitate"
 		},
 		"weightkg": 0.3,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "heatran",
+		"name": "Heatran",
+		"num": 485,
+		"baseSpecies": "Heatran",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Fire",
+			"Steel"
+		],
+		"baseStats": {
+			"hp": 91,
+			"atk": 90,
+			"def": 106,
+			"spa": 130,
+			"spd": 106,
+			"spe": 77
+		},
+		"abilities": {
+			"0": "Flash Fire",
+			"H": "Flame Body"
+		},
+		"weightkg": 430,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "heatranmega",
+		"name": "Heatran-Mega",
+		"num": 485,
+		"baseSpecies": "Heatran",
+		"forme": "Mega",
+		"battleOnly": "Heatran",
+		"isMega": true,
+		"requiredItem": "Heatranite",
+		"requiredMove": null,
+		"types": [
+			"Fire",
+			"Steel"
+		],
+		"baseStats": {
+			"hp": 91,
+			"atk": 120,
+			"def": 106,
+			"spa": 175,
+			"spd": 141,
+			"spe": 67
+		},
+		"abilities": {
+			"0": "Flash Fire",
+			"H": "Flame Body"
+		},
+		"weightkg": 570,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "regigigas",
+		"name": "Regigigas",
+		"num": 486,
+		"baseSpecies": "Regigigas",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Normal"
+		],
+		"baseStats": {
+			"hp": 110,
+			"atk": 160,
+			"def": 110,
+			"spa": 80,
+			"spd": 110,
+			"spe": 100
+		},
+		"abilities": {
+			"0": "Slow Start"
+		},
+		"weightkg": 420,
 		"nfe": false,
 		"gender": "N",
 		"genderRatio": {
@@ -7335,6 +7898,40 @@
 		"evos": []
 	},
 	{
+		"id": "cryogonal",
+		"name": "Cryogonal",
+		"num": 615,
+		"baseSpecies": "Cryogonal",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Ice"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 50,
+			"def": 50,
+			"spa": 95,
+			"spd": 135,
+			"spe": 105
+		},
+		"abilities": {
+			"0": "Levitate"
+		},
+		"weightkg": 148,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
 		"id": "stunfisk",
 		"name": "Stunfisk",
 		"num": 618,
@@ -7550,6 +8147,111 @@
 		"evos": []
 	},
 	{
+		"id": "cobalion",
+		"name": "Cobalion",
+		"num": 638,
+		"baseSpecies": "Cobalion",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Steel",
+			"Fighting"
+		],
+		"baseStats": {
+			"hp": 91,
+			"atk": 90,
+			"def": 129,
+			"spa": 90,
+			"spd": 72,
+			"spe": 108
+		},
+		"abilities": {
+			"0": "Justified"
+		},
+		"weightkg": 250,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "terrakion",
+		"name": "Terrakion",
+		"num": 639,
+		"baseSpecies": "Terrakion",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Rock",
+			"Fighting"
+		],
+		"baseStats": {
+			"hp": 91,
+			"atk": 129,
+			"def": 90,
+			"spa": 72,
+			"spd": 90,
+			"spe": 108
+		},
+		"abilities": {
+			"0": "Justified"
+		},
+		"weightkg": 260,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "virizion",
+		"name": "Virizion",
+		"num": 640,
+		"baseSpecies": "Virizion",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Grass",
+			"Fighting"
+		],
+		"baseStats": {
+			"hp": 91,
+			"atk": 90,
+			"def": 72,
+			"spa": 90,
+			"spd": 129,
+			"spe": 108
+		},
+		"abilities": {
+			"0": "Justified"
+		},
+		"weightkg": 200,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
 		"id": "chesnaught",
 		"name": "Chesnaught",
 		"num": 652,
@@ -7726,6 +8428,41 @@
 			"F": 0.125
 		},
 		"prevo": "Frogadier",
+		"evos": []
+	},
+	{
+		"id": "greninjabond",
+		"name": "Greninja-Bond",
+		"num": 658,
+		"baseSpecies": "Greninja",
+		"forme": "Bond",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Water",
+			"Dark"
+		],
+		"baseStats": {
+			"hp": 72,
+			"atk": 95,
+			"def": 67,
+			"spa": 103,
+			"spd": 71,
+			"spe": 122
+		},
+		"abilities": {
+			"0": "Battle Bond"
+		},
+		"weightkg": 40,
+		"nfe": false,
+		"gender": "M",
+		"genderRatio": {
+			"M": 1,
+			"F": 0
+		},
+		"prevo": null,
 		"evos": []
 	},
 	{
@@ -12295,6 +13032,74 @@
 		"evos": []
 	},
 	{
+		"id": "regieleki",
+		"name": "Regieleki",
+		"num": 894,
+		"baseSpecies": "Regieleki",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Electric"
+		],
+		"baseStats": {
+			"hp": 80,
+			"atk": 100,
+			"def": 50,
+			"spa": 100,
+			"spd": 50,
+			"spe": 200
+		},
+		"abilities": {
+			"0": "Transistor"
+		},
+		"weightkg": 145,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "regidrago",
+		"name": "Regidrago",
+		"num": 895,
+		"baseSpecies": "Regidrago",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon"
+		],
+		"baseStats": {
+			"hp": 200,
+			"atk": 100,
+			"def": 50,
+			"spa": 100,
+			"spd": 50,
+			"spe": 80
+		},
+		"abilities": {
+			"0": "Dragon's Maw"
+		},
+		"weightkg": 200,
+		"nfe": false,
+		"gender": "N",
+		"genderRatio": {
+			"M": 0,
+			"F": 0
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
 		"id": "wyrdeer",
 		"name": "Wyrdeer",
 		"num": 899,
@@ -13098,6 +13903,43 @@
 		"evos": []
 	},
 	{
+		"id": "grafaiai",
+		"name": "Grafaiai",
+		"num": 945,
+		"baseSpecies": "Grafaiai",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Poison",
+			"Normal"
+		],
+		"baseStats": {
+			"hp": 63,
+			"atk": 95,
+			"def": 65,
+			"spa": 80,
+			"spd": 72,
+			"spe": 110
+		},
+		"abilities": {
+			"0": "Unburden",
+			"1": "Poison Touch",
+			"H": "Prankster"
+		},
+		"weightkg": 27.2,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": "Shroodle",
+		"evos": []
+	},
+	{
 		"id": "scovillain",
 		"name": "Scovillain",
 		"num": 952,
@@ -13449,6 +14291,295 @@
 			"F": 0.5
 		},
 		"prevo": "Greavard",
+		"evos": []
+	},
+	{
+		"id": "flamigo",
+		"name": "Flamigo",
+		"num": 973,
+		"baseSpecies": "Flamigo",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Flying",
+			"Fighting"
+		],
+		"baseStats": {
+			"hp": 82,
+			"atk": 115,
+			"def": 74,
+			"spa": 75,
+			"spd": 64,
+			"spe": 90
+		},
+		"abilities": {
+			"0": "Scrappy",
+			"1": "Tangled Feet",
+			"H": "Costar"
+		},
+		"weightkg": 37,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "dondozo",
+		"name": "Dondozo",
+		"num": 977,
+		"baseSpecies": "Dondozo",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Water"
+		],
+		"baseStats": {
+			"hp": 150,
+			"atk": 100,
+			"def": 115,
+			"spa": 65,
+			"spd": 65,
+			"spe": 35
+		},
+		"abilities": {
+			"0": "Unaware",
+			"1": "Oblivious",
+			"H": "Water Veil"
+		},
+		"weightkg": 220,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiri",
+		"name": "Tatsugiri",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 50,
+			"def": 60,
+			"spa": 120,
+			"spd": 95,
+			"spe": 82
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 8,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiridroopy",
+		"name": "Tatsugiri-Droopy",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "Droopy",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 50,
+			"def": 60,
+			"spa": 120,
+			"spd": 95,
+			"spe": 82
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 8,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiristretchy",
+		"name": "Tatsugiri-Stretchy",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "Stretchy",
+		"battleOnly": null,
+		"isMega": false,
+		"requiredItem": null,
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 50,
+			"def": 60,
+			"spa": 120,
+			"spd": 95,
+			"spe": 82
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 8,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiricurlymega",
+		"name": "Tatsugiri-Curly-Mega",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "Curly-Mega",
+		"battleOnly": "Tatsugiri",
+		"isMega": true,
+		"requiredItem": "Tatsugirinite",
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 65,
+			"def": 90,
+			"spa": 135,
+			"spd": 125,
+			"spe": 92
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 24,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiridroopymega",
+		"name": "Tatsugiri-Droopy-Mega",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "Droopy-Mega",
+		"battleOnly": "Tatsugiri-Droopy",
+		"isMega": true,
+		"requiredItem": "Tatsugirinite",
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 65,
+			"def": 90,
+			"spa": 135,
+			"spd": 125,
+			"spe": 92
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 24,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
+		"evos": []
+	},
+	{
+		"id": "tatsugiristretchymega",
+		"name": "Tatsugiri-Stretchy-Mega",
+		"num": 978,
+		"baseSpecies": "Tatsugiri",
+		"forme": "Stretchy-Mega",
+		"battleOnly": "Tatsugiri-Stretchy",
+		"isMega": true,
+		"requiredItem": "Tatsugirinite",
+		"requiredMove": null,
+		"types": [
+			"Dragon",
+			"Water"
+		],
+		"baseStats": {
+			"hp": 68,
+			"atk": 65,
+			"def": 90,
+			"spa": 135,
+			"spd": 125,
+			"spe": 92
+		},
+		"abilities": {
+			"0": "Commander",
+			"H": "Storm Drain"
+		},
+		"weightkg": 24,
+		"nfe": false,
+		"gender": "",
+		"genderRatio": {
+			"M": 0.5,
+			"F": 0.5
+		},
+		"prevo": null,
 		"evos": []
 	},
 	{

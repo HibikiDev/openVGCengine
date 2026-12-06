@@ -13,6 +13,7 @@ import torch
 
 from .amp import amp
 from .batch import Batch, preview_inputs, side_actions
+from .bring_value import load_bring_value, value_draw
 from .env import VecEnv, random_legal_actions
 from .model import load_policy, load_weights
 from .preview import PreviewNet, sample_bring
@@ -23,6 +24,9 @@ class Agent:
         self.random = path == "random"
         self.greedy = path == "greedy"
         self.policy = self.preview = self.shaping = self.previews = None
+
+
+        self.bring_value = self.value_bring = None
         self.preview_temp = 1.0
         self.temperature = None
         if self.random or self.greedy:
@@ -35,6 +39,15 @@ class Agent:
             load_weights(self.preview, ck["preview"])
         self.previews = None if self.preview is None else [self.preview]
         self.preview_temp = 1.0
+        self.bring_value = load_bring_value(ck, dev)
+
+    def use_value_brings(self, temp: float) -> bool:
+
+
+        if self.bring_value is None:
+            return False
+        self.value_bring = (self.bring_value, float(temp))
+        return True
 
     def use_previews(self, spec: str, dev: torch.device) -> None:
 
@@ -92,12 +105,17 @@ def play(pilots: list[Agent], teams: list[list[dict]], games: int, n: int, seed:
         pv[idx] = np.nan
         x = torch.from_numpy(preview_inputs(env, pairs).reshape(2 * len(idx), 12, -1)).to(dev)
         for k, agent in enumerate(pilots):
-            if agent.preview is None:
+            if agent.preview is None and agent.value_bring is None:
                 continue
             with torch.inference_mode():
-                lead, back, value = agent.preview(x)
-                chosen = sample_bring(lead.float() / temperature, back.float() / temperature, gen)[0].cpu().numpy().reshape(len(idx), 2, 4)
-                value = value.cpu().numpy().reshape(len(idx), 2)
+                value = np.full((len(idx), 2), np.nan, np.float32)
+                if agent.preview is not None:
+                    lead, back, v = agent.preview(x)
+                    value = v.cpu().numpy().reshape(len(idx), 2)
+                if agent.value_bring is not None:
+                    chosen = value_draw(agent.value_bring[0], x, agent.value_bring[1], gen)[0].reshape(len(idx), 2, 4)
+                else:
+                    chosen = sample_bring(lead.float() / temperature, back.float() / temperature, gen)[0].cpu().numpy().reshape(len(idx), 2, 4)
             for j, i in enumerate(idx):
 
 

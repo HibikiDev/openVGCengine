@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,1452,57323,13035,14768",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "cryogonal",
+			"item": "chestoberry",
+			"ability": "justified",
+			"moves": [
+				"allyswitch",
+				"aromaticmist",
+				"roar",
+				"trickortreat"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 7,
+				"spa": 28,
+				"spd": 11,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "regice",
+			"item": "chartiberry",
+			"ability": "rivalry",
+			"moves": [
+				"courtchange",
+				"dragonclaw",
+				"irondefense",
+				"woodhammer"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 0,
+				"spa": 4,
+				"spd": 8,
+				"spe": 14
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon2",
+			"species": "greninjabond",
+			"item": "wacanberry",
+			"ability": "hospitality",
+			"moves": [
+				"dynamicpunch",
+				"scaleshot",
+				"blazekick",
+				"sparklingaria"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 23,
+				"spa": 27,
+				"spd": 1,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "grafaiai",
+			"item": "twistedspoon",
+			"ability": "thermalexchange",
+			"moves": [
+				"haze",
+				"firespin",
+				"snowscape",
+				"takedown"
+			],
+			"nature": "impish",
+			"evs": {
+				"hp": 32,
+				"atk": 9,
+				"def": 12,
+				"spa": 31,
+				"spd": 8,
+				"spe": 4
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "grafaiai",
+			"item": "latiasite",
+			"ability": "soundproof",
+			"moves": [
+				"sandtomb",
+				"wish",
+				"detect",
+				"growth"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 30,
+				"spa": 21,
+				"spd": 11,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "seviper",
+			"item": "cobaberry",
+			"ability": "illusion",
+			"moves": [
+				"leechseed",
+				"rockblast",
+				"jawlock",
+				"worryseed"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 14,
+				"def": 30,
+				"spa": 31,
+				"spd": 6,
+				"spe": 1
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "flamigo",
+			"item": "widelens",
+			"ability": "clearbody",
+			"moves": [
+				"teatime",
+				"morningsun",
+				"furyattack",
+				"swallow"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 32,
+				"atk": 22,
+				"def": 13,
+				"spa": 5,
+				"spd": 10,
+				"spe": 14
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "grumpig",
+			"item": "fairyfeather",
+			"ability": "quickfeet",
+			"moves": [
+				"wish",
+				"agility",
+				"meteormash",
+				"poisonpowder"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 32,
+				"atk": 18,
+				"def": 32,
+				"spa": 32,
+				"spd": 22,
+				"spe": 30
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 1, move 3",
+			"p2": "move 4, move 3 2"
+		},
+		{
+			"p1": "switch 3, move 4 -1",
+			"p2": "switch 4, move 3 2"
+		},
+		{
+			"p1": "switch 4, move 1",
+			"p2": "move 4 2, move 4 2"
+		},
+		{
+			"p1": "move 1, move 2 1",
+			"p2": "move 2, move 1 2"
+		},
+		{
+			"p1": "move 3, move 4 -1",
+			"p2": "move 2, move 3 1"
+		},
+		{
+			"p1": "move 4 -2, move 4 1",
+			"p2": "move 3 -2, move 1 1"
+		}
+	]
+}

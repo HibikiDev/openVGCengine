@@ -234,8 +234,10 @@ class VecEnv:
         self.formats = formats if formats is not None else [None] * len(self.teams)
 
         grng = np.random.default_rng(seed + 0x6E6)
-        self.team_ids = [self.pool.register_team(with_genders(t, grng)) if f is None else self.pool.register_team(with_genders(t, grng), f)
-                         for t, f in zip(self.teams, self.formats)]
+
+        self.reg_teams = [with_genders(t, grng) for t in self.teams]
+        self.team_ids = [self.pool.register_team(t) if f is None else self.pool.register_team(t, f)
+                         for t, f in zip(self.reg_teams, self.formats)]
 
 
         self.sheet_ids = np.zeros((len(self.team_ids), ve.ROSTER_SIZE, ve.MON_IDS), np.int32)
@@ -256,6 +258,8 @@ class VecEnv:
         self.status = np.zeros(n, np.int8)
         self.games_finished = 0
         self.engine_errors: list[str] = []
+        self.failure_dir: Path | None = None
+        self._hist: np.ndarray | None = None
         self.reset_battles(np.arange(n))
         if CALC_ON.get():
             self.enable_calc()
@@ -282,8 +286,33 @@ class VecEnv:
         )
         if self.open_sheets:
             self.pool.set_open_sheets([int(i) for i in idx], True)
+        if self._hist is not None:
+            self._hist_n[idx] = 0
+            self._hist_whole[idx] = True
         if getattr(self, "calc_guesses", None) is not None:
             self._set_guesses(idx)
+
+    def record_failures(self, folder: Path | None, steps: int = 512) -> None:
+
+
+
+
+
+        self.failure_dir = folder
+        self._hist = np.zeros((self.n, steps, 2, 2, 2), np.int16)
+        self._hist_n = np.zeros(self.n, np.int64)
+        self._hist_whole = np.zeros(self.n, bool)
+        self._hist_whole[:] = self.games_finished == 0 and not self.engine_errors and not getattr(self, "_stepped", False)
+
+    def battle_record(self, i: int, errors: list[str] | None = None) -> dict:
+
+        a, b = (int(x) for x in self.pairs[i])
+        k = int(min(self._hist_n[i], self._hist.shape[1]))
+        return {"errors": errors or [], "seed": int(self.seeds[i]), "open_sheets": bool(self.open_sheets),
+                "formats": [self.formats[a], self.formats[b]], "teams": [self.reg_teams[a], self.reg_teams[b]],
+                "bring": self.bring[i].astype(int).tolist(), "actions": self._hist[i, :k].astype(int).tolist(),
+                "whole": bool(self._hist_whole[i]) and int(self._hist_n[i]) <= self._hist.shape[1],
+                "status": int(self.status[i]), "engine": getattr(ve, "__file__", "")}
 
     def enable_calc(self) -> None:
 
@@ -329,16 +358,43 @@ class VecEnv:
 
 
 
+        self._stepped = True
+        if self._hist is not None:
+            at = self._hist_n
+            fits = np.flatnonzero(at < self._hist.shape[1])
+            self._hist[fits, at[fits]] = np.asarray(actions)[fits]
+            self._hist_n += 1
         self.pool.step(np.ascontiguousarray(actions, dtype=np.int32))
         self.pool.status(self.status)
         finished = self.status.copy()
-        self.engine_errors += self.pool.errors()
+        errors = self.pool.errors()
+        self.engine_errors += errors
+        if self._hist is not None and self.failure_dir is not None and (finished == -3).any():
+            self._write_failures(np.flatnonzero(finished == -3), errors)
         if on_finish is not None:
             on_finish(finished)
         done = np.flatnonzero(finished >= 0)
         self.games_finished += len(done)
         self.reset_battles(np.flatnonzero((finished >= 0) | (finished == -3)))
         return finished
+
+
+def _write_failures(self, failed: np.ndarray, errors: list[str]) -> None:
+
+
+    try:
+        self.failure_dir.mkdir(parents=True, exist_ok=True)
+        have = len(list(self.failure_dir.glob("failure_*.json")))
+        for i in failed[: max(0, 200 - have)]:
+            rec = self.battle_record(int(i), [str(e) for e in errors])
+            name = f"failure_{time.strftime('%Y%m%d-%H%M%S')}_{rec['seed']}.json"
+            (self.failure_dir / name).write_text(json.dumps(rec), encoding="utf8")
+            print(f"engine failure: battle written to {self.failure_dir / name}", flush=True)
+    except Exception as e:
+        print(f"engine failure: could not write the battle ({e!r})", flush=True)
+
+
+VecEnv._write_failures = _write_failures
 
 
 def potential(mon_features: torch.Tensor, scale: float) -> torch.Tensor:
