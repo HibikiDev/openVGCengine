@@ -34,7 +34,7 @@ the two: test a team against a field, study matchups and brings, review replays,
 
 **Formats.** Every VGC format Showdown offers from VGC 2013 on - Gens 5 to 8, the Scarlet / Violet regulations and Champions -
 except Champions Reg M-A and M-B, which aren't supported yet. Every tool and the training buddy play them all (pick one in the
-Format box; the current regulation, **Champions VGC 2026 Reg M-C**, is the default). Formats with closed team sheets (VGC
+Format box; the current regulation, **Champions VGC 2026 Reg M-D**, is the default). Formats with closed team sheets (VGC
 2013-2022) have a Team sheets switch: closed, as played, or open, with OTS information.
 
 ## The model
@@ -92,8 +92,9 @@ Mode, which works on the CPU too but makes for long runs; the app says so on eve
 The bot as a practice partner, on a Showdown server that runs on your own computer - nobody else can see or join it. It plays every
 buddy format with its full search (on a GPU or the CPU), with the standard VGC timer.
 
-Reg M-C works straight away: until you pick a team, the bot plays one from the **Default** bucket, three regional-winning teams
-that come with the app. You can edit or delete that bucket like any other.
+The current regulation works straight away: until you pick a team, the bot plays one from the **Ladder meta Reg M-D** bucket that
+comes with the app (in Reg M-C: from the **Default** bucket, three regional-winning teams). You can edit or delete the Default
+bucket like any other.
 
 1. **Set it up** - in the app, **Buddy -> Your practice settings**: the name you'll use on the local server, the team the bot plays
    and the format it's for (one team per format: a pasted Showdown export, with or without EVs, a pokepast.es link, or `bucket:<name>`
@@ -101,7 +102,7 @@ that come with the app. You can edit or delete that bucket like any other.
    always leads two mons you pick (and brings the back two you pick), to practise one matchup.
 2. **Start practice bot** - the local server and the bot start.
 3. **Play** - **Open Showdown** on the Buddy page opens the local Showdown in its own window (Showdown's own client page; it needs
-   the internet), use the same name, and challenge **PracticeBot** in one of the "... buddy" formats, e.g. "[Gen 9 Champions] VGC 2026 Reg M-C buddy" (Bo1 or Bo3).
+   the internet), use the same name, and challenge **PracticeBot** in one of the "... buddy" formats, e.g. "[Gen 9 Champions] VGC 2026 Reg M-D buddy" (Bo1 or Bo3).
 4. **Review** - every game is listed under **Recent practice games** with a link to its page: the whole game, turn by turn, and
    **Open in the Replay Analyzer** for where the model would have played differently and how likely it thought each option was.
 
