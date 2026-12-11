@@ -6,7 +6,7 @@ The models openVGCengine ships. The weights aren't in the repo: they're in each 
 
 | File | What it does | Trained on |
 |---|---|---|
-| `ckpt_<update>.pt` | **The policy.** Picks the four to bring, the leads, and every turn's moves and switches, and estimates who is winning. About 20.6M parameters, plus a 0.8M preview network and a 4.1M network that rates every four a team can bring against the other team. | Self-play only: reinforcement learning (PPO) on the engine, against a league of its own earlier versions and fixed opponents, over about 340 million games. No human games. |
+| `ckpt_<update>.pt` | **The policy.** Picks the four to bring, the leads, and every turn's moves and switches, and estimates who is winning. About 20.6M parameters, plus a 0.8M preview network and a 4.1M network that rates every four a team can bring against the other team. | Self-play only: reinforcement learning (PPO) on the engine, against a league of its own earlier versions and fixed opponents, over about 420 million games. No human games. |
 | `reply_policy.pt` | **The reply model.** Predicts what a human would click, so the search plans against people. An earlier, smaller policy (5.6M parameters), fine-tuned. | About 2.2 million decisions from public Showdown replays of Reg M formats. |
 | `preview_head.pt` | **The preview model.** Predicts which four a human opponent brings. | Team previews from the same public replays. |
 
