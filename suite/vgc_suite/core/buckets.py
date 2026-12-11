@@ -321,7 +321,9 @@ def backup_text(name: str, bo3: bool = True) -> str:
 
     b = get(name)
     fmt = b.get("format", MC)
-    teams = [{"format": fmt + ("bo3" if bo3 else ""), "folder": name, "name": t["label"], "export": x}
+
+
+    teams = [{"format": fmt + ("bo3" if bo3 else ""), "folder": name.replace("/", "-"), "name": re.sub(r"\s*/\s*", " & ", t["label"]), "export": x}
              for t, x in zip(b["teams"], team_exports(name))]
     return buddy_backup(teams)
 

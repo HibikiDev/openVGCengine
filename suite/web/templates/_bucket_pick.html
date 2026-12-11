@@ -38,7 +38,7 @@
       const c = document.createElement("input"); c.type = "checkbox"; c.value = i; c.checked = on.has(i);
       c.onchange = () => update(b);
       l.appendChild(c);
-      l.appendChild(document.createTextNode(" " + t.label + " · x" + t.weight + " "));
+      l.appendChild(document.createTextNode(" " + (t.shown || t.label) + " · x" + t.weight + " "));
       const sp = document.createElement("span"); sp.className = "muted"; sp.textContent = (t.species || []).join(" / ");
       l.appendChild(sp); list.appendChild(l);
     });

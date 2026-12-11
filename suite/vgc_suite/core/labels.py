@@ -14,6 +14,57 @@ def mon(name: str | None, lang: str | None = None) -> str:
     return i18n.dex("species", name, lang) if name else (name or "")
 
 
+
+
+
+_TITLE = __import__("re").compile(r"^(?P<num>#\d+ )?(?P<core>.+?)(?: - (?P<mode>[A-Za-z ]+))?$")
+_META = __import__("re").compile(r"^Meta #\d+$")
+_TITLE_WEATHER = {"Rain": "あめ", "Sun": "はれ", "Sand": "すなあらし", "Snow": "ゆき"}
+_TITLE_SPEED = {"Tailwind": ("Tailwind",), "Trick Room": ("Trick Room",), "Tailroom": ("Tailwind", "Trick Room")}
+
+
+def team_title(label: str, lang: str | None = None) -> str:
+
+
+
+
+    lang = lang or i18n.language()
+    if not isinstance(label, str) or lang == "en":
+        return label
+    if _META.match(label):
+        return "メタ " + label[5:]
+    m = _TITLE.match(label)
+    if not m:
+        return label
+    core = []
+    for chunk in __import__("re").split(r"( \+ | / )", m["core"]):
+        if chunk in (" + ", " / "):
+            core.append(chunk)
+            continue
+        mega = chunk.startswith("Mega ")
+        name = i18n.name_ja("species", chunk[5:] if mega else chunk)
+        if not name:
+            return label
+        core.append(("メガ" if mega else "") + name)
+    mode = []
+    for w in (m["mode"] or "").split():
+        mode.append(w)
+    words = " ".join(mode)
+    out_mode = []
+    for wt, ja in _TITLE_WEATHER.items():
+        if words == wt or words.startswith(wt + " "):
+            out_mode.append(ja)
+            words = words[len(wt):].strip()
+    if words:
+        if words not in _TITLE_SPEED:
+            return label
+        moves = [i18n.name_ja("move", x) for x in _TITLE_SPEED[words]]
+        if not all(moves):
+            return label
+        out_mode.append("＋".join(moves))
+    return (m["num"] or "") + "".join(core) + (" - " + " ".join(out_mode) if out_mode else "")
+
+
 _TAGGED_LABEL = __import__("re").compile(r"^(?P<move>.+?)(?: (?:->|→) (?P<target>.+?))?(?P<tag> \+(?:mega|Z-Move|Dynamax|Tera))?$")
 
 

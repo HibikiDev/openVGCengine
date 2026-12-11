@@ -25,7 +25,7 @@
       <details style="margin: 0 0 10px"><summary class="small">{{ _("The {n} teams of this bucket", n=bucket_teams(b)|length) }}</summary>
       <div class="scroll"><table class="tbl" style="width:auto"><tr><th class="tc-seed">{{ _("Bracket seed") }}</th><th>{{ _("Team") }}</th><th></th></tr>
       {% for t in bucket_teams(b) %}<tr><td class="tc-seed"><input type="number" name="rank_{{ loop.index0 }}" min="1" max="{{ LIMITS.topcut_teams }}" value="{{ loop.index }}" style="width:4.5em" disabled></td>
-        <td data-no-icons>{{ t.label }}</td><td class="small muted">{{ t.species|six }}</td></tr>{% endfor %}</table></div>
+        <td data-no-icons>{{ t.label|team_id }}</td><td class="small muted">{{ t.species|six }}</td></tr>{% endfor %}</table></div>
       <p class="small muted tc-seed">{{ _("Seed 1 meets the last seed first, as in a real top cut. Two teams with the same number keep the bucket's order.") }}</p></details>
     </div>{% endfor %}
     <p class="small"><a href="/docs#topcut">{{ _("How it runs") }}</a></p>

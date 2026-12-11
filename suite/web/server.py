@@ -2846,7 +2846,8 @@ def _team_id(s):
 
 
     if not isinstance(s, str) or "/" not in s or not s.endswith("/..."):
-        return s
+        from vgc_suite.core.labels import team_title
+        return team_title(s) if isinstance(s, str) else s
     return "/".join(_i18n.dex("species", x) for x in s[:-4].split("/")) + "/…"
 
 
@@ -3218,7 +3219,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._buckets_page()
         if path == "api/buckets":
             from vgc_suite.core import buckets
-            return self._send(json.dumps(buckets.summaries()), "application/json")
+            got = buckets.summaries()
+            for b in got if isinstance(got, list) else []:
+                for t in b.get("teams") or []:
+                    if isinstance(t, dict) and t.get("label"):
+                        t["shown"] = _team_id(t["label"])
+            return self._send(json.dumps(got), "application/json")
         if path in TOOLS or path == "slot":
             tool = "validate" if path == "slot" else path
             from urllib.parse import parse_qs as _pq

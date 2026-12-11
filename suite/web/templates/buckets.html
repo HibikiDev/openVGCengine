@@ -78,7 +78,7 @@ Ability: Blaze
   <div class="scroll"><table class="tbl">
     <tr><th>{{ _("team") }}</th><th class="num">{{ _("weight") }}</th><th class="num">{{ _("share") }}</th><th>{{ _("six") }}</th><th></th></tr>
     {% set ex = bucket_exports(b.name) %}
-    {% for t in b.teams %}<tr><td class="small">{{ _(t.label) }}</td><td class="num">x{{ '%g'|format(t.weight) }}</td>
+    {% for t in b.teams %}<tr><td class="small">{{ _(t.label)|team_id }}</td><td class="num">x{{ '%g'|format(t.weight) }}</td>
       <td class="num">{{ (t.weight / tot)|pct }}</td><td class="small">{{ t.species|six }}</td>
       <td>{% if ex %}<span><pre hidden>{{ ex[loop.index0] }}</pre><button type="button" class="btn alt inline" style="font-size:.8rem; padding:1px 8px" onclick="copyExport(this)"
         title="{{ _("Copies this team as a Showdown export: in the teambuilder, New Team, Import from text, paste.") }}">{{ _("copy") }}</button></span>{% endif %}</td></tr>{% endfor %}

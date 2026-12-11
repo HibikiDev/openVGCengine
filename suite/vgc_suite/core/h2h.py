@@ -539,7 +539,8 @@ def summarise_bo3(log: dict, a: list[dict], b: list[dict]) -> dict:
             "scorelines": {k: round(lines[k] / max(1, sum(lines.values())), 3) for k in ("2-0", "2-1", "1-2", "0-2")}}
 
 
-def _t1_logs(a: list[dict], b: list[dict], games: list[dict], ckpt: Path, dev, seed: int, fmt, progress) -> list[dict]:
+def _t1_logs(a: list[dict], b: list[dict], games: list[dict], ckpt: Path, dev, seed: int, fmt, progress, errors: list | None = None) -> list[dict]:
+
 
 
 
@@ -565,10 +566,14 @@ def _t1_logs(a: list[dict], b: list[dict], games: list[dict], ckpt: Path, dev, s
                 from . import h2h_examples
                 res = turn1_lab(a, b, ba, bb, ckpt, n=6, pairs=2, device=str(dev), seed=seed + 31 * gi["game"], fmt=fmt,
                                 port=h2h_examples.T1_PORT or h2h_examples.LOCAL_PORT)
-            except Exception:
+            except Exception as e:
+                if errors is not None:
+                    errors.append(f"game {gi['game']}: {type(e).__name__}: {e}"[:300])
                 continue
             ex = [e for e in res.get("examples") or [] if e.get("lines")]
             if not ex:
+                if errors is not None:
+                    errors.append(f"game {gi['game']}: no sample with a log ({str(res.get('error') or [e.get('error') for e in res.get('examples') or []])[:200]})")
                 continue
 
             sig = lambda e: tuple(ln for ln in e["lines"] if ln.startswith(("|move|", "|switch|", "|-mega|")) and "|turn|" not in ln)
@@ -629,7 +634,10 @@ def run_h2h(a: list[dict], b: list[dict], ckpt: Path, games: int = 4000, seed: i
         from .preview_advisor import advise
         rep["matrix"] = advise(agent, a, b, k=matrix_k, games=matrix_games, seed=seed, all_rows=True)
     if mixes is not None and bo3 and (rep.get("bo3") or {}).get("games"):
-        rep["t1_logs"] = _t1_logs(a, b, rep["bo3"]["games"], ckpt, dev, seed, fmt, progress)
+        t1_errors: list = []
+        rep["t1_logs"] = _t1_logs(a, b, rep["bo3"]["games"], ckpt, dev, seed, fmt, progress, t1_errors)
+        if t1_errors:
+            rep["t1_errors"] = t1_errors
     if examples:
         from .h2h_examples import play_examples
         rep["examples"] = play_examples(a, b, ckpt, examples, deep=deep, device=str(dev), seed=seed, bo3=bo3, progress=progress, fmt=fmt,
