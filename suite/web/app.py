@@ -37,6 +37,11 @@ LOG = ROOT / "trainer/runs/app.out"
 INSTANCE = ROOT / "trainer/runs/app_instance.json"
 
 
+
+
+APP_PORT = 47613
+
+
 def _other_copy() -> bool:
 
 
@@ -55,6 +60,15 @@ def _other_copy() -> bool:
     except (OSError, ValueError):
         return False
     return ans.get("app") == TITLE and ans.get("pid") == pid
+
+
+def _port_taken(port: int) -> bool:
+
+
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1.0)
+        return s.connect_ex(("127.0.0.1", port)) == 0
 
 
 def _log_to_file() -> None:
@@ -80,6 +94,10 @@ def main() -> int:
     ap.add_argument("--device", help="cuda | mps | cpu (default: the best available)")
     ap.add_argument("--sprites", default=str(ROOT / "sprites"), help="a folder of Pokemon sprite images for the optional icons")
     ap.add_argument("--smoke", action="store_true", help="open, check the page loaded, close (exit 1 if it didn't)")
+    ap.add_argument("--smoke-port", type=int, default=0, help="with --smoke: serve on this port, print what the window's storage "
+                    "holds under a test key and write --smoke-put there (the install test: two runs on one port, the second "
+                    "must read the first one's value; 0 = a free port, nothing stored)")
+    ap.add_argument("--smoke-put", default="", help="with --smoke-port: the value to store")
     ap.add_argument("--debug", action="store_true", help="the web inspector (right click -> Inspect)")
     ap.add_argument("--browser", action="store_true", help="the pages in the default browser instead of the app's window (what the "
                     "app does by itself without pywebview or, on Windows, without the Edge WebView2 Runtime)")
@@ -100,7 +118,10 @@ def main() -> int:
           f"buddy server {before[1]} (left running at close)", flush=True)
     from vgc_suite import update
     update.finish()
-    srv, url = server.start(0, args.device, False, Path(args.sprites))
+    port = args.smoke_port if args.smoke else 0 if _port_taken(APP_PORT) else APP_PORT
+    if not port and not args.smoke:
+        print(f"app: port {APP_PORT} is taken - a free one instead (remembered teams and settings are not shown this time)", flush=True)
+    srv, url = server.start(port, args.device, False, Path(args.sprites))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print(f"suite on {url}  (device {server.Handler.jobs.device})", flush=True)
     if not args.smoke:
@@ -134,6 +155,10 @@ def main() -> int:
         w.events.minimized += lambda: play.__setitem__("minimized", True)
         w.events.restored += lambda: play.__setitem__("minimized", False)
         w.events.maximized += lambda: play.__setitem__("minimized", False)
+
+
+        from vgc_suite import showdown_teams
+        threading.Thread(target=showdown_teams.mirror, args=(w, lambda: w in webview.windows), daemon=True).start()
     server.OPEN_WINDOW = open_window
     server.QUIT_APP = window.destroy
     main_state = {"minimized": False}
@@ -164,6 +189,11 @@ def main() -> int:
             links = window.evaluate_js("document.querySelectorAll('nav a').length")
             result["ok"] = bool(title) and (links or 0) > 3
             print(f"smoke: title {title!r}, {links} nav links -> {'ok' if result['ok'] else 'FAILED'}", flush=True)
+            if args.smoke_port:
+                had = window.evaluate_js("localStorage.getItem('openvgc.smoke')")
+                window.evaluate_js(f"localStorage.setItem('openvgc.smoke', {json.dumps(args.smoke_put)})")
+                print(f"smoke: stored {had!r}, put {args.smoke_put!r}", flush=True)
+                time.sleep(2)
         finally:
             window.destroy()
 
