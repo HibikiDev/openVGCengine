@@ -5015,9 +5015,9 @@
 			"suite/web/templates/about.html:2"
 		]
 	},
-	"Something broke or looks wrong? Write to me - a few lines on what you did and what happened are enough.": {
-		"ja": "動かない、表示がおかしいなどがあれば連絡してください。何をして何が起きたかを数行書いてもらえれば十分です。",
-		"reviewed": true,
+	"Something broke, looks wrong or runs slowly? Write to me - a few lines on what you did and what happened are enough.": {
+		"ja": "動かない、表示がおかしい、動作が遅いなどがあれば連絡してください。何をして何が起きたかを数行書いてもらえれば十分です。",
+		"reviewed": false,
 		"where": [
 			"suite/web/templates/about.html:20"
 		]
@@ -5036,9 +5036,9 @@
 			"suite/web/templates/about.html:26"
 		]
 	},
-	"The versions, your device, and the last failed runs with their error. Read it first - copy only what you're happy to share. Paths to your user folder are shortened to <code>~</code>.": {
-		"ja": "バージョン、お使いの端末、最近失敗した実行とそのエラーです。先に内容を確認し、共有してよい部分だけをコピーしてください。ユーザーフォルダーのパスは<code>~</code>に短縮されています。",
-		"reviewed": true,
+	"The versions, your computer's processor, memory and graphics card, your last runs, and the last failed runs with their error. The list of runs has only the tool, its settings, the number of teams and games and the time it took - not your teams or results. Nothing is sent by itself: read it first and copy only what you're happy to share. Paths to your user folder are shortened to <code>~</code>.": {
+		"ja": "バージョン、お使いのPCのCPU・メモリ・グラフィックボード、最近の実行、最近失敗した実行とそのエラーです。実行の一覧に入るのは、ツール名、設定、チーム数と対戦数、かかった時間だけで、チームの内容や結果は入りません。自動で送信されることはありません。先に内容を確認し、共有してよい部分だけをコピーしてください。ユーザーフォルダーのパスは<code>~</code>に短縮されています。",
+		"reviewed": false,
 		"where": [
 			"suite/web/templates/about.html:27"
 		]

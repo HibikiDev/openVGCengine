@@ -5,17 +5,19 @@
 
 
 
+
 from __future__ import annotations
 
 import json
 import platform
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import __version__
+from . import __version__, machine
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "HibikiDev/openVGCengine"
@@ -94,6 +96,70 @@ def _scrub(text: str) -> str:
     return re.sub(r"([A-Za-z]:[\\/]+Users[\\/]+)[^\\/\s\"']+", r"\1<user>", text)
 
 
+TOOLS = {"validate": "Team Deep Dive", "h2h": "Head-to-head", "preview": "Preview Advisor", "playout": "Play-out", "turn1": "Play-out",
+         "tournament": "Tournament", "topcut": "Top cut", "analyze": "Analyzer", "spreads": "Tune spreads", "fieldplay": "Series vs a field",
+         "takeover": "Play from turn", "t1sheet": "Turn-1 sheet", "mxsearch": "Matchup search", "mxcheck": "Matchup check"}
+NO_MODE = ("spreads", "t1sheet", "mxsearch", "mxcheck")
+CANCELLED = ("Cancelled.", "Cancelled before it started.")
+RUNS = 15
+
+
+def _clock(s: float) -> str:
+    s = max(0, round(s))
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def run_line(j: dict) -> str | None:
+
+
+
+    tool, status = j.get("tool"), j.get("status")
+    if tool not in TOOLS or status not in ("done", "error"):
+        return None
+    p = j.get("params") if isinstance(j.get("params"), dict) else {}
+    r = j.get("result") if isinstance(j.get("result"), dict) else {}
+
+    def num(*vals: object) -> int | None:
+        for v in vals:
+            if isinstance(v, bool):
+                continue
+            if isinstance(v, int) or (isinstance(v, str) and re.fullmatch(r"[0-9]{1,9}", v)):
+                return int(v)
+        return None
+
+    parts = ["Change a slot" if tool == "validate" and r.get("sweep") else TOOLS[tool]]
+    if tool not in NO_MODE:
+        if p.get("deep") or r.get("deep") or r.get("search") or r.get("searched"):
+            parts.append("Search Mode")
+        elif status == "done":
+            parts.append("Fast Mode")
+    fmt = r.get("format") or p.get("format")
+    if isinstance(fmt, str) and re.fullmatch(r"gen[0-9][a-z0-9]{1,40}", fmt):
+        parts.append(fmt)
+    size = lambda v: len(v) if isinstance(v, list) and v else None
+    teams = {"validate": size(r.get("opponents")), "tournament": size(r.get("teams")), "topcut": size(r.get("teams")),
+             "fieldplay": size(r.get("teams")), "spreads": num(r.get("teams"))}.get(tool)
+    if teams:
+        parts.append(f"{teams} teams")
+    searched = r.get("searched") if isinstance(r.get("searched"), dict) else {}
+    for n, word in ((num(r.get("players")), "players"), (num(r.get("events")), "events"),
+                    (num(r.get("games"), searched.get("games"), r.get("n") if tool in ("playout", "turn1") else None), "games")):
+        if n:
+            parts.append(f"{n} {word}")
+    m = re.search(r"ckpt_[0-9]+", str(j.get("model") or ""))
+    if m:
+        parts.append(m[0])
+    a, b = j.get("started"), j.get("finished")
+    took = _clock(b - a) if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b)) else None
+    if status == "done":
+        parts.append(f"took {took or '?'}")
+    else:
+        parts.append(("cancelled" if j.get("error") in CANCELLED else "failed") + (f" after {took}" if took else ""))
+    c = j.get("created")
+    day = time.strftime("%Y-%m-%d", time.localtime(c)) + "  " if isinstance(c, (int, float)) else ""
+    return day + ", ".join(parts)
+
+
 def diagnostics(jobs: list[dict] | None = None, device: str = "", gpu_name: str = "") -> str:
 
     b = bundle_info()
@@ -113,7 +179,11 @@ def diagnostics(jobs: list[dict] | None = None, device: str = "", gpu_name: str 
     except Exception:
         lines.append("vgc_engine: not importable")
     lines.append(f"{platform.system()} {platform.release()} ({platform.machine()}); Python {sys.version.split()[0]}")
-    failed = [j for j in (jobs or []) if j.get("status") == "error" and j.get("error") not in ("Cancelled.", "Cancelled before it started.")]
+    lines += machine.lines()
+    runs = [ln for j in (jobs or []) if (ln := run_line(j))][:RUNS]
+    if runs:
+        lines += ["", "last runs (settings, counts and times; no teams or results):"] + [f"  {ln}" for ln in runs]
+    failed = [j for j in (jobs or []) if j.get("status") == "error" and j.get("error") not in CANCELLED]
     for j in failed[:3]:
         lines.append("")
         lines.append(f"failed run: {j.get('tool')} {j.get('id')}: {j.get('error')}")

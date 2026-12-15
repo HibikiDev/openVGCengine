@@ -17,14 +17,14 @@
 
 <div class="card" id="bug">
   <h2>{{ _("Report a bug") }}</h2>
-  <p>{{ _("Something broke or looks wrong? Write to me - a few lines on what you did and what happened are enough.") }}</p>
+  <p>{{ _("Something broke, looks wrong or runs slowly? Write to me - a few lines on what you did and what happened are enough.") }}</p>
   <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
     <pre style="margin:0; display:inline-block">{{ contact }}</pre>
     <button type="button" class="btn alt inline" onclick="copyExport(this)">{{ _("Copy") }}</button>
   </div>
   <p class="small muted">{{ _("Or open an issue on GitHub:") }} <a href="{{ issues }}" target="_blank" rel="noopener">{{ issues }}</a></p>
   <h3>{{ _("Details to include") }}</h3>
-  <p class="small">{{ _("The versions, your device, and the last failed runs with their error. Read it first - copy only what you're happy to share. Paths to your user folder are shortened to <code>~</code>.")|safe }}</p>
+  <p class="small">{{ _("The versions, your computer's processor, memory and graphics card, your last runs, and the last failed runs with their error. The list of runs has only the tool, its settings, the number of teams and games and the time it took - not your teams or results. Nothing is sent by itself: read it first and copy only what you're happy to share. Paths to your user folder are shortened to <code>~</code>.")|safe }}</p>
   <div>
     <pre style="white-space:pre-wrap; max-height:340px; overflow:auto">{{ diag }}</pre>
     <button type="button" class="btn alt" onclick="copyExport(this)" style="padding:4px 12px">{{ _("Copy") }}</button>
