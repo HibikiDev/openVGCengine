@@ -3536,6 +3536,7 @@ pub const MEGA_STONES: &[(ItemId, SpeciesId, SpeciesId)] = &[
     (item_ids::GOLISOPITE, 146, 147),
     (item_ids::GOLURKITE, 148, 149),
     (item_ids::GRENINJITE, 157, 158),
+    (item_ids::GRENINJITE, 740, 158),
     (item_ids::GYARADOSITE, 160, 161),
     (item_ids::HAWLUCHANITE, 163, 164),
     (item_ids::HERACRONITE, 166, 167),

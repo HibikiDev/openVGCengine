@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,13650,41508,36955,51092",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "heatran",
+			"item": "toxicorb",
+			"ability": "toxicboost",
+			"moves": [
+				"dualwingbeat",
+				"aquatail",
+				"woodhammer",
+				"metalsound"
+			],
+			"nature": "lonely",
+			"evs": {
+				"hp": 32,
+				"atk": 29,
+				"def": 8,
+				"spa": 14,
+				"spd": 30,
+				"spe": 26
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiristretchy",
+			"item": "heatranite",
+			"ability": "toxicboost",
+			"moves": [
+				"brickbreak",
+				"clangoroussoul",
+				"populationbomb",
+				"vinewhip"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 32,
+				"atk": 9,
+				"def": 20,
+				"spa": 21,
+				"spd": 22,
+				"spe": 13
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "tatsugiridroopy",
+			"item": "greninjite",
+			"ability": "flamebody",
+			"moves": [
+				"electrify",
+				"kowtowcleave",
+				"fissure",
+				"painsplit"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 30,
+				"def": 1,
+				"spa": 17,
+				"spd": 18,
+				"spe": 6
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "zangoose",
+			"item": "greninjite",
+			"ability": "battlebond",
+			"moves": [
+				"burningjealousy",
+				"nightshade",
+				"blazekick",
+				"amnesia"
+			],
+			"nature": "rash",
+			"evs": {
+				"hp": 32,
+				"atk": 23,
+				"def": 4,
+				"spa": 11,
+				"spd": 13,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "greninja",
+			"item": "greninjite",
+			"ability": "flamebody",
+			"moves": [
+				"dragonclaw",
+				"grassknot",
+				"noretreat",
+				"bulletpunch"
+			],
+			"nature": "quiet",
+			"evs": {
+				"hp": 32,
+				"atk": 30,
+				"def": 17,
+				"spa": 28,
+				"spd": 1,
+				"spe": 20
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "tatsugirinite",
+			"ability": "flashfire",
+			"moves": [
+				"charm",
+				"risingvoltage",
+				"forestscurse",
+				"zenheadbutt"
+			],
+			"nature": "careful",
+			"evs": {
+				"hp": 32,
+				"atk": 8,
+				"def": 2,
+				"spa": 12,
+				"spd": 21,
+				"spe": 17
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "zangoose",
+			"item": "toxicorb",
+			"ability": "battlebond",
+			"moves": [
+				"bounce",
+				"confuseray",
+				"shedtail",
+				"bravebird"
+			],
+			"nature": "lax",
+			"evs": {
+				"hp": 32,
+				"atk": 17,
+				"def": 26,
+				"spa": 15,
+				"spd": 30,
+				"spe": 31
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "heatran",
+			"item": "greninjite",
+			"ability": "immunity",
+			"moves": [
+				"flyingpress",
+				"sweetkiss",
+				"auroraveil",
+				"aerialace"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 15,
+				"def": 20,
+				"spa": 11,
+				"spd": 15,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 2, move 4 1",
+			"p2": "move 1 1, move 2 2"
+		},
+		{
+			"p1": "move 3 -2, move 1 1",
+			"p2": "move 4 1, move 1 1 mega"
+		},
+		{
+			"p1": "move 3 2, switch 3",
+			"p2": "switch 4, move 1 2"
+		},
+		{
+			"p1": "move 3 2, switch 4",
+			"p2": "move 4 -2, switch 4"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "pass, switch 4"
+		},
+		{
+			"p1": "move 4 1, move 3 2",
+			"p2": "move 2 2, move 4 2"
+		}
+	]
+}

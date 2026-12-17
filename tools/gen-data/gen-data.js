@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { Dex, toID } = require('./lib/showdown');
 
-const DEFAULT_FORMAT = 'gen9championsvgc2026regmc';
+const DEFAULT_FORMAT = 'gen9championsvgc2026regmd';
 const OUT_DIR = path.join(__dirname, 'out');
 
 function parseArgs(argv) {

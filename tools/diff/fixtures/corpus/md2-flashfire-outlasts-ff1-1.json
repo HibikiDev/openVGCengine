@@ -1,0 +1,290 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,36882,65028,25127,64461",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "noivern",
+			"item": "yacheberry",
+			"ability": "mummy",
+			"moves": [
+				"flamethrower",
+				"batonpass",
+				"worryseed",
+				"willowisp"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 32,
+				"atk": 10,
+				"def": 28,
+				"spa": 0,
+				"spd": 9,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "staraptor",
+			"item": "silverpowder",
+			"ability": "trace",
+			"moves": [
+				"tackle",
+				"worryseed",
+				"flamethrower",
+				"firefang"
+			],
+			"nature": "quiet",
+			"evs": {
+				"hp": 32,
+				"atk": 31,
+				"def": 6,
+				"spa": 4,
+				"spd": 20,
+				"spe": 1
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "arboliva",
+			"item": "lifeorb",
+			"ability": "flashfire",
+			"moves": [
+				"worryseed",
+				"fireblast",
+				"gastroacid",
+				"tackle"
+			],
+			"nature": "hasty",
+			"evs": {
+				"hp": 32,
+				"atk": 28,
+				"def": 12,
+				"spa": 24,
+				"spd": 25,
+				"spe": 21
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "meganium",
+			"item": "poisonbarb",
+			"ability": "flashfire",
+			"moves": [
+				"heatwave",
+				"flamethrower",
+				"tackle",
+				"skillswap"
+			],
+			"nature": "lax",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 6,
+				"spa": 11,
+				"spd": 32,
+				"spe": 18
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "espathra",
+			"item": "lumberry",
+			"ability": "trace",
+			"moves": [
+				"heatwave",
+				"willowisp",
+				"flamethrower",
+				"firefang"
+			],
+			"nature": "bashful",
+			"evs": {
+				"hp": 32,
+				"atk": 14,
+				"def": 12,
+				"spa": 2,
+				"spd": 16,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "zoroarkhisui",
+			"item": "blackbelt",
+			"ability": "flashfire",
+			"moves": [
+				"batonpass",
+				"firefang",
+				"willowisp",
+				"gastroacid"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 3,
+				"def": 25,
+				"spa": 15,
+				"spd": 24,
+				"spe": 20
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "lycanrocdusk",
+			"item": "expertbelt",
+			"ability": "flashfire",
+			"moves": [
+				"gastroacid",
+				"flamethrower",
+				"heatwave",
+				"firefang"
+			],
+			"nature": "calm",
+			"evs": {
+				"hp": 32,
+				"atk": 4,
+				"def": 14,
+				"spa": 13,
+				"spd": 5,
+				"spe": 14
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "chandelure",
+			"item": "poisonbarb",
+			"ability": "wanderingspirit",
+			"moves": [
+				"worryseed",
+				"firefang",
+				"gastroacid",
+				"willowisp"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 32,
+				"atk": 24,
+				"def": 30,
+				"spa": 12,
+				"spd": 6,
+				"spe": 2
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 1, move 3 2",
+			"p2": "move 2 1, move 4 1"
+		},
+		{
+			"p1": "move 3 2, move 1 -1",
+			"p2": "move 4 -2, move 4 2"
+		},
+		{
+			"p1": "move 4 1, switch 4",
+			"p2": "switch 3, move 2 1"
+		},
+		{
+			"p1": "move 4 1, switch 4",
+			"p2": "move 1 -2, move 1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "pass, switch 4"
+		},
+		{
+			"p1": "move 3 -2, move 2 1",
+			"p2": "switch 3, move 4 1"
+		},
+		{
+			"p1": "switch 4, move 4 2",
+			"p2": "switch 3, move 3 -1"
+		},
+		{
+			"p1": "move 2 1, move 2 1",
+			"p2": "switch 3, move 4 1"
+		}
+	]
+}

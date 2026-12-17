@@ -1011,7 +1011,8 @@
 		"id": "greninjite",
 		"name": "Greninjite",
 		"megaStone": {
-			"Greninja": "Greninja-Mega"
+			"Greninja": "Greninja-Mega",
+			"Greninja-Bond": "Greninja-Mega"
 		},
 		"megaEvolves": null,
 		"isBerry": false,

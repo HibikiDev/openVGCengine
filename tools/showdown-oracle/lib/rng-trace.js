@@ -128,7 +128,10 @@ const realChangeAction = BattleQueue.prototype.changeAction;
 
 
 
-function startTrace() {
+
+
+
+function startTrace(battle = null) {
 	const trace = [];
 	let bookkeepingDepth = 0;
 
@@ -207,24 +210,30 @@ function startTrace() {
 			calledMoveTarget = saved;
 		}
 	};
-	Battle.prototype.getRandomTarget = function (...args) {
+	const tagRandomTarget = original => function (...args) {
 		const saved = bookkeepingDepth;
 		const curse = this.activeMove && this.activeMove.id === 'curse' && args[0] && args[0].hasType('Ghost');
 
 
 		const bide = this.activeMove && this.activeMove.id === 'bide' && args[1] && (args[1].id || args[1]) === 'pound';
-		bookkeepingDepth = untargetedAction || curse || smartRetarget || calledMoveTarget || bide || overrideRetarget || selfLocRetarget ? 0 : saved + 1;
+
+
+		const retarget = /getMoveTargets/.test(new Error().stack.split(String.fromCharCode(10))[2] || '');
+		bookkeepingDepth = retarget ? saved + 1 : untargetedAction || curse || smartRetarget || calledMoveTarget || bide || overrideRetarget || selfLocRetarget ? 0 : saved + 1;
 		untargetedAction = false;
 		smartRetarget = false;
 		overrideRetarget = false;
 		selfLocRetarget = false;
 		calledMoveTarget = false;
 		try {
-			return realGetRandomTarget.apply(this, args);
+			return original.apply(this, args);
 		} finally {
 			bookkeepingDepth = saved;
 		}
 	};
+	Battle.prototype.getRandomTarget = tagRandomTarget(realGetRandomTarget);
+	const ownGetRandomTarget = battle && Object.hasOwn(battle, 'getRandomTarget') ? battle.getRandomTarget : null;
+	if (ownGetRandomTarget) battle.getRandomTarget = tagRandomTarget(ownGetRandomTarget);
 
 
 
@@ -418,6 +427,7 @@ function startTrace() {
 			PRNG.prototype.random = realRandom;
 			PRNG.prototype.shuffle = realShuffle;
 			Battle.prototype.getRandomTarget = realGetRandomTarget;
+			if (ownGetRandomTarget) battle.getRandomTarget = ownGetRandomTarget;
 			BattleQueue.prototype.resolveAction = realResolveAction;
 			BattleActions.prototype.runMove = realRunMove;
 			BattleActions.prototype.useMoveInner = realUseMoveInner;

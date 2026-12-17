@@ -5,7 +5,7 @@ const scenario = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const inline = process.argv[3] === 'inline';
 const battle = new Battle({ formatid: scenario.format, seed: scenario.seed, p1: { name: 'p1', team: scenario.team1 }, p2: { name: 'p2', team: scenario.team2 } });
 battle.choose('p1', 'team 1234'); battle.choose('p2', 'team 1234');
-const { trace, stop } = startTrace();
+const { trace, stop } = startTrace(battle);
 let seen = 0;
 if (inline) {
 

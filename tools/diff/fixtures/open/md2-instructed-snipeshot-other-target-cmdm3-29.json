@@ -1,0 +1,290 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,25998,21321,19876,26113",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "charizard",
+			"item": "",
+			"ability": "commander",
+			"moves": [
+				"explosion",
+				"lifedew",
+				"coaching",
+				"snipeshot"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 16,
+				"def": 11,
+				"spa": 9,
+				"spd": 0,
+				"spe": 6
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "noivern",
+			"item": "leftovers",
+			"ability": "commander",
+			"moves": [
+				"earthquake",
+				"terablast",
+				"followme",
+				"explosion"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 27,
+				"def": 13,
+				"spa": 3,
+				"spd": 9,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "pawmot",
+			"item": "magnet",
+			"ability": "commander",
+			"moves": [
+				"taunt",
+				"instruct",
+				"surf",
+				"snipeshot"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 32,
+				"atk": 23,
+				"def": 16,
+				"spa": 4,
+				"spd": 20,
+				"spe": 26
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "pyroar",
+			"item": "payapaberry",
+			"ability": "commander",
+			"moves": [
+				"dragontail",
+				"instruct",
+				"terablast",
+				"metronome"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 2,
+				"def": 17,
+				"spa": 16,
+				"spd": 24,
+				"spe": 2
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "metagross",
+			"item": "focussash",
+			"ability": "commander",
+			"moves": [
+				"orderup",
+				"icebeam",
+				"curse",
+				"acupressure"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 12,
+				"def": 23,
+				"spa": 1,
+				"spd": 29,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "grassyseed",
+			"ability": "commander",
+			"moves": [
+				"metronome",
+				"solarbeam",
+				"followme",
+				"counter"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 19,
+				"def": 8,
+				"spa": 18,
+				"spd": 14,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "icyrock",
+			"ability": "commander",
+			"moves": [
+				"surf",
+				"encore",
+				"pollenpuff",
+				"helpinghand"
+			],
+			"nature": "gentle",
+			"evs": {
+				"hp": 32,
+				"atk": 32,
+				"def": 26,
+				"spa": 18,
+				"spd": 31,
+				"spe": 2
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "raichualola",
+			"item": "payapaberry",
+			"ability": "commander",
+			"moves": [
+				"counter",
+				"explosion",
+				"surf",
+				"snipeshot"
+			],
+			"nature": "naive",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 14,
+				"spa": 24,
+				"spd": 24,
+				"spe": 17
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 -2, move 3",
+			"p2": "move 4 -1, move 1"
+		},
+		{
+			"p1": "move 3 -2, switch 3",
+			"p2": "move 1 -2, move 4"
+		},
+		{
+			"p1": "move 4 1, move 1 2",
+			"p2": "move 3, switch 4"
+		},
+		{
+			"p1": "move 4 2, move 2 -1",
+			"p2": "move 1 1, move 1"
+		},
+		{
+			"p1": "move 1, move 1 -1",
+			"p2": "move 1 2, switch 4"
+		},
+		{
+			"p1": "switch 3, pass",
+			"p2": "pass, switch 3"
+		},
+		{
+			"p1": "move 1, move 2 1",
+			"p2": "move 2 -2, move 2 2"
+		},
+		{
+			"p1": "pass, switch 4",
+			"p2": "pass, pass"
+		}
+	]
+}

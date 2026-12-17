@@ -1,0 +1,282 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,61713,17455,60909,37613",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "ninetalesalola",
+			"item": "toxicorb",
+			"ability": "toxicboost",
+			"moves": [
+				"spiritshackle",
+				"mistyterrain",
+				"worryseed",
+				"safeguard"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 1,
+				"def": 17,
+				"spa": 14,
+				"spd": 0,
+				"spe": 20
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "meganium",
+			"item": "fairyfeather",
+			"ability": "poisontouch",
+			"moves": [
+				"infestation",
+				"screech",
+				"waterspout",
+				"stoneaxe"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 23,
+				"def": 32,
+				"spa": 24,
+				"spd": 23,
+				"spe": 8
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "grimmsnarl",
+			"item": "shedshell",
+			"ability": "illusion",
+			"moves": [
+				"pound",
+				"shedtail",
+				"protect",
+				"seedbomb"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 2,
+				"spa": 1,
+				"spd": 16,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "sneasler",
+			"item": "roseliberry",
+			"ability": "poisontouch",
+			"moves": [
+				"vinewhip",
+				"forestscurse",
+				"roleplay",
+				"guardsplit"
+			],
+			"nature": "hasty",
+			"evs": {
+				"hp": 32,
+				"atk": 12,
+				"def": 32,
+				"spa": 26,
+				"spd": 5,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "sableye",
+			"item": "hardstone",
+			"ability": "toxicboost",
+			"moves": [
+				"gravapple",
+				"aquastep",
+				"imprison",
+				"sunnyday"
+			],
+			"nature": "naive",
+			"evs": {
+				"hp": 32,
+				"atk": 20,
+				"def": 9,
+				"spa": 25,
+				"spd": 23,
+				"spe": 3
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon1",
+			"species": "alakazam",
+			"item": "passhoberry",
+			"ability": "toxicboost",
+			"moves": [
+				"petalblizzard",
+				"doublekick",
+				"boomburst",
+				"muddywater"
+			],
+			"nature": "bashful",
+			"evs": {
+				"hp": 32,
+				"atk": 20,
+				"def": 7,
+				"spa": 20,
+				"spd": 3,
+				"spe": 25
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "mawile",
+			"item": "normalgem",
+			"ability": "toxicboost",
+			"moves": [
+				"fierydance",
+				"flowertrick",
+				"chillyreception",
+				"darkestlariat"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 32,
+				"atk": 26,
+				"def": 31,
+				"spa": 12,
+				"spd": 6,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "lopunny",
+			"item": "persimberry",
+			"ability": "illusion",
+			"moves": [
+				"trailblaze",
+				"leechlife",
+				"topsyturvy",
+				"slam"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 30,
+				"spa": 8,
+				"spd": 7,
+				"spe": 2
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 1, move 4 1",
+			"p2": "move 4, move 2 2"
+		},
+		{
+			"p1": "move 1 1, switch 4",
+			"p2": "move 4, move 4"
+		},
+		{
+			"p1": "move 1 -2, move 1 2",
+			"p2": "move 1 -2, move 3"
+		},
+		{
+			"p1": "move 1 -2, move 3 -1",
+			"p2": "switch 4, move 2 2"
+		},
+		{
+			"p1": "pass, switch 4",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 1 1, move 1 -1",
+			"p2": "move 4 2, move 2 2"
+		}
+	]
+}

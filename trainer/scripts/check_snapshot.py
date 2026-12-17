@@ -12,6 +12,7 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -384,7 +385,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("scenarios", nargs="+", help="scenario files, or directories of them")
     ap.add_argument("--show", type=int, default=8, help="print this many individual mismatches per scenario")
-    ap.add_argument("--diff", default=str(ROOT / "target/debug/diff.exe"), help="the diff binary (writes .dumps.json)")
+    ap.add_argument("--diff", default=os.environ.get("DIFF_EXE") or str(ROOT / "target/debug/diff.exe"), help="the diff binary (writes .dumps.json)")
     args = ap.parse_args()
     counts: Counter = Counter()
     errors: Counter = Counter()
@@ -396,11 +397,15 @@ def main() -> None:
         clean += n == 0
         total_points += pts
         print(f"{p.name}: {'OK' if n == 0 else f'{n} mismatches'} ({pts} decision points)", flush=True)
-    print(f"\n{clean}/{len(paths)} scenarios exact, {total_points} decision points")
+
+    skipped = counts["skipped: engine replay diverged"]
+    print(f"\n{clean - skipped}/{len(paths)} scenarios exact, {total_points} decision points" + (f", {skipped} NOT COMPARED" if skipped else ""))
     for k, v in errors.most_common(10):
         print(f"  {v:6d}  load_state: {k}")
     for k, v in counts.most_common(40):
         print(f"  {v:6d}  {k}")
+    if skipped or clean < len(paths):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

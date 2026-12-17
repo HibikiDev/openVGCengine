@@ -230,11 +230,18 @@ pub struct AbilityRules {
 
 
 
+    pub flash_fire_outlasts_ability: bool,
 
-    pub flash_fire_stays_on_megas: bool,
+
+    pub toxic_boost_modifier: (i64, i64),
 
 
-    pub flash_fire_baton_passed: bool,
+
+
+    pub moves_pass_over_commanding: bool,
+
+
+    pub order_up_needs_tatsugiri: bool,
 
 
     pub stalwart_bypasses_substitute: bool,
@@ -649,8 +656,10 @@ impl Rules {
             sword_shield_every_switch_in: false,
             emergency_exit_clears_switches: false,
             sheer_force_spares_emergency_exit: false,
-            flash_fire_stays_on_megas: true,
-            flash_fire_baton_passed: true,
+            flash_fire_outlasts_ability: true,
+            toxic_boost_modifier: (2, 1),
+            moves_pass_over_commanding: true,
+            order_up_needs_tatsugiri: true,
             stalwart_bypasses_substitute: true,
             modify_move_handlers_counted: true,
             unseen_fist_strips_protect_flag: false,
@@ -790,8 +799,10 @@ impl Rules {
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
             sheer_force_spares_emergency_exit: true,
-            flash_fire_stays_on_megas: false,
-            flash_fire_baton_passed: false,
+            flash_fire_outlasts_ability: false,
+            toxic_boost_modifier: (3, 2),
+            moves_pass_over_commanding: false,
+            order_up_needs_tatsugiri: false,
             stalwart_bypasses_substitute: false,
             modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
@@ -938,8 +949,10 @@ impl Rules {
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
             sheer_force_spares_emergency_exit: true,
-            flash_fire_stays_on_megas: false,
-            flash_fire_baton_passed: false,
+            flash_fire_outlasts_ability: false,
+            toxic_boost_modifier: (3, 2),
+            moves_pass_over_commanding: false,
+            order_up_needs_tatsugiri: false,
             stalwart_bypasses_substitute: false,
             modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
@@ -1085,8 +1098,10 @@ impl Rules {
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
             sheer_force_spares_emergency_exit: true,
-            flash_fire_stays_on_megas: false,
-            flash_fire_baton_passed: false,
+            flash_fire_outlasts_ability: false,
+            toxic_boost_modifier: (3, 2),
+            moves_pass_over_commanding: false,
+            order_up_needs_tatsugiri: false,
             stalwart_bypasses_substitute: false,
             modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
@@ -1241,8 +1256,10 @@ impl Rules {
             sword_shield_every_switch_in: true,
             emergency_exit_clears_switches: true,
             sheer_force_spares_emergency_exit: true,
-            flash_fire_stays_on_megas: false,
-            flash_fire_baton_passed: false,
+            flash_fire_outlasts_ability: false,
+            toxic_boost_modifier: (3, 2),
+            moves_pass_over_commanding: false,
+            order_up_needs_tatsugiri: false,
             stalwart_bypasses_substitute: false,
             modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
@@ -1395,8 +1412,10 @@ impl Rules {
             sword_shield_every_switch_in: false,
             emergency_exit_clears_switches: true,
             sheer_force_spares_emergency_exit: true,
-            flash_fire_stays_on_megas: false,
-            flash_fire_baton_passed: false,
+            flash_fire_outlasts_ability: false,
+            toxic_boost_modifier: (3, 2),
+            moves_pass_over_commanding: false,
+            order_up_needs_tatsugiri: false,
             stalwart_bypasses_substitute: false,
             modify_move_handlers_counted: false,
             unseen_fist_strips_protect_flag: true,
@@ -1473,7 +1492,7 @@ impl Rules {
     pub const CHAMPIONS_MB: Rules = Rules {
         pp_formula: PpFormula::ChampionsRegMB,
         moves: &MOVES_CHAMPIONS_MB,
-        abilities: AbilityRules { flash_fire_stays_on_megas: false, stalwart_bypasses_substitute: false, ..Rules::CHAMPIONS_MC.abilities },
+        abilities: AbilityRules { flash_fire_outlasts_ability: false, stalwart_bypasses_substitute: false, ..Rules::CHAMPIONS_MC.abilities },
         ..Rules::CHAMPIONS_MC
     };
 

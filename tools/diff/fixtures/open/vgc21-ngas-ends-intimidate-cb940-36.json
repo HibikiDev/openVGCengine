@@ -1,0 +1,310 @@
+{
+	"format": "gen8vgc2021",
+	"seed": "gen5,7158,12548,42308,33630",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "Landorus",
+			"item": "Life Orb",
+			"ability": "Sheer Force",
+			"moves": [
+				"Fly",
+				"Protect",
+				"Sludge Bomb",
+				"Psychic"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 0,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 4,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "Weezing",
+			"item": "Shuca Berry",
+			"ability": "Neutralizing Gas",
+			"moves": [
+				"Will-O-Wisp",
+				"Protect",
+				"Taunt",
+				"Sludge Bomb"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "Metagross",
+			"item": "Weakness Policy",
+			"ability": "Clear Body",
+			"moves": [
+				"Zen Headbutt",
+				"Psycho Cut",
+				"Ice Punch",
+				"Protect"
+			],
+			"nature": "Adamant",
+			"evs": {
+				"hp": 252,
+				"atk": 252,
+				"def": 0,
+				"spa": 0,
+				"spd": 4,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon3",
+			"species": "Thundurus-Therian",
+			"item": "Choice Specs",
+			"ability": "Volt Absorb",
+			"moves": [
+				"Dark Pulse",
+				"Sludge Bomb",
+				"Thunderbolt",
+				"Electroweb"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "Incineroar",
+			"item": "Sitrus Berry",
+			"ability": "Intimidate",
+			"moves": [
+				"Flare Blitz",
+				"Darkest Lariat",
+				"Parting Shot",
+				"Fake Out"
+			],
+			"nature": "Careful",
+			"evs": {
+				"hp": 244,
+				"atk": 0,
+				"def": 76,
+				"spa": 0,
+				"spd": 188,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "Togekiss",
+			"item": "Scope Lens",
+			"ability": "Serene Grace",
+			"moves": [
+				"Air Slash",
+				"Yawn",
+				"Follow Me",
+				"Helping Hand"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "Marowak-Alola",
+			"item": "Thick Club",
+			"ability": "Lightning Rod",
+			"moves": [
+				"Flare Blitz",
+				"Poltergeist",
+				"Ally Switch",
+				"Shadow Bone"
+			],
+			"nature": "Brave",
+			"evs": {
+				"hp": 252,
+				"atk": 156,
+				"def": 100,
+				"spa": 0,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "Dusclops",
+			"item": "Eviolite",
+			"ability": "Frisk",
+			"moves": [
+				"Trick Room",
+				"Helping Hand",
+				"Pain Split",
+				"Night Shade"
+			],
+			"nature": "Relaxed",
+			"evs": {
+				"hp": 252,
+				"atk": 0,
+				"def": 76,
+				"spa": 0,
+				"spd": 180,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 1 1, move 3 dynamax",
+			"p2": "move 1 2 dynamax, move 3"
+		},
+		{
+			"p1": "move 1, switch 3",
+			"p2": "move 2 2, switch 4"
+		},
+		{
+			"p1": "move 3 -2, move 3 2",
+			"p2": "move 1 2, switch 3"
+		},
+		{
+			"p1": "pass, switch 4",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 2, move 2 -1",
+			"p2": "move 1 1, move 4 2"
+		},
+		{
+			"p1": "move 1 1, switch 3",
+			"p2": "move 2 -2, move 1 1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "pass, switch 4"
+		},
+		{
+			"p1": "move 1, move 1 -1",
+			"p2": "move 2 2, move 2 -1"
+		},
+		{
+			"p1": "move 4 -2, move 3 -1",
+			"p2": "move 3 -2, move 2 -1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 3, pass"
+		},
+		{
+			"p1": "pass, switch 3",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 1 2, move 3 1",
+			"p2": "move 3 1, move 1 2"
+		}
+	],
+	"teams": [
+		"U21-297",
+		"U21-24"
+	]
+}

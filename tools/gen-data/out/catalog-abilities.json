@@ -582,12 +582,6 @@
 		"flags": []
 	},
 	{
-		"id": "watercompaction",
-		"name": "Water Compaction",
-		"rating": 1.5,
-		"flags": []
-	},
-	{
 		"id": "wellbakedbody",
 		"name": "Well-Baked Body",
 		"rating": 3.5,

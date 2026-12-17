@@ -3528,6 +3528,11 @@
 			"corpus": 12
 		},
 		{
+			"id": "specialorder",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
 			"id": "speedboost",
 			"status": "referenced",
 			"corpus": 11
@@ -3749,6 +3754,11 @@
 		},
 		{
 			"id": "waterbubble",
+			"status": "referenced",
+			"corpus": 0
+		},
+		{
+			"id": "watercompaction",
 			"status": "referenced",
 			"corpus": 0
 		},

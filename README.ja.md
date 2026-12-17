@@ -103,8 +103,8 @@ Defaultリストは他のリストと同じく編集・削除できます。
 3. **対戦** - 練習相手のページの **Showdownを開く** でローカルのShowdownを専用ウィンドウで開き（Showdown公式のクライアントページなので
    インターネット接続が必要です）、同じ名前で **PracticeBot** に「... buddy」のルールで対戦を申し込みます。例：
    「[Gen 9 Champions] VGC 2026 Reg M-D buddy」（Bo1またはBo3）。
-4. **振り返り** - すべての対戦が **最近の練習対戦** にページへのリンクつきで並びます：対戦全体をターンごとに、そして
-   **リプレイ分析で開く** で、モデルならどこで違う選択をしたか、各選択肢をどれくらいの確率で選んだかを確認できます。
+4. **振り返り** - すべての対戦が **最近の練習対戦** にページへのリンクつきで並びます。ページでは対戦全体をターンごとに見られます。
+   **再生** を押すとアニメーションつきのShowdownのリプレイで見られ、**リプレイ分析で開く** を押すと、モデルならどこで違う選択をしたか、各選択肢をどれくらいの確率で選んだかを確認できます。
 
 **コーチ。** 練習の設定で **コーチ** にチェックを入れると、ローカルサーバーでの自分の対戦中に、自分だけに見えるパネルで
 毎ターンのボットの読みが表示されます：探索が勧める行動と、相手の行動の予想です。練習専用で、他の機能と同じく
@@ -216,7 +216,7 @@ cd openVGCengine
 
 # 1. エンジンが移植しているバージョンのShowdown（vendor/ - このリポジトリには含まれません）
 git clone https://github.com/smogon/pokemon-showdown vendor/pokemon-showdown
-git -C vendor/pokemon-showdown checkout d5a4a8f1e89e9a996bf72665daf12dd851b48bda     # SHOWDOWN_PIN.md
+git -C vendor/pokemon-showdown checkout 71f3f3178ae50583272f9686a29c6c3a877f3e6f     # SHOWDOWN_PIN.md
 (cd vendor/pokemon-showdown && npm ci --omit=dev && node build)
 
 # 2. Python：まずGPUに合ったPyTorch（下の表。ここではCUDA 13.0）、次に残り
@@ -280,6 +280,7 @@ Linuxでは、デスクトップのウィンドウにpywebviewのGUIバックエ
 | pokepast.esのリンクを含む仮想敵リストを保存するとき | pokepast.es |
 | 「アップデートを確認」 | api.github.com |
 | 練習相手のページからShowdownを開くとき | play.pokemonshowdown.com |
+| 対戦ページで「再生」を押すとき（Showdownのリプレイプレイヤーと画像。対戦の内容は送信されません） | play.pokemonshowdown.com |
 | そこで登録済みの名前を使うとき | Showdownのログインサーバー（通常のShowdownクライアントと同じ） |
 
 あなたやあなたのチームについての情報は何も送信しません。テレメトリーもありません。

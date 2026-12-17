@@ -168,6 +168,8 @@ pub fn on_switch_in(battle: &mut Battle, actor: Actor) {
             boost_here(battle, actor, [0, 1, 0, 0, 0, 0, 0]);
         }
 
+        ability_ids::SPECIALORDER => boost_here(battle, actor, [0, 0, 1, 0, 0, 0, 0]),
+
 
         ability_ids::TRUANT => {
             let m = mon_at_mut(battle, actor);

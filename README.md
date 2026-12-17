@@ -104,7 +104,7 @@ bucket like any other.
 3. **Play** - **Open Showdown** on the Buddy page opens the local Showdown in its own window (Showdown's own client page; it needs
    the internet), use the same name, and challenge **PracticeBot** in one of the "... buddy" formats, e.g. "[Gen 9 Champions] VGC 2026 Reg M-D buddy" (Bo1 or Bo3).
 4. **Review** - every game is listed under **Recent practice games** with a link to its page: the whole game, turn by turn, and
-   **Open in the Replay Analyzer** for where the model would have played differently and how likely it thought each option was.
+   **Watch** to see it as an animated Showdown replay, **Open in the Replay Analyzer** for where the model would have played differently and how likely it thought each option was.
 
 **The coach.** Tick **Coach** in your practice settings, and during your own games on the local server a panel only you can see
 shows the bot's read of each turn: the line its search suggests and what it expects from the other side. Practice only: like
@@ -209,7 +209,7 @@ cd openVGCengine
 
 # 1. Showdown at the version the engine ports (vendor/ - not part of this repo)
 git clone https://github.com/smogon/pokemon-showdown vendor/pokemon-showdown
-git -C vendor/pokemon-showdown checkout d5a4a8f1e89e9a996bf72665daf12dd851b48bda     # SHOWDOWN_PIN.md
+git -C vendor/pokemon-showdown checkout 71f3f3178ae50583272f9686a29c6c3a877f3e6f     # SHOWDOWN_PIN.md
 (cd vendor/pokemon-showdown && npm ci --omit=dev && node build)
 
 # 2. Python: PyTorch first, in the build for your GPU (the table below - here CUDA 13.0), then the rest
@@ -273,6 +273,7 @@ Only when you ask:
 | You save a bucket with pokepast.es links | pokepast.es |
 | "Check for updates" | api.github.com |
 | You open Showdown from the Buddy page | play.pokemonshowdown.com |
+| You press Watch on a game (Showdown's replay player and its pictures; the game isn't sent) | play.pokemonshowdown.com |
 | You pick a registered name there | Showdown's login server, as any Showdown client does |
 
 Nothing is sent about you or your teams; there is no telemetry.

@@ -1,0 +1,290 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,54116,51051,8327,33742",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "tatsugiristretchy",
+			"item": "metalcoat",
+			"ability": "commander",
+			"moves": [
+				"toxicthread",
+				"gastroacid",
+				"aurawheel",
+				"recycle"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 7,
+				"def": 10,
+				"spa": 27,
+				"spd": 24,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "dondozo",
+			"item": "damprock",
+			"ability": "commander",
+			"moves": [
+				"acidspray",
+				"thunderfang",
+				"poltergeist",
+				"shelter"
+			],
+			"nature": "bashful",
+			"evs": {
+				"hp": 32,
+				"atk": 3,
+				"def": 17,
+				"spa": 25,
+				"spd": 12,
+				"spe": 28
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "normalgem",
+			"ability": "moldbreaker",
+			"moves": [
+				"lowsweep",
+				"bulkup",
+				"dynamicpunch",
+				"darkestlariat"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 32,
+				"atk": 2,
+				"def": 1,
+				"spa": 9,
+				"spd": 8,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiridroopy",
+			"item": "yacheberry",
+			"ability": "commander",
+			"moves": [
+				"coaching",
+				"gastroacid",
+				"pound",
+				"cosmicpower"
+			],
+			"nature": "naughty",
+			"evs": {
+				"hp": 32,
+				"atk": 12,
+				"def": 21,
+				"spa": 15,
+				"spd": 22,
+				"spe": 27
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "tatsugiridroopy",
+			"item": "psychicseed",
+			"ability": "stormdrain",
+			"moves": [
+				"saltcure",
+				"covet",
+				"firstimpression",
+				"ficklebeam"
+			],
+			"nature": "lax",
+			"evs": {
+				"hp": 32,
+				"atk": 21,
+				"def": 3,
+				"spa": 12,
+				"spd": 18,
+				"spe": 9
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "passhoberry",
+			"ability": "commander",
+			"moves": [
+				"trickortreat",
+				"tailwind",
+				"thunder",
+				"lightscreen"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 7,
+				"def": 6,
+				"spa": 11,
+				"spd": 24,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "aspearberry",
+			"ability": "commander",
+			"moves": [
+				"rest",
+				"noretreat",
+				"stealthrock",
+				"chargebeam"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 32,
+				"atk": 18,
+				"def": 12,
+				"spa": 31,
+				"spd": 17,
+				"spe": 23
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiri",
+			"item": "hardstone",
+			"ability": "commander",
+			"moves": [
+				"iciclespear",
+				"shellsidearm",
+				"scaleshot",
+				"leafblade"
+			],
+			"nature": "jolly",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 29,
+				"spa": 6,
+				"spd": 5,
+				"spe": 7
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		}
+	],
+	"turns": [
+		{
+			"p1": "pass, move 1 1",
+			"p2": "move 1 1, move 2"
+		},
+		{
+			"p1": "pass, move 3 2",
+			"p2": "move 2 1, switch 4"
+		},
+		{
+			"p1": "pass, move 2 2",
+			"p2": "move 2 -2, move 4 -1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "pass, switch 4"
+		},
+		{
+			"p1": "pass, move 3 1",
+			"p2": "move 4 -2, move 4"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 3, pass"
+		},
+		{
+			"p1": "pass, move 4",
+			"p2": "move 2, pass"
+		},
+		{
+			"p1": "pass, move 1 -1",
+			"p2": "move 4 1, pass"
+		}
+	]
+}

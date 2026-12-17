@@ -1,12 +1,13 @@
 {
 	"_about": "Japanese names no source gives (Champions' text, Showdown's ja data, PokeAPI): each with where it comes from and whether the user reviewed it. tools/i18n/build_names.js applies these over every source.",
 	"species": {
+		"tatsugiricurlymega": {"name": "メガシャリタツ（そったすがた）", "source": "Champions' own forme name is メガシャリタツ for all three (ZKN_FORM_978_003-005); the shape in brackets tells them apart, as its メガニャオニクス（メスのすがた）", "reviewed": false},
+		"tatsugiridroopymega": {"name": "メガシャリタツ（たれたすがた）", "source": "Champions' own forme name is メガシャリタツ for all three (ZKN_FORM_978_003-005); the shape in brackets tells them apart, as its メガニャオニクス（メスのすがた）", "reviewed": false},
+		"tatsugiristretchymega": {"name": "メガシャリタツ（のびたすがた）", "source": "Champions' own forme name is メガシャリタツ for all three (ZKN_FORM_978_003-005); the shape in brackets tells them apart, as its メガニャオニクス（メスのすがた）", "reviewed": false},
 		"greninjabond": {"name": "ゲッコウガ（きずなへんげ）", "source": "the games show Battle Bond Greninja as plain ゲッコウガ; labelled by its ability's official name (きずなへんげ) to tell it apart", "reviewed": false},
 		"pichuspikyeared": {"name": "ギザみみピチュー", "source": "official name (HGSS event); PokeAPI has no Japanese form name for it", "reviewed": false}
 	},
 	"items": {
-		"heatranite": {"name": "ヒードランナイト", "source": "Reg M-D's new Mega Stone, not in any source yet (12-04); formed as every Mega Stone is: the species' Japanese name + ナイト", "reviewed": false},
-		"tatsugirinite": {"name": "シャリタツナイト", "source": "Reg M-D's new Mega Stone, not in any source yet (12-04); formed as every Mega Stone is: the species' Japanese name + ナイト", "reviewed": false},
 		"mail": {"name": "メール", "source": "the generic Mail placeholder; each mail item has its own name in the games", "reviewed": false}
 	},
 	"abilities": {

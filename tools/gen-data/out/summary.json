@@ -1,6 +1,6 @@
 {
-	"format": "gen9championsvgc2026regmc",
-	"formatName": "[Gen 9 Champions] VGC 2026 Reg M-C",
+	"format": "gen9championsvgc2026regmd",
+	"formatName": "[Gen 9 Champions] VGC 2026 Reg M-D",
 	"mod": "champions",
 	"gameType": "doubles",
 	"minSourceGen": 9,
@@ -14,9 +14,9 @@
 		"species": 422,
 		"megaForms": 88,
 		"moves": 521,
-		"abilities": 233,
+		"abilities": 235,
 		"items": 178,
 		"types": 19
 	},
-	"generatedAt": "2026-12-02T08:06:27.800Z"
+	"generatedAt": "2026-12-17T07:08:08.618Z"
 }

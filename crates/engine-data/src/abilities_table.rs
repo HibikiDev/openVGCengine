@@ -6,7 +6,7 @@
 
 pub type AbilityId = u16;
 
-pub const ABILITY_COUNT: usize = 318;
+pub const ABILITY_COUNT: usize = 319;
 
 
 pub mod ability_ids {
@@ -329,6 +329,7 @@ pub mod ability_ids {
     pub const WONDERGUARD: AbilityId = 316;
     pub const WONDERSKIN: AbilityId = 317;
     pub const ZENMODE: AbilityId = 318;
+    pub const SPECIALORDER: AbilityId = 319;
 }
 
 pub const ABILITY_NAMES: [&str; ABILITY_COUNT] = [
@@ -650,6 +651,7 @@ pub const ABILITY_NAMES: [&str; ABILITY_COUNT] = [
     "Wonder Guard",
     "Wonder Skin",
     "Zen Mode",
+    "Special Order",
 ];
 
 pub fn name(id: AbilityId) -> &'static str {
@@ -988,6 +990,7 @@ pub const ABILITY_FLAGS: [u8; ABILITY_COUNT] = [
     0b00111101,
     0b00000001,
     0b01111110,
+    0b00000000,
 ];
 
 

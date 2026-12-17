@@ -1,0 +1,290 @@
+{
+	"format": "gen9vgc2025regi",
+	"seed": "gen5,13453,64266,16842,11151",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "frogadier",
+			"item": "strawberrysweet",
+			"ability": "illusion",
+			"moves": [
+				"behemothblade",
+				"earthpower",
+				"shadowclaw",
+				"followme"
+			],
+			"nature": "lonely",
+			"evs": {
+				"hp": 160,
+				"atk": 8,
+				"def": 164,
+				"spa": 52,
+				"spd": 84,
+				"spe": 40
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 27,
+				"def": 31,
+				"spa": 31,
+				"spd": 18,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Ghost"
+		},
+		{
+			"name": "Mon1",
+			"species": "veluza",
+			"item": "lightball",
+			"ability": "illusion",
+			"moves": [
+				"gravapple",
+				"doubleteam",
+				"steelroller",
+				"charge"
+			],
+			"nature": "docile",
+			"evs": {
+				"hp": 108,
+				"atk": 236,
+				"def": 16,
+				"spa": 148,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 21,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Fighting"
+		},
+		{
+			"name": "Mon2",
+			"species": "joltik",
+			"item": "safariball",
+			"ability": "toxicboost",
+			"moves": [
+				"dynamaxcannon",
+				"pinmissile",
+				"grassyglide",
+				"echoedvoice"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 84,
+				"atk": 48,
+				"def": 204,
+				"spa": 172,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 26,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 27
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Normal"
+		},
+		{
+			"name": "Mon3",
+			"species": "dodrio",
+			"item": "aguavberry",
+			"ability": "toxicboost",
+			"moves": [
+				"petaldance",
+				"leafblade",
+				"glaciate",
+				"freezeshock"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 228,
+				"atk": 16,
+				"def": 108,
+				"spa": 156,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Dark"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "meowstic",
+			"item": "chestoberry",
+			"ability": "illusion",
+			"moves": [
+				"freezingglare",
+				"poltergeist",
+				"mimic",
+				"shadowclaw"
+			],
+			"nature": "timid",
+			"evs": {
+				"hp": 148,
+				"atk": 120,
+				"def": 64,
+				"spa": 152,
+				"spd": 24,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Ice"
+		},
+		{
+			"name": "Mon1",
+			"species": "vigoroth",
+			"item": "maliciousarmor",
+			"ability": "illusion",
+			"moves": [
+				"poisonjab",
+				"whirlpool",
+				"headbutt",
+				"wavecrash"
+			],
+			"nature": "modest",
+			"evs": {
+				"hp": 192,
+				"atk": 224,
+				"def": 92,
+				"spa": 0,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 10,
+				"spa": 31,
+				"spd": 18,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Electric"
+		},
+		{
+			"name": "Mon2",
+			"species": "gloom",
+			"item": "custapberry",
+			"ability": "illusion",
+			"moves": [
+				"gyroball",
+				"iciclecrash",
+				"mimic",
+				"knockoff"
+			],
+			"nature": "lonely",
+			"evs": {
+				"hp": 8,
+				"atk": 152,
+				"def": 200,
+				"spa": 148,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 3,
+				"def": 30,
+				"spa": 31,
+				"spd": 3,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Poison"
+		},
+		{
+			"name": "Mon3",
+			"species": "stonjourner",
+			"item": "softsand",
+			"ability": "neutralizinggas",
+			"moves": [
+				"aquaring",
+				"crabhammer",
+				"finalgambit",
+				"lightscreen"
+			],
+			"nature": "lonely",
+			"evs": {
+				"hp": 180,
+				"atk": 180,
+				"def": 148,
+				"spa": 0,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 1,
+				"def": 31,
+				"spa": 12,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Rock"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 3 2 terastallize, move 1 1",
+			"p2": "move 3 1, move 2 2"
+		},
+		{
+			"p1": "move 2 -2, move 3 1",
+			"p2": "move 1 1, move 2 2"
+		},
+		{
+			"p1": "switch 3, move 1 -1",
+			"p2": "switch 4, move 3 -1"
+		},
+		{
+			"p1": "move 3 1, move 3 -1",
+			"p2": "move 3 -2, move 3 2"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 3, switch 4"
+		},
+		{
+			"p1": "move 2 1, move 2",
+			"p2": "move 3 1, move 1 2"
+		}
+	]
+}

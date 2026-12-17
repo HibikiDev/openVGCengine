@@ -8,6 +8,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ def check(path: Path, show: int, counts: Counter) -> int:
     scenario = json.loads(path.read_text(encoding="utf8"))
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "obs.json"
-        run = subprocess.run([str(ROOT / "target/debug/diff.exe"), "obs", str(path), str(out)], capture_output=True, text=True, encoding="utf8")
+        run = subprocess.run([os.environ.get("DIFF_EXE") or str(ROOT / "target/debug/diff.exe"), "obs", str(path), str(out)], capture_output=True, text=True, encoding="utf8")
         if run.returncode != 0:
             counts["skipped: engine replay diverged"] += 1
             return 0
@@ -83,9 +84,13 @@ def main() -> None:
         clean += n == 0
         if n:
             print(f"{p.name}: {n} mismatches", flush=True)
-    print(f"\n{clean}/{len(paths)} scenarios exact")
+
+    skipped = counts["skipped: engine replay diverged"]
+    print(f"\n{clean - skipped}/{len(paths)} scenarios exact" + (f", {skipped} NOT COMPARED" if skipped else ""))
     for k, v in counts.most_common(20):
         print(f"  {v:6d}  {k}")
+    if skipped or clean < len(paths):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

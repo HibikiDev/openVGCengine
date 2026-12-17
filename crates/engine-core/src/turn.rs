@@ -531,9 +531,8 @@ fn swap_in(battle: &mut Battle, actor: Actor, bench_slot: u8, rng: &mut Rng) {
             | volatile_flags::INGRAIN
             | volatile_flags::CURSED
             | volatile_flags::NO_RETREAT
-            | volatile_flags::GASTRO_ACID
 
-            | if rules.abilities.flash_fire_baton_passed { volatile_flags::FLASHFIRE } else { 0 };
+            | volatile_flags::GASTRO_ACID;
         (
             (outgoing.boosts, outgoing.volatiles.conds),
             outgoing.volatiles.flags & bits,
@@ -1120,6 +1119,12 @@ fn commander_check_in(battle: &mut Battle, a: Actor, faint_view: Option<u32>, rn
         return;
     }
 
+    if battle.rules().ability_has_flag(m.ability, engine_data::abilities_table::ability_flags::NOTRANSFORM)
+        && m.flags.has(mon_flags::TRANSFORMED)
+    {
+        return;
+    }
+
     if all_actors().into_iter().any(|x| mon_at(battle, x).flags.has(mon_flags::SWITCH_IN_PENDING)) {
         return;
     }
@@ -1674,14 +1679,7 @@ fn run_mega_action(battle: &mut Battle, a: Actor) {
     let before = mon_at(battle, a).mega.active;
     try_mega_evolve(battle, a);
     if !before && mon_at(battle, a).mega.active {
-
-
-
-        if mon_at(battle, a).ability == engine_data::abilities_table::ability_ids::COMMANDER {
-            crate::abilities::on_start(battle, a);
-        } else {
-            crate::abilities::on_switch_in(battle, a);
-        }
+        crate::abilities::on_switch_in(battle, a);
 
         let mut rng = battle.rng;
         let order = after_event_handler_ties(battle, None, Some((a, false)), &mut rng);
@@ -2820,6 +2818,8 @@ fn parental_bond_applies(ability: engine_data::abilities_table::AbilityId, move_
         && !move_data.charge
         && !is_selfdestruct_always(move_id)
 
+        && !is_ohko_move(move_id)
+
         && !is_damaging_z(move_id)
 
         && !matches!(
@@ -3622,8 +3622,7 @@ fn set_ability(m: &mut Mon, ability: engine_data::abilities_table::AbilityId, ru
 
 
 
-
-    if m.ability == engine_data::abilities_table::ability_ids::FLASHFIRE && !(rules.abilities.flash_fire_stays_on_megas && m.mega.active) {
+    if m.ability == engine_data::abilities_table::ability_ids::FLASHFIRE && !rules.abilities.flash_fire_outlasts_ability {
         m.volatiles.clear(volatile_flags::FLASHFIRE);
     }
 
@@ -3944,6 +3943,13 @@ fn effective_move_target(battle: &Battle, actor: Actor, move_id: u16, move_data:
 
 
 
+fn targetable(battle: &Battle, a: Actor) -> bool {
+    let m = mon_at(battle, a);
+    !m.is_fainted() && !(m.flags.has(mon_flags::COMMANDING) && battle.rules().abilities.moves_pass_over_commanding)
+}
+
+
+
 
 
 fn resolve_targets(battle: &Battle, actor: Actor, move_data: &MoveData, move_id: u16, chosen: u8) -> [Option<Actor>; 3] {
@@ -3951,7 +3957,7 @@ fn resolve_targets(battle: &Battle, actor: Actor, move_data: &MoveData, move_id:
     if move_id == moves_table::move_ids::DRAGONDARTS && !follow_me_redirects(battle, actor, move_id) {
         if let [Some(first), None, None] = targets {
             let partner = Actor { side: first.side, slot: 1 - first.slot };
-            if partner != actor && !mon_at(battle, partner).is_fainted() {
+            if partner != actor && targetable(battle, partner) {
                 return [Some(first), Some(partner), None];
             }
         }
@@ -3979,6 +3985,9 @@ fn follow_me_redirects(battle: &Battle, actor: Actor, move_id: u16) -> bool {
 
 fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, move_id: u16, chosen: u8) -> [Option<Actor>; 3] {
     let is_alive = |a: Actor| !mon_at(battle, a).is_fainted();
+    let can_target = |a: Actor| targetable(battle, a);
+
+    let redirected = |a: Actor| [Some(a).filter(|&a| can_target(a) || is_future_hit(move_id)), None, None];
     let foe = |slot: u8| Actor { side: actor.other_side(), slot };
 
 
@@ -3993,10 +4002,18 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
 
 
     let own_target = (chosen >= 2).then(|| Actor { side: actor.side, slot: chosen - 2 });
+
+    if effective_target == MoveTarget::Normal && own_target.is_some() && tracks_target(battle, actor, move_id) {
+        if let Some(t) = mon_at(battle, actor).volatiles.conds.turns(crate::mon::condition_ids::SKYDROP_TRACK).and_then(|c| active_by_code(battle, c)) {
+            if can_target(t) && t.side == actor.side && t != actor {
+                return [Some(t), None, None];
+            }
+        }
+    }
     if let Some(own) = own_target {
         if matches!(move_id, moves_table::move_ids::ACUPRESSURE | moves_table::move_ids::MILKDRINK) {
 
-            return if is_alive(own) {
+            return if can_target(own) {
                 [Some(own), None, None]
             } else if battle.rules().ally_or_self_keeps_fainted_ally {
                 [None, None, None]
@@ -4016,7 +4033,6 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
 
 
 
-
         if own == actor && !spread && !mon_at(battle, actor).volatiles.has(volatile_flags::CHARGING) && move_id != moves_table::move_ids::CURSE && !is_future_hit(move_id) {
             return [None, None, None];
         }
@@ -4029,7 +4045,7 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
 
             if tracks_target(battle, actor, move_id) {
                 if let Some(t) = mon_at(battle, actor).volatiles.conds.turns(crate::mon::condition_ids::SKYDROP_TRACK).and_then(|c| active_by_code(battle, c)) {
-                    if is_alive(t) && t.side != actor.side {
+                    if can_target(t) && t.side != actor.side {
                         return [Some(t), None, None];
                     }
                 }
@@ -4084,7 +4100,7 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
                 .reduce(|best, cur| if cur.0 > best.0 { cur } else { best })
                 .map(|(_, a)| a);
             if let Some(spotlit) = spotlit.filter(|_| !ignores_redirect) {
-                return [Some(spotlit), None, None];
+                return redirected(spotlit);
             }
             let redirect = [foe(0), foe(1)]
                 .into_iter()
@@ -4094,7 +4110,7 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
                 .reduce(|best, cur| if cur.0 > best.0 { cur } else { best })
                 .map(|(_, a)| a);
             if let Some(redirect) = redirect.filter(|_| !ignores_redirect) {
-                return [Some(redirect), None, None];
+                return redirected(redirect);
             }
 
 
@@ -4139,15 +4155,15 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
                     })
                     .map(|(_, a)| a);
                 if let Some(redirect) = redirect {
-                    return [Some(redirect), None, None];
+                    return redirected(redirect);
                 }
             }
             if let Some(own) = own_target {
 
-                return [Some(own).filter(|&a| is_alive(a) || is_future_hit(move_id)), None, None];
+                return [Some(own).filter(|&a| can_target(a) || is_future_hit(move_id)), None, None];
             }
             let primary = foe(chosen);
-            let target = if is_alive(primary) {
+            let target = if can_target(primary) {
                 Some(primary)
             } else if matches!(move_id, moves_table::move_ids::COUNTER | moves_table::move_ids::MIRRORCOAT)
                 && counter_slot(mon_at(battle, actor), move_id) != Some(0)
@@ -4159,16 +4175,16 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
             } else {
                 let fallback = foe(1 - chosen);
 
-                if is_alive(fallback) { Some(fallback) } else if is_future_hit(move_id) { Some(foe(0)) } else { None }
+                if can_target(fallback) { Some(fallback) } else if is_future_hit(move_id) { Some(foe(0)) } else { None }
             };
             [target, None, None]
         }
         MoveTarget::AllAdjacentFoes => {
-            [Some(foe(0)), Some(foe(1)), None].map(|t| t.filter(|&a| is_alive(a)))
+            [Some(foe(0)), Some(foe(1)), None].map(|t| t.filter(|&a| can_target(a)))
         }
         MoveTarget::AllAdjacent => {
             let partner = Actor { side: actor.side, slot: 1 - actor.slot };
-            [Some(partner), Some(foe(0)), Some(foe(1))].map(|t| t.filter(|&a| is_alive(a)))
+            [Some(partner), Some(foe(0)), Some(foe(1))].map(|t| t.filter(|&a| can_target(a)))
         }
 
 
@@ -4176,7 +4192,7 @@ fn resolve_targets_base(battle: &Battle, actor: Actor, move_data: &MoveData, mov
 
         MoveTarget::AdjacentAlly => {
             let ally = Actor { side: actor.side, slot: 1 - actor.slot };
-            [if is_alive(ally) { Some(ally) } else { None }, None, None]
+            [if can_target(ally) { Some(ally) } else { None }, None, None]
         }
         MoveTarget::All | MoveTarget::AllySide | MoveTarget::FoeSide => unreachable!(
             "field-effect moves (target: All/AllySide) are intercepted in execute_action before \
@@ -6948,7 +6964,7 @@ fn bounce_back_inner(battle: &mut Battle, holder: Actor, user: Actor, move_id: u
 
 
         let foes = [0u8, 1].map(|slot| Actor { side: holder.other_side(), slot });
-        let mut passed = foes.map(|f| !mon_at(battle, f).is_fainted());
+        let mut passed = foes.map(|f| targetable(battle, f));
         let mut accuracy_true = false;
         for i in 0..2 {
             if passed[i] {
@@ -7395,7 +7411,7 @@ fn resolve_hit_after_checks(
         if let Some((n, d)) = flash_fire_attack_modifier(
             attacker.volatiles.has(volatile_flags::FLASHFIRE)
                 && (attacker.ability == engine_data::abilities_table::ability_ids::FLASHFIRE
-                    || (battle.rules().abilities.flash_fire_stays_on_megas && attacker.mega.active)),
+                    || battle.rules().abilities.flash_fire_outlasts_ability),
             move_type,
         ) {
             attack = damage::modify(attack as i64, n, d) as u32;
@@ -7611,7 +7627,7 @@ fn resolve_hit_after_checks(
                     engine_data::abilities_table::ability_ids::TOXICBOOST => matches!(attacker.status, Status::Poison | Status::Toxic) && move_data.category == Category::Physical,
                     _ => false,
                 }
-                .then_some((3, 2))),
+                .then_some(if attacker.ability == engine_data::abilities_table::ability_ids::TOXICBOOST { rules.abilities.toxic_boost_modifier } else { (3, 2) })),
             aura_power_modifier(battle, actor, target, move_type, move_data.category),
 
 
@@ -13147,6 +13163,9 @@ fn after_move_collects(battle: &Battle, actor: Actor, action: Action, move_id: O
         MoveTarget::AdjacentAlly => !mon_at(battle, Actor { side: actor.side, slot: 1 - actor.slot }).is_fainted(),
         MoveTarget::Normal => {
             let t = if target_slot < 2 { Actor { side: actor.other_side(), slot: target_slot } } else { Actor { side: actor.side, slot: target_slot - 2 } };
+
+            let passed_over = t.side != actor.side && !mon_at(battle, t).is_fainted() && !targetable(battle, t);
+            let t = if passed_over { Actor { side: t.side, slot: 1 - t.slot } } else { t };
             !mon_at(battle, t).is_fainted()
         }
         MoveTarget::AllAdjacent | MoveTarget::AllAdjacentFoes | MoveTarget::FoeSide => foe_standing,
@@ -13330,8 +13349,9 @@ fn bide_release(battle: &mut Battle, actor: Actor, source: u8, remaining: &[(Act
 }
 
 
+
 pub(crate) fn random_living_foe(battle: &Battle, actor: Actor, rng: &mut Rng) -> Option<u8> {
-    let foes: StackVec<u8, 16> = (0..2u8).filter(|&s| !mon_at(battle, Actor { side: actor.other_side(), slot: s }).is_fainted()).collect();
+    let foes: StackVec<u8, 16> = (0..2u8).filter(|&s| targetable(battle, Actor { side: actor.other_side(), slot: s })).collect();
     if foes.is_empty() {
         return None;
     }
@@ -13365,6 +13385,14 @@ fn encore_retarget(battle: &mut Battle, remaining: &[(Actor, Action, i8, i64)], 
         }
 
         roll_quick_claw(battle, a, encore_move, rng);
+
+        if encore_move == moves_table::move_ids::CURSE
+            && battle.rules().move_effects.curse_target == crate::rules::CurseTarget::User
+            && !mon_at(battle, a).types.contains(&Some(engine_data::type_chart::Type::Ghost))
+        {
+            mon_at_mut(battle, a).encore_target = Some(2 + a.slot);
+            continue;
+        }
 
         let data = battle.move_data(encore_move);
         if data.target == MoveTarget::Normal && (data.choice_target != engine_data::moves_table::ChoiceTarget::None || is_scripted(encore_move)) {
@@ -13423,7 +13451,7 @@ fn random_target(battle: &Battle, actor: Actor, move_id: u16, data: &MoveData, r
         MoveTarget::Self_ | MoveTarget::All | MoveTarget::AllySide => 2 + actor.slot,
         MoveTarget::AdjacentAlly => {
             let ally = Actor { side: actor.side, slot: 1 - actor.slot };
-            if !mon_at(battle, ally).is_fainted() {
+            if targetable(battle, ally) {
                 rng.random(1);
             }
             2 + ally.slot
@@ -13797,7 +13825,7 @@ fn execute_action_inner(
 
     let tracks = tracks_target_ability(mon_at(battle, actor).ability) && {
         let spot = Actor { side: actor.other_side(), slot: target_slot.min(1) };
-        target_slot >= 2 || (!mon_at(battle, spot).is_fainted() && mon_at(battle, spot).turns_active > 0)
+        target_slot >= 2 || (targetable(battle, spot) && mon_at(battle, spot).turns_active > 0)
     };
     let target_slot = if (move_slot == STRUGGLE_SLOT || rampage) && !tracks { random_living_foe(battle, actor, rng).unwrap_or(target_slot) } else { target_slot };
 
@@ -13808,7 +13836,7 @@ fn execute_action_inner(
         && !tracks
         && !mon_at(battle, actor).volatiles.has(volatile_flags::MUSTRECHARGE)
         && target_slot < 4
-        && mon_at(battle, darts_spot).is_fainted()
+        && !targetable(battle, darts_spot)
     {
         random_living_foe(battle, actor, rng).unwrap_or(target_slot)
     } else {
@@ -14310,9 +14338,13 @@ fn use_move_inner_body(
 
 
 
+
+
+    let partner = mon_at(battle, Actor { side: actor.side, slot: 1 - actor.slot });
+    let switched_into_aim = partner.last_move == moves_table::move_ids::ALLYSWITCH && partner.volatiles.has(volatile_flags::ACTED_THIS_TURN);
     let curse_retargets = move_id == moves_table::move_ids::CURSE
         && battle.rules().move_effects.curse_retargets_own_side
-        && target_slot == 2 + (1 - actor.slot)
+        && (target_slot == 2 + (1 - actor.slot) || (target_slot == 2 + actor.slot && switched_into_aim))
         && mon_at(battle, actor).types.contains(&Some(engine_data::type_chart::Type::Ghost));
     if curse_retargets {
         let _ = random_living_foe(battle, actor, rng);
@@ -14366,7 +14398,7 @@ fn use_move_inner_body(
 
 
 
-    let at_fainted_partner = target_slot == 2 + (1 - actor.slot) && mon_at(battle, Actor { side: actor.side, slot: 1 - actor.slot }).is_fainted();
+    let at_fainted_partner = target_slot == 2 + (1 - actor.slot) && !targetable(battle, Actor { side: actor.side, slot: 1 - actor.slot });
     if move_id == moves_table::move_ids::ECHOEDVOICE
         && (at_fainted_partner || resolve_targets(battle, actor, &move_data, move_id, target_slot).iter().any(|t| t.is_some()))
     {
@@ -14926,7 +14958,7 @@ fn use_move_inner_body(
 
 
 
-        let fainted_ally = (target_slot >= 2).then(|| Actor { side: actor.side, slot: target_slot - 2 }).filter(|&a| a != actor && mon_at(battle, a).is_fainted());
+        let fainted_ally = (target_slot >= 2).then(|| Actor { side: actor.side, slot: target_slot - 2 }).filter(|&a| a != actor && !targetable(battle, a));
         if let Some(t) = targets.iter().flatten().next().copied().or(fainted_ally) {
             let (u, d) = (mon_at(battle, actor), mon_at(battle, t));
             let wonder = d.flags.has(crate::mon::mon_flags::WONDER_ROOM);
@@ -15290,6 +15322,8 @@ fn use_move_inner_body(
 
     let mut total_damage_dealt: i64 = 0;
     let mut total_damage_no_sub: i64 = 0;
+
+    let mut subs_damaged: u8 = 0;
     let mut hits_landed: u8 = 0;
     let mut hits = NO_HITS;
     let alive_before: [bool; 3] = targets.map(|t| t.map_or(false, |t| !mon_at(battle, t).is_fainted()));
@@ -15561,6 +15595,7 @@ fn use_move_inner_body(
 
             total_damage_dealt += target_damage_dealt;
             total_damage_no_sub += target_damage_no_sub;
+            subs_damaged += (target_damage_dealt > target_damage_no_sub) as u8;
             hits_landed = hits_landed.max(target_hits_landed);
 
 
@@ -15786,10 +15821,17 @@ fn use_move_inner_body(
         }
 
 
-        if matches!(move_id, moves_table::move_ids::STEELBEAM | moves_table::move_ids::MINDBLOWN)
-            && total_damage_no_sub > 0
-            && !mon_at(battle, actor).is_fainted()
-        {
+
+
+        let payments = if matches!(move_id, moves_table::move_ids::STEELBEAM | moves_table::move_ids::MINDBLOWN) {
+            subs_damaged + (total_damage_no_sub > 0) as u8
+        } else {
+            0
+        };
+        for _ in 0..payments {
+            if mon_at(battle, actor).is_fainted() {
+                break;
+            }
             damage_event_ties(battle, actor, rng);
             if mon_at(battle, actor).ability != engine_data::abilities_table::ability_ids::MAGICGUARD {
                 let cost = ((mon_at(battle, actor).max_hp as u32 + 1) / 2).max(1) as u16;
@@ -15947,7 +15989,17 @@ fn use_move_inner_body(
 
 
 
-        if move_id == moves_table::move_ids::ORDERUP && mon_at(battle, actor).flags.has(mon_flags::COMMANDED) && foes_left_for_boost(battle, actor) {
+
+
+        let tatsugiri_there = || {
+            let p = mon_at(battle, Actor { side: actor.side, slot: 1 - actor.slot });
+            !p.is_fainted() && p.flags.has(mon_flags::COMMANDING)
+        };
+        if move_id == moves_table::move_ids::ORDERUP
+            && mon_at(battle, actor).flags.has(mon_flags::COMMANDED)
+            && (!battle.rules().abilities.order_up_needs_tatsugiri || tatsugiri_there())
+            && foes_left_for_boost(battle, actor)
+        {
             let f = mon_at(battle, actor).flags;
             let stat = if f.has(mon_flags::COMMANDED_DROOPY) { Stat::Def } else if f.has(mon_flags::COMMANDED_STRETCHY) { Stat::Spe } else { Stat::Atk };
             let mut deltas = [0i8; 7];
@@ -18720,8 +18772,9 @@ fn resolve_turn(battle: &mut Battle, actions: [JointAction; 2]) -> [Option<HitRe
                     } else {
                         target_slot
                     };
-                    let t = Actor { side: 1 - side, slot: loc.min(1) };
-                    if loc < 2 && !mon_at(battle, t).is_fainted() {
+
+                    let t = if loc < 2 { Actor { side: 1 - side, slot: loc } } else { Actor { side, slot: (loc - 2).min(1) } };
+                    if loc < 4 && t != a && !mon_at(battle, t).is_fainted() {
                         let code = mon_code(battle, t);
                         mon_at_mut(battle, a).volatiles.conds.set(crate::mon::condition_ids::SKYDROP_TRACK, code);
                     }
@@ -19461,6 +19514,14 @@ fn run_entries(battle: &mut Battle, mut entries: [crate::battle::QueueEntry; cra
                 continue;
             }
             let m = mon_at(battle, t);
+
+
+
+            if matches!(m.last_move, moves_table::move_ids::COUNTER | moves_table::move_ids::MIRRORCOAT | moves_table::move_ids::PURSUIT)
+                || has_priority_charge(m.last_move)
+            {
+                continue;
+            }
             let slot = m.moves.iter().position(|&id| id == m.last_move).expect("Instruct repeats a move from the mon's moveset");
             assert!(len < crate::battle::QUEUE_CAP, "the turn queue is full");
             for k in (i + 2..=len).rev() {
@@ -24850,6 +24911,102 @@ pub(crate) mod tests {
         assert!(crate::turn::is_trapped(&battle, Actor { side: 0, slot: 0 }));
         step(&mut battle, [[mv(0, 0), no_move()], [no_move(), no_move()]]);
         assert_eq!(battle.sides[0].mons[2].boosts[1], 3);
+    }
+
+    #[test]
+    fn champions_moves_pass_over_a_commanding_tatsugiri() {
+        let mon = || test_mon([Some(Type::Normal), None], [100; 5], [0; 4]);
+        let at = |side, slot| Actor { side, slot };
+        for (format, passes_over) in [(crate::rules::Format::ChampionsMC, true), (crate::rules::Format::Gen9Sv, false)] {
+            let mut battle = test_battle([mon(), mon()], [mon(), mon()], 1);
+            battle.format = format;
+            battle.sides[1].active_mon_mut(0).flags.set(mon_flags::COMMANDING);
+            let aim = |battle: &Battle, actor, id, chosen| resolve_targets(battle, actor, moves_table::get(id), id, chosen);
+            let single = aim(&battle, at(0, 0), move_ids::TACKLE, 0);
+            assert_eq!(single, [Some(at(1, passes_over as u8)), None, None], "a move at it goes for the other foe");
+            let spread = aim(&battle, at(0, 0), move_ids::ROCKSLIDE, 0).iter().flatten().count();
+            assert_eq!(spread, if passes_over { 1 } else { 2 }, "a spread move has one target: no spread damage");
+            let darts = aim(&battle, at(0, 0), move_ids::DRAGONDARTS, 1).iter().flatten().count();
+            assert_eq!(darts, if passes_over { 1 } else { 2 });
+            let partner = aim(&battle, at(1, 1), move_ids::TACKLE, 2)[0];
+            assert_eq!(partner.is_none(), passes_over, "its partner's move at it has no target");
+
+            let mut rng = crate::rng::Rng::new(3);
+            let picks: Vec<_> = (0..20).filter_map(|_| random_living_foe(&battle, at(0, 0), &mut rng)).collect();
+            assert_eq!(picks.contains(&0), !passes_over);
+        }
+    }
+
+    #[test]
+    fn champions_order_up_needs_its_tatsugiri_on_the_field() {
+        use engine_data::species_table::species_ids::DONDOZO;
+        for (format, tatsugiri_there, stage) in [
+            (crate::rules::Format::ChampionsMC, true, 1),
+            (crate::rules::Format::ChampionsMC, false, 0),
+            (crate::rules::Format::Gen9Sv, false, 1),
+        ] {
+            let mut dondozo = test_mon([Some(Type::Water), None], [100; 5], [move_ids::ORDERUP, 0, 0, 0]);
+            dondozo.species = DONDOZO;
+            dondozo.flags.set(mon_flags::COMMANDED | mon_flags::COMMANDED_STRETCHY);
+            let mut partner = test_mon([Some(Type::Dragon), None], [100; 5], [0; 4]);
+            partner.species = engine_data::species_table::species_ids::TATSUGIRISTRETCHY;
+            partner.ability = engine_data::abilities_table::ability_ids::COMMANDER;
+            partner.flags.set(mon_flags::COMMANDING);
+            if !tatsugiri_there {
+                partner.hp = 0;
+                partner.flags.set(mon_flags::FAINTED);
+            }
+            let foe = || test_mon([Some(Type::Normal), None], [100; 5], [0; 4]);
+            let mut battle = test_battle([dondozo, partner], [foe(), foe()], 1);
+            battle.format = format;
+            step(&mut battle, [[mv(0, 0), no_move()], [no_move(), no_move()]]);
+            assert_eq!(battle.sides[0].mons[0].boosts[4], stage, "{format:?}, Tatsugiri there: {tatsugiri_there}");
+        }
+    }
+
+    #[test]
+    fn toxic_boost_doubles_a_poisoned_holders_physical_move_in_champions() {
+        let damage = |format, status| {
+            let mut zangoose = test_mon([Some(Type::Fire), None], [100; 5], moves_with(move_ids::TACKLE));
+            zangoose.ability = engine_data::abilities_table::ability_ids::TOXICBOOST;
+            zangoose.status = status;
+            let foe = || test_mon([Some(Type::Water), None], [100; 5], [0; 4]);
+            let mut battle = test_battle([zangoose, foe()], [foe(), foe()], 1);
+            battle.format = format;
+            let before = battle.sides[1].mons[0].hp;
+            step(&mut battle, [[mv(0, 0), no_move()], [no_move(), no_move()]]);
+            (before - battle.sides[1].mons[0].hp) as f32
+        };
+        for (format, factor) in [(crate::rules::Format::ChampionsMC, 2.0), (crate::rules::Format::Gen9Sv, 1.5)] {
+            let ratio = damage(format, Status::Poison) / damage(format, Status::None);
+            assert!((ratio - factor).abs() < 0.12, "{format:?}: {ratio}");
+        }
+    }
+
+    #[test]
+    fn champions_flash_fire_boost_outlasts_the_ability() {
+        use engine_data::abilities_table::ability_ids;
+        for (format, stays) in [(crate::rules::Format::ChampionsMC, true), (crate::rules::Format::ChampionsMB, false), (crate::rules::Format::Gen9Sv, false)] {
+            let mut m = test_mon([Some(Type::Fire), None], [100; 5], [0; 4]);
+            m.ability = ability_ids::FLASHFIRE;
+            m.volatiles.set(volatile_flags::FLASHFIRE);
+            set_ability(&mut m, ability_ids::STURDY, crate::rules::Rules::of(format));
+            assert_eq!(m.volatiles.has(volatile_flags::FLASHFIRE), stays, "{format:?}");
+        }
+    }
+
+    #[test]
+    fn special_order_raises_special_attack_as_a_tatsugiri_mega_evolves() {
+        use engine_data::species_table::species_ids::{TATSUGIRI, TATSUGIRICURLYMEGA};
+        let mut tatsugiri = test_mon([Some(Type::Dragon), Some(Type::Water)], [100; 5], [move_ids::TACKLE, 0, 0, 0]);
+        tatsugiri.species = TATSUGIRI;
+        tatsugiri.item = engine_data::items_table::item_ids::TATSUGIRINITE;
+        let foe = || test_mon([Some(Type::Normal), None], [100; 5], [0; 4]);
+        let mut battle = test_battle([tatsugiri, foe()], [foe(), foe()], 1);
+        step(&mut battle, [[Action::Move { move_slot: 0, target_slot: 0, mega: true, z: false }, no_move()], [no_move(), no_move()]]);
+        let m = &battle.sides[0].mons[0];
+        assert_eq!((m.species, m.ability), (TATSUGIRICURLYMEGA, engine_data::abilities_table::ability_ids::SPECIALORDER));
+        assert_eq!(m.boosts[2], 1);
     }
 
     #[test]

@@ -1,0 +1,290 @@
+{
+	"format": "gen9championsvgc2026regmc",
+	"seed": "gen5,22474,37814,22040,9264",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "tatsugiri",
+			"item": "chopleberry",
+			"ability": "commander",
+			"moves": [
+				"storedpower",
+				"crosspoison",
+				"spitup",
+				"bind"
+			],
+			"nature": "rash",
+			"evs": {
+				"hp": 32,
+				"atk": 11,
+				"def": 26,
+				"spa": 6,
+				"spd": 12,
+				"spe": 30
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "dondozo",
+			"item": "miracleseed",
+			"ability": "commander",
+			"moves": [
+				"lavaplume",
+				"waterspout",
+				"aquaring",
+				"swallow"
+			],
+			"nature": "sassy",
+			"evs": {
+				"hp": 32,
+				"atk": 13,
+				"def": 15,
+				"spa": 12,
+				"spd": 14,
+				"spe": 1
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		},
+		{
+			"name": "Mon2",
+			"species": "tatsugiri",
+			"item": "heatrock",
+			"ability": "commander",
+			"moves": [
+				"shellsidearm",
+				"feint",
+				"copycat",
+				"peck"
+			],
+			"nature": "quiet",
+			"evs": {
+				"hp": 32,
+				"atk": 16,
+				"def": 4,
+				"spa": 14,
+				"spd": 31,
+				"spe": 16
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "dondozo",
+			"item": "chartiberry",
+			"ability": "noguard",
+			"moves": [
+				"defog",
+				"crushclaw",
+				"nuzzle",
+				"blazekick"
+			],
+			"nature": "naughty",
+			"evs": {
+				"hp": 32,
+				"atk": 15,
+				"def": 10,
+				"spa": 3,
+				"spd": 31,
+				"spe": 29
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "dondozo",
+			"item": "rindoberry",
+			"ability": "stormdrain",
+			"moves": [
+				"tailslap",
+				"tickle",
+				"noretreat",
+				"ragepowder"
+			],
+			"nature": "mild",
+			"evs": {
+				"hp": 32,
+				"atk": 29,
+				"def": 16,
+				"spa": 31,
+				"spd": 12,
+				"spe": 25
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiridroopy",
+			"item": "lumberry",
+			"ability": "commander",
+			"moves": [
+				"charge",
+				"cottonguard",
+				"lashout",
+				"irontail"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 25,
+				"def": 27,
+				"spa": 28,
+				"spd": 29,
+				"spe": 11
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "tatsugiri",
+			"item": "smoothrock",
+			"ability": "commander",
+			"moves": [
+				"doubleteam",
+				"stompingtantrum",
+				"ragingfury",
+				"dragonpulse"
+			],
+			"nature": "adamant",
+			"evs": {
+				"hp": 32,
+				"atk": 27,
+				"def": 14,
+				"spa": 23,
+				"spd": 24,
+				"spe": 32
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon3",
+			"species": "dondozo",
+			"item": "",
+			"ability": "stalwart",
+			"moves": [
+				"firepunch",
+				"glare",
+				"risingvoltage",
+				"confuseray"
+			],
+			"nature": "hardy",
+			"evs": {
+				"hp": 32,
+				"atk": 20,
+				"def": 9,
+				"spa": 6,
+				"spd": 30,
+				"spe": 26
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"turns": [
+		{
+			"p1": "pass, move 3",
+			"p2": "move 3, pass"
+		},
+		{
+			"p1": "pass, move 2",
+			"p2": "move 2 1, pass"
+		},
+		{
+			"p1": "pass, move 3",
+			"p2": "move 2 2, pass"
+		},
+		{
+			"p1": "pass, move 3",
+			"p2": "move 1 -2, pass"
+		},
+		{
+			"p1": "pass, move 3",
+			"p2": "move 1 1, pass"
+		},
+		{
+			"p1": "pass, move 3",
+			"p2": "move 2 2, pass"
+		},
+		{
+			"p1": "pass, move 2",
+			"p2": "move 2 1, pass"
+		},
+		{
+			"p1": "pass, move 4",
+			"p2": "move 2 1, pass"
+		}
+	]
+}

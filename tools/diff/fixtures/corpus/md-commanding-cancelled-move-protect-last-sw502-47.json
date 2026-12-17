@@ -269,10 +269,7 @@
 		{
 			"p1": "move 1 1, switch 3",
 			"p2": "move 2 1 mega, move 1"
-		},
-		{
-			"p1": "pass, move 2 1",
-			"p2": "pass, move 1"
 		}
-	]
+	],
+	"pin_note": "Cut from 5 steps to 4 at Showdown 71f3f3178a (2026-12-16): the Mega Tatsugiri's ability is Special Order there, not Commander, so the recorded pass of a commanding one is refused."
 }

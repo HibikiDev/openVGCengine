@@ -1,0 +1,310 @@
+{
+	"format": "gen7vgc2019",
+	"seed": "gen5,10695,15796,34321,61786",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "Xerneas",
+			"item": "Power Herb",
+			"ability": "Fairy Aura",
+			"moves": [
+				"Moonblast",
+				"Dazzling Gleam",
+				"Geomancy",
+				"Protect"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 44,
+				"atk": 0,
+				"def": 20,
+				"spa": 188,
+				"spd": 4,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "Tornadus",
+			"item": "Flyinium Z",
+			"ability": "Prankster",
+			"moves": [
+				"Hurricane",
+				"Icy Wind",
+				"Tailwind",
+				"Taunt"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M"
+		},
+		{
+			"name": "Mon2",
+			"species": "Groudon",
+			"item": "Red Orb",
+			"ability": "Drought",
+			"moves": [
+				"Eruption",
+				"Overheat",
+				"Earth Power",
+				"Protect"
+			],
+			"nature": "Modest",
+			"evs": {
+				"hp": 0,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 4,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon3",
+			"species": "Mawile",
+			"item": "Mawilite",
+			"ability": "Intimidate",
+			"moves": [
+				"Play Rough",
+				"Sucker Punch",
+				"Iron Head",
+				"Protect"
+			],
+			"nature": "Adamant",
+			"evs": {
+				"hp": 108,
+				"atk": 116,
+				"def": 12,
+				"spa": 0,
+				"spd": 100,
+				"spe": 172
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "Nihilego",
+			"item": "Focus Sash",
+			"ability": "Beast Boost",
+			"moves": [
+				"Power Gem",
+				"Acid Spray",
+				"Role Play",
+				"Protect"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon1",
+			"species": "Tapu Koko",
+			"item": "Assault Vest",
+			"ability": "Electric Surge",
+			"moves": [
+				"Wild Charge",
+				"Nature's Madness",
+				"Sky Drop",
+				"Electroweb"
+			],
+			"nature": "Jolly",
+			"evs": {
+				"hp": 220,
+				"atk": 4,
+				"def": 4,
+				"spa": 0,
+				"spd": 100,
+				"spe": 180
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon2",
+			"species": "Tapu Lele",
+			"item": "Choice Scarf",
+			"ability": "Psychic Surge",
+			"moves": [
+				"Moonblast",
+				"Psyshock",
+				"Shadow Ball",
+				"Magic Room"
+			],
+			"nature": "Modest",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		},
+		{
+			"name": "Mon3",
+			"species": "Kyogre",
+			"item": "Blue Orb",
+			"ability": "Drizzle",
+			"moves": [
+				"Water Spout",
+				"Ice Beam",
+				"Origin Pulse",
+				"Protect"
+			],
+			"nature": "Timid",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 1 -2, move 1 1",
+			"p2": "switch 3, move 1 -1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 4, pass"
+		},
+		{
+			"p1": "move 1 1, move 3",
+			"p2": "move 1, move 2 -1"
+		},
+		{
+			"p1": "switch 4, move 4 1",
+			"p2": "move 3, move 2 2"
+		},
+		{
+			"p1": "pass, switch 4",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 1 -2, move 2",
+			"p2": "move 3, move 3 1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 3, pass"
+		},
+		{
+			"p1": "move 3 -2 mega, move 1 -1",
+			"p2": "move 1 2, move 1"
+		},
+		{
+			"p1": "move 2 1, move 2",
+			"p2": "move 2 1, move 4"
+		},
+		{
+			"p1": "switch 3, pass",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 3 1, pass",
+			"p2": "move 3 2, move 3 -1"
+		},
+		{
+			"p1": "move 3 2, pass",
+			"p2": "pass, move 2 2"
+		}
+	],
+	"teams": [
+		"V19-28",
+		"V19-23"
+	]
+}

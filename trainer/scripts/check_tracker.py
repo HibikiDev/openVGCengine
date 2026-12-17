@@ -112,9 +112,13 @@ def main() -> None:
         n = check(p, args.show, counts, args.closed)
         clean += n == 0
         print(f"{p.name}: {'OK' if n == 0 else f'{n} mismatched elements'}", flush=True)
-    print(f"\n{clean}/{len(paths)} scenarios exact")
+
+    skipped = counts["skipped: engine replay diverged"]
+    print(f"\n{clean - skipped}/{len(paths)} scenarios exact" + (f", {skipped} NOT COMPARED" if skipped else ""))
     for k, v in counts.most_common(30):
         print(f"  {v:6d}  {k}")
+    if skipped or clean < len(paths):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1307,6 +1307,12 @@
 		]
 	},
 	{
+		"id": "specialorder",
+		"name": "Special Order",
+		"rating": 4,
+		"flags": []
+	},
+	{
 		"id": "speedboost",
 		"name": "Speed Boost",
 		"rating": 4.5,
@@ -1615,6 +1621,12 @@
 		"flags": [
 			"breakable"
 		]
+	},
+	{
+		"id": "watercompaction",
+		"name": "Water Compaction",
+		"rating": 1.5,
+		"flags": []
 	},
 	{
 		"id": "waterveil",

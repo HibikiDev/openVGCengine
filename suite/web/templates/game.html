@@ -9,6 +9,7 @@
     · {% if g.result %}<span class="chip {{ 'won' if g.won else 'lost' }}">{{ _('won') if g.won else _('lost') }}</span>{% endif %}
     · <a href="?raw=1">{{ _("raw log") }}</a>
     {% if g.bot_side and not g.example %} · {% if g.pov_human %}<a href="?">{{ _("see it from the bot's side") }}</a>{% else %}<a href="?pov=human">{{ _("see it from {player}'s side", player=g.players[g.human_side]) }}</a>{% endif %}{% endif %}</p>
+  <div style="margin: 6px 0"><a class="btn" style="margin-top:0" href="?watch=1{{ '&pov=human' if g.pov_human else '' }}{{ '&side=b' if side_b else '' }}">{{ _("Watch") }}</a></div>
   {% if g.bot_side and not g.example %}<form method="post" action="/analyze" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin: 6px 0">
     <input type="hidden" name="replay" value="room:{{ g.room }}"><input type="hidden" name="side" value="{{ g.human_side }}">
     <button class="btn" type="submit">{{ _("Open in the Replay Analyzer") }}</button>

@@ -1,0 +1,298 @@
+{
+	"format": "gen9vgc2023regd",
+	"seed": "gen5,24090,26722,23070,769",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "dondozo",
+			"item": "earthplate",
+			"ability": "commander",
+			"moves": [
+				"partingshot",
+				"wonderroom",
+				"pounce",
+				"branchpoke"
+			],
+			"nature": "naughty",
+			"evs": {
+				"hp": 12,
+				"atk": 200,
+				"def": 148,
+				"spa": 148,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Electric"
+		},
+		{
+			"name": "Mon1",
+			"species": "tatsugiristretchy",
+			"item": "sharpbeak",
+			"ability": "stormdrain",
+			"moves": [
+				"psyshock",
+				"transform",
+				"throatchop",
+				"dragonrush"
+			],
+			"nature": "quirky",
+			"evs": {
+				"hp": 84,
+				"atk": 152,
+				"def": 144,
+				"spa": 128,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 28,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 18,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Fire"
+		},
+		{
+			"name": "Mon2",
+			"species": "dondozo",
+			"item": "bottlecap",
+			"ability": "stormdrain",
+			"moves": [
+				"nastyplot",
+				"switcheroo",
+				"drumbeating",
+				"flatter"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 204,
+				"atk": 40,
+				"def": 252,
+				"spa": 12,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 12,
+				"spe": 8
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Fighting"
+		},
+		{
+			"name": "Mon3",
+			"species": "dondozo",
+			"item": "boosterenergy",
+			"ability": "commander",
+			"moves": [
+				"happyhour",
+				"teleport",
+				"silktrap",
+				"lowkick"
+			],
+			"nature": "hasty",
+			"evs": {
+				"hp": 92,
+				"atk": 248,
+				"def": 144,
+				"spa": 24,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 18,
+				"def": 31,
+				"spa": 31,
+				"spd": 24,
+				"spe": 7
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Psychic"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "dondozo",
+			"item": "dawnstone",
+			"ability": "commander",
+			"moves": [
+				"xscissor",
+				"flashcannon",
+				"wonderroom",
+				"chargebeam"
+			],
+			"nature": "timid",
+			"evs": {
+				"hp": 184,
+				"atk": 128,
+				"def": 80,
+				"spa": 116,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 11,
+				"def": 31,
+				"spa": 31,
+				"spd": 8,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Rock"
+		},
+		{
+			"name": "Mon1",
+			"species": "dondozo",
+			"item": "blunderpolicy",
+			"ability": "stormdrain",
+			"moves": [
+				"payday",
+				"whirlwind",
+				"scaryface",
+				"quickattack"
+			],
+			"nature": "brave",
+			"evs": {
+				"hp": 36,
+				"atk": 108,
+				"def": 172,
+				"spa": 192,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 14
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Dark"
+		},
+		{
+			"name": "Mon2",
+			"species": "tatsugiristretchy",
+			"item": "dawnstone",
+			"ability": "commander",
+			"moves": [
+				"acidspray",
+				"snowscape",
+				"headbutt",
+				"trailblaze"
+			],
+			"nature": "naive",
+			"evs": {
+				"hp": 124,
+				"atk": 60,
+				"def": 16,
+				"spa": 12,
+				"spd": 168,
+				"spe": 128
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 16,
+				"def": 13,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Ghost"
+		},
+		{
+			"name": "Mon3",
+			"species": "tatsugiridroopy",
+			"item": "bigroot",
+			"ability": "stormdrain",
+			"moves": [
+				"safeguard",
+				"bitterblade",
+				"leafblade",
+				"firepunch"
+			],
+			"nature": "serious",
+			"evs": {
+				"hp": 200,
+				"atk": 184,
+				"def": 124,
+				"spa": 0,
+				"spd": 0,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Flying"
+		}
+	],
+	"turns": [
+		{
+			"p1": "move 2, move 1 1",
+			"p2": "move 2 1, move 4 2"
+		},
+		{
+			"p1": "move 2, move 1 2",
+			"p2": "move 2 -2, move 4 1 terastallize"
+		},
+		{
+			"p1": "move 4 2, move 4 1 terastallize",
+			"p2": "move 1 1, move 1 2"
+		},
+		{
+			"p1": "move 4 1, switch 4",
+			"p2": "move 3, move 2 1"
+		},
+		{
+			"p1": "move 2 -2, move 4 -1",
+			"p2": "move 1 2, move 1 1"
+		},
+		{
+			"p1": "switch 3, pass",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 2 -2, move 4 2",
+			"p2": "move 4 1, move 4 2"
+		},
+		{
+			"p1": "move 2 2, move 3",
+			"p2": "move 1 -2, move 4 -1"
+		}
+	]
+}

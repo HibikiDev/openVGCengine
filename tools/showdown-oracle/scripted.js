@@ -109,7 +109,7 @@ function runScenario(scenarioPath, probeLegal, withLog) {
 
 
 
-	const { trace, stop } = startTrace();
+	const { trace, stop } = startTrace(battle);
 	try {
 
 		choose('p1', 'team 1234');

@@ -1,0 +1,318 @@
+{
+	"format": "gen9vgc2024regg",
+	"seed": "gen5,56224,39954,11144,826",
+	"team1": [
+		{
+			"name": "Mon0",
+			"species": "Ogerpon-Cornerstone",
+			"item": "Cornerstone Mask",
+			"ability": "Sturdy",
+			"moves": [
+				"Ivy Cudgel",
+				"Spiky Shield",
+				"Follow Me",
+				"Power Whip"
+			],
+			"nature": "Jolly",
+			"evs": {
+				"hp": 0,
+				"atk": 252,
+				"def": 4,
+				"spa": 0,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Rock"
+		},
+		{
+			"name": "Mon1",
+			"species": "Tatsugiri-Droopy",
+			"item": "Focus Sash",
+			"ability": "Commander",
+			"moves": [
+				"Draco Meteor",
+				"Protect",
+				"Helping Hand",
+				"Muddy Water"
+			],
+			"nature": "Modest",
+			"evs": {
+				"hp": 4,
+				"atk": 0,
+				"def": 0,
+				"spa": 252,
+				"spd": 0,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 0,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Stellar"
+		},
+		{
+			"name": "Mon2",
+			"species": "Weezing-Galar",
+			"item": "Covert Cloak",
+			"ability": "Neutralizing Gas",
+			"moves": [
+				"Dazzling Gleam",
+				"Toxic Spikes",
+				"Protect",
+				"Poison Gas"
+			],
+			"nature": "Bold",
+			"evs": {
+				"hp": 252,
+				"atk": 0,
+				"def": 4,
+				"spa": 4,
+				"spd": 236,
+				"spe": 12
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 0,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Water"
+		},
+		{
+			"name": "Mon3",
+			"species": "Roaring Moon",
+			"item": "Booster Energy",
+			"ability": "Protosynthesis",
+			"moves": [
+				"Acrobatics",
+				"Tailwind",
+				"Protect",
+				"Knock Off"
+			],
+			"nature": "Jolly",
+			"evs": {
+				"hp": 44,
+				"atk": 204,
+				"def": 4,
+				"spa": 0,
+				"spd": 4,
+				"spe": 252
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N",
+			"teraType": "Flying"
+		}
+	],
+	"team2": [
+		{
+			"name": "Mon0",
+			"species": "Klefki",
+			"item": "Light Clay",
+			"ability": "Prankster",
+			"moves": [
+				"Light Screen",
+				"Reflect",
+				"Thunder Wave",
+				"Dazzling Gleam"
+			],
+			"nature": "Calm",
+			"evs": {
+				"hp": 252,
+				"atk": 0,
+				"def": 92,
+				"spa": 0,
+				"spd": 164,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 0,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Ghost"
+		},
+		{
+			"name": "Mon1",
+			"species": "Ogerpon-Hearthflame",
+			"item": "Hearthflame Mask",
+			"ability": "Mold Breaker",
+			"moves": [
+				"Spiky Shield",
+				"Follow Me",
+				"Ivy Cudgel",
+				"Taunt"
+			],
+			"nature": "Impish",
+			"evs": {
+				"hp": 252,
+				"atk": 4,
+				"def": 244,
+				"spa": 0,
+				"spd": 4,
+				"spe": 4
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "F",
+			"teraType": "Fire"
+		},
+		{
+			"name": "Mon2",
+			"species": "Tornadus",
+			"item": "Rocky Helmet",
+			"ability": "Prankster",
+			"moves": [
+				"Tailwind",
+				"Protect",
+				"Scary Face",
+				"Bleakwind Storm"
+			],
+			"nature": "Bold",
+			"evs": {
+				"hp": 252,
+				"atk": 0,
+				"def": 252,
+				"spa": 0,
+				"spd": 4,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 0,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "M",
+			"teraType": "Dark"
+		},
+		{
+			"name": "Mon3",
+			"species": "Iron Hands",
+			"item": "Assault Vest",
+			"ability": "Quark Drive",
+			"moves": [
+				"Drain Punch",
+				"Wild Charge",
+				"Heavy Slam",
+				"Fake Out"
+			],
+			"nature": "Adamant",
+			"evs": {
+				"hp": 252,
+				"atk": 244,
+				"def": 0,
+				"spa": 0,
+				"spd": 12,
+				"spe": 0
+			},
+			"ivs": {
+				"hp": 31,
+				"atk": 31,
+				"def": 31,
+				"spa": 31,
+				"spd": 31,
+				"spe": 31
+			},
+			"level": 50,
+			"gender": "N",
+			"teraType": "Grass"
+		}
+	],
+	"turns": [
+		{
+			"p1": "switch 3, move 3 -1",
+			"p2": "move 1, move 2"
+		},
+		{
+			"p1": "move 1, move 2 terastallize",
+			"p2": "move 3 1, move 2"
+		},
+		{
+			"p1": "move 4, move 3 -1",
+			"p2": "move 2, move 4 2 terastallize"
+		},
+		{
+			"p1": "switch 4, move 1 -1",
+			"p2": "move 4, move 4 -1"
+		},
+		{
+			"p1": "move 1 -2, move 1 1",
+			"p2": "switch 4, move 1"
+		},
+		{
+			"p1": "pass, switch 4",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 1 -2, move 2",
+			"p2": "switch 4, move 3 -1"
+		},
+		{
+			"p1": "pass, pass",
+			"p2": "switch 4, pass"
+		},
+		{
+			"p1": "move 4 1, move 1",
+			"p2": "move 3 -2, move 4 -1"
+		},
+		{
+			"p1": "move 4 -2, switch 3",
+			"p2": "move 1 2, move 3 -1"
+		},
+		{
+			"p1": "pass, switch 3",
+			"p2": "pass, pass"
+		},
+		{
+			"p1": "move 1 1, move 4",
+			"p2": "move 3 1, move 4 -1"
+		}
+	],
+	"teams": [
+		"SVG-517",
+		"SVG-784"
+	]
+}
