@@ -98,7 +98,12 @@ def probs_fn(agent):
         return None
     from vgc_trainer.bring_value import value_probs
     net, temp = agent.value_bring
-    return lambda x: value_probs(net.all_options(x), temp)
+
+    def probs(x):
+        uniq, inv = torch.unique(x, dim=0, return_inverse=True)
+        return value_probs(net.all_options(uniq, chunk=64), temp)[inv]
+
+    return probs
 
 
 @torch.inference_mode()

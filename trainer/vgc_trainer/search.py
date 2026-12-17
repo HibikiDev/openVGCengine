@@ -229,6 +229,75 @@ def auto_chunk(dev: torch.device) -> int:
     return _CHUNKS[key]
 
 
+_FIT = {"on": False, "at": 0.0}
+MIN_CAP = 3.2
+MARGIN = 0.5
+
+
+def memory_cap(total: float, free: float, own: float) -> float:
+
+
+    return min(total, max(MIN_CAP, free + own - MARGIN))
+
+
+def cap_chunk(cap: float) -> int:
+
+
+    return 4096 if cap >= 5.0 else 2048 if cap >= 3.5 else 1024
+
+
+_NVML: dict = {}
+
+
+def card_memory(dev: torch.device) -> tuple[float, float]:
+
+
+
+    import ctypes
+    import sys
+    try:
+        if "lib" not in _NVML:
+            lib = ctypes.WinDLL("nvml.dll") if sys.platform == "win32" else ctypes.CDLL("libnvidia-ml.so.1")
+            h = ctypes.c_void_p()
+            uuid = f"GPU-{torch.cuda.get_device_properties(dev).uuid}".encode()
+            if lib.nvmlInit_v2() or lib.nvmlDeviceGetHandleByUUID(uuid, ctypes.byref(h)):
+                raise OSError("no NVML handle")
+            _NVML.update(lib=lib, handle=h)
+        mem = (ctypes.c_ulonglong * 3)()
+        if _NVML["handle"] is None or _NVML["lib"].nvmlDeviceGetMemoryInfo(_NVML["handle"], ctypes.byref(mem)):
+            raise OSError("no NVML reading")
+        return mem[1] / 2**30, mem[0] / 2**30
+    except (OSError, AttributeError):
+        _NVML.update(lib=None, handle=None)
+        free, total = torch.cuda.mem_get_info(dev)
+        return free / 2**30, total / 2**30
+
+
+def fit_memory(dev: torch.device, start: bool = False) -> float | None:
+
+
+
+
+
+    import os
+    import time
+    if dev.type != "cuda" or not (start or _FIT["on"]) or os.environ.get("VGC_GPU_GB"):
+        return None
+    if not start and time.monotonic() - _FIT["at"] < 5.0:
+        return None
+    _FIT.update(on=True, at=time.monotonic())
+    free, total = card_memory(dev)
+    own = torch.cuda.memory_reserved(dev) / 2**30
+    cap = memory_cap(total, free, own)
+    if own > cap:
+        torch.cuda.empty_cache()
+    torch.cuda.set_per_process_memory_fraction(min(1.0, cap / total), dev.index if dev.index is not None else torch.cuda.current_device())
+    if start:
+        _CHUNKS.pop(str(dev), None)
+        _CHUNKS[str(dev)] = min(auto_chunk(dev), cap_chunk(cap))
+    return cap
+
+
 def shrink_chunks() -> bool:
 
 
@@ -501,13 +570,21 @@ class OneStepSearch:
 
         foe, m = 1 - side, self.m
         d = self.top_draws if self.reply_mode == "top" else m
-        inputs, bits, mega, min_sw = self._rows(foe, idx, d)
-        with amp(self.dev):
-            s = self.reply_policy.act(inputs, bits, mega, min_sw, self.gen, self.reply_policy_temp, repeat=d)
-        acts = s["actions"].detach().cpu().numpy().reshape(len(idx), d, 2, 2)
+
+
+
+        fit_memory(self.dev)
+        parts, step = [], max(1, self.chunk // 8)
+        for a in range(0, len(idx), step):
+            part = idx[a : a + step]
+            inputs, bits, mega, min_sw = self._rows(foe, part, d)
+            with amp(self.dev):
+                s = self.reply_policy.act(inputs, bits, mega, min_sw, self.gen, self.reply_policy_temp, repeat=d)
+            parts.append((s["actions"].detach().cpu().numpy().reshape(len(part), d, 2, 2),
+                          s["logp"].detach().float().cpu().numpy().reshape(len(part), d)))
+        acts, logp = (np.concatenate(x) for x in zip(*parts))
         if self.reply_mode != "top":
             return acts, np.full((len(idx), m), 1.0 / m)
-        logp = s["logp"].detach().float().cpu().numpy().reshape(len(idx), d)
         keep = m - 1 if self.greedy_column else m
         share = keep / m
         out = np.zeros((len(idx), m, 2, 2), np.int32)

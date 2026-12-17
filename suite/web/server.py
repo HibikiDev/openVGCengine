@@ -394,10 +394,12 @@ class Jobs:
             try:
                 from vgc_trainer import gpu_lock
                 import torch
-                from vgc_trainer.search import _CHUNKS, shrink_chunks
+                from vgc_trainer.search import _CHUNKS, fit_memory, shrink_chunks
                 from vgc_trainer.amp import free_memory
                 for attempt in range(3):
                     try:
+                        if attempt == 0:
+                            job["gpu_cap_gb"] = fit_memory(torch.device(self.device), start=True)
                         with gpu_lock.section():
                             job["result"] = getattr(self, f"_run_{job['tool']}")(job["params"])
                         if _CHUNKS:
