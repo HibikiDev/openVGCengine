@@ -304,6 +304,14 @@ function setMon(battle, side, p, m) {
 	}
 	if (m.status && p.status !== m.status) {
 		p.setStatus(m.status, null, null, true);
+		if (p.status !== m.status) {
+
+
+			const cond = battle.dex.conditions.get(m.status);
+			p.status = cond.id;
+			p.statusState = battle.initEffectState({id: cond.id, target: p});
+			battle.singleEvent('Start', cond, p.statusState, p, p, null);
+		}
 		if (m.status === 'tox' && p.statusState) p.statusState.stage = m.toxStage;
 	}
 	if (!p.isActive) return;

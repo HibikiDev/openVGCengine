@@ -7,8 +7,8 @@ The models openVGCengine ships. The weights aren't in the repo: they're in each 
 | File | What it does | Trained on |
 |---|---|---|
 | `ckpt_<update>.pt` | **The policy.** Picks the four to bring, the leads, and every turn's moves and switches, and estimates who is winning. About 20.6M parameters, plus a 0.8M preview network and a 4.1M network that rates every four a team can bring against the other team. | Self-play only: reinforcement learning (PPO) on the engine, against a league of its own earlier versions and fixed opponents, over about 490 million games. No human games. |
-| `reply_policy.pt` | **The reply model.** Predicts what a human would click, so the search plans against people. An earlier, smaller policy (5.6M parameters), fine-tuned. | About 2.2 million decisions from public Showdown replays of Reg M formats. |
-| `preview_head.pt` | **The preview model.** Predicts which four a human opponent brings. | Team previews from the same public replays. |
+| `reply_policy.pt` | **The reply model.** Predicts what a human would click, so the search plans against people. The policy's own network (20.7M parameters), fine-tuned. | About 1 million decisions from public Showdown replays, half Reg M-D and half Reg M-C. |
+| `preview_head.pt` | **The preview model.** Predicts which four a human opponent brings. | About 255,000 team previews from the same public replays, on top of the earlier model from Reg M-B and Reg M-C. |
 
 ## Formats
 
@@ -25,7 +25,7 @@ Practice and study: testing teams, reviewing games, and playing against it on yo
 - **Reg M-D is new.** The model has trained on it only since the regulation came out, on teams from the first days of Showdown's ladder, and it is still improving there. Spreads a team sheet doesn't show are guessed from Reg M-C's ladder, and for the Pokémon new in Reg M-D from Scarlet / Violet usage, until Smogon publishes Reg M-D statistics.
 - **Mega Heatran, Mega Tatsugiri and Toxic Boost.** Until 0.3.4 the app played these with the wrong abilities or the wrong boost, and the model learned them that way. The model since 0.3.6 has trained on the corrected rules for about 40 million games. That is far less than it has played with everything else, so it may still judge them less well.
 - **It has blind spots.** It learned by playing itself, so it can underrate lines that it rarely sees. Treat a surprising verdict as a question to look into.
-- **The reply model was fit on Reg M games.** It's also used in older formats' open-sheet search. In a test on Reg I, a model fit on that format's games predicted people better but didn't play better.
+- **The reply model was fit on Reg M-D and Reg M-C games.** It's also used in older formats' open-sheet search. In a test on Reg I, a model fit on that format's games predicted people better but didn't play better.
 - **Closed team sheets rest on a guess.** There the search plays against the likeliest sets given what has been revealed, and a real opponent's set can differ.
 - **Replays without team sheets are approximate.** The Analyzer fills in the sets, and says so on the page.
 

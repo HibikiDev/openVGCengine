@@ -35,7 +35,7 @@ SEARCHES = 8
 TIERS = {"fast": 0, "standard": SEARCHES, "deep": SEARCHES}
 
 
-REVIEW_VERSION = 8
+REVIEW_VERSION = 9
 CACHE = __import__("pathlib").Path(__file__).resolve().parents[3] / "trainer/runs/review_cache"
 
 

@@ -573,8 +573,9 @@ class OneStepSearch:
 
 
 
+
         fit_memory(self.dev)
-        parts, step = [], max(1, self.chunk // 8)
+        parts, step = [], max(1, self.chunk // 16)
         for a in range(0, len(idx), step):
             part = idx[a : a + step]
             inputs, bits, mega, min_sw = self._rows(foe, part, d)

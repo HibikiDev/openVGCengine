@@ -11014,8 +11014,8 @@
 			"suite/web/templates/result_preview.html:23"
 		]
 	},
-	"The human preview model learned from Reg M-C / M-B ladder players: its \"hum.\" picks here are a guess from another metagame.": {
-		"ja": "人間の{t:bring}モデルはReg M-C / M-BのShowdownラダーのプレイヤーから学習しています。ここでの「人間」の{t:bring}は別の環境からの推測です。",
+	"The human preview model learned from Reg M-D and Reg M-C ladder players: its \"hum.\" picks here are a guess from another metagame.": {
+		"ja": "人間の{t:bring}モデルはReg M-DとReg M-CのShowdownラダーのプレイヤーから学習しています。ここでの「人間」の{t:bring}は別の環境からの推測です。",
 		"reviewed": true,
 		"where": [
 			"suite/web/templates/result_preview.html:24"
