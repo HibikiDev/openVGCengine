@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Training Buddy") }} · openVGCengine{% endblock %}
 {% block main %}
-{% set me = d.profiles[0] if d.profiles else none %}
+{% set me = d.me %}
 <div class="card">
   <h1>{{ _("Training Buddy") }}</h1>
   <p>{{ _("Practise against the bot on the local Showdown server, then review the turns where it would have played differently.") }}</p>
@@ -137,10 +137,14 @@
 {% block scripts %}<script>
 
 
+
 (function () {
-  let first = null, due = false;
+  let first = null, due = false, hold = false;
+  const post = (f) => f && f.method === "post";
+  for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => { if (post(e.target.form)) hold = true; });
+  document.addEventListener("submit", (e) => { if (!e.defaultPrevented) hold = true; });
   const busy = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
-  const reload = () => { if (!busy() && document.visibilityState === "visible") location.reload(); else due = true; };
+  const reload = () => { if (!hold && !busy() && document.visibilityState === "visible") location.reload(); else due = true; };
   async function check() {
     try {
       const r = await fetch("/buddy/latest", {cache: "no-store"});

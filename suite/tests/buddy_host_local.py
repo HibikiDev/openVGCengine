@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
@@ -29,27 +30,27 @@ BOT, ME = "BuddyBot", "BuddyTester"
 FMT = "gen9championsvgc2026regmcbuddy"
 
 
-async def main() -> None:
+async def main(port: int) -> None:
     ckpt = str(newest_checkpoint())
     logs = ROOT / "trainer/runs/buddy_host_test"
     logs.mkdir(parents=True, exist_ok=True)
     for f in ("profiles.json", "results.jsonl", "notes.jsonl"):
         (logs / f).unlink(missing_ok=True)
     host = subprocess.Popen([sys.executable, "-u", str(ROOT / "trainer/scripts/buddy_host.py"), "--checkpoint", ckpt, "--team", "BR-111",
-                             "--username", BOT, "--buddy-profiles", str(logs / "profiles.json"), "--buddy-notes", str(logs / "notes.jsonl"),
+                             "--port", str(port), "--username", BOT, "--buddy-profiles", str(logs / "profiles.json"), "--buddy-notes", str(logs / "notes.jsonl"),
                              "--search", "off", "--logs", str(logs), "--results", str(logs / "results.jsonl"), "--join-rooms", ""],
                             env=dict(os.environ), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out, checks = "", {}
     try:
         await asyncio.sleep(15)
-        me = BuddyClient(8000, ME, Agent(ckpt, "cpu"), lookup_team("BA-427"), fmt=FMT)
+        me = BuddyClient(port, ME, Agent(ckpt, "cpu"), lookup_team("BA-427"), fmt=FMT)
         await me.connect()
         from vgc_suite.buddy import Buddy
         page = Buddy(logs / "profiles.json")
-        replies = {cmd: page.handle(ME, cmd) for cmd in (".team FR-12", ".sheets off", ".status")}
+        replies = {cmd: page.handle(ME, cmd) for cmd in (".team mc FR-12", ".sheets off", ".status")}
         for cmd, r in replies.items():
             print(f"  {cmd!r:16} -> {r}")
-        checks["commands"] = bool(replies[".team FR-12"] and "FR-12" in replies[".team FR-12"] and replies[".status"]
+        checks["commands"] = bool(replies[".team mc FR-12"] and "FR-12" in replies[".team mc FR-12"] and replies[".status"]
                                   and "FR-12" in replies[".status"])
         battle = await me.challenge(BOT)
         result = await asyncio.wait_for(battle.done, 600)
@@ -88,4 +89,6 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8000)
+    asyncio.run(main(ap.parse_args().port))

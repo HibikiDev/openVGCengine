@@ -168,6 +168,9 @@ async def main(args) -> None:
                 result = await asyncio.wait_for(battle.done, args.timeout)
             except asyncio.TimeoutError:
                 result = None
+
+
+            active.discard(battle.room)
             record = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "room": battle.room, "checkpoint": args.checkpoint,
                       "team": team_id(battle.team), "ladder": False, "buddy": True, "ots": battle.ots, "series": battle.series,
                       "game": battle.series_game, "opponent": None, "winner": None, "turns": None, "errors": None,
@@ -251,7 +254,9 @@ async def main(args) -> None:
             if Path(args.drain_file).exists() or len(active) >= args.max_battles or \
                     (client.allow and to_id(challenger) not in client.allow and line is None):
                 await client.send(f"|/reject {challenger}")
-                print(f"rejected a challenge from {challenger} ({fmt})", flush=True)
+                why = ("stopping after its running games" if Path(args.drain_file).exists() else
+                       f"{len(active)} games running, the most it plays at once" if len(active) >= args.max_battles else "not on its list of names")
+                print(f"rejected a challenge from {challenger} ({fmt}): {why}", flush=True)
                 continue
             if line is not None:
                 client.team = line["team"]

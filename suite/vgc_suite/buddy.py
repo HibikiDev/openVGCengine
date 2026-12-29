@@ -253,8 +253,14 @@ class Buddy:
         spec = default_spec(fmt)
         return f"the {spec[7:]} bucket" if label == "my rotation" and spec else label
 
+    def used(self, user: str) -> None:
+
+
+        self.profiles[to_id(user)] = self.profiles.pop(to_id(user))
+
     def game_started(self, user: str) -> None:
         self.profile(user).games += 1
+        self.used(user)
         self.save()
 
     def handle(self, user: str, text: str, lang: str = "en") -> str | None:
@@ -708,6 +714,8 @@ def save_settings(root: Path, user: str, team: str, rotation: bool, sheets: bool
         return [t("Enter the name you use on the local Showdown server.")]
     b = Buddy(root / PRACTICE["profiles"])
     msgs = []
+    b.profile(user)
+    b.used(user)
     if rotation:
         msgs.append(b.handle(user, ".team default", language()))
     elif team.strip():
@@ -774,6 +782,7 @@ def page_data(root: Path, who: str = "") -> dict:
         profiles.append({"user": u, "team": b.label_for(u), "pasted": (p.team_spec or "").startswith("text:"), "sheets": p.sheets, "coach": p.coach,
                          "games": p.games, "six": six, "lead": p.lead, "back": p.back, "drill_rows": drill_rows,
                          "others": [(FORMAT_NAMES.get(f, f), ft["label"]) for f, ft in sorted(p.format_teams.items())]})
+    last = next(reversed(b.profiles), None)
     notes = {r["room"]: r["notes"] for r in _jsonl(root / P["notes"], 500)}
     try:
         cmd = " ".join(f'"{c}"' if " " in c else c for c in practice_command(root))
@@ -798,5 +807,6 @@ def page_data(root: Path, who: str = "") -> dict:
     return {"sessions": buddy_sessions.listing(root), "session_bots": buddy_sessions.BOTS, "session_users": users,
             "who": who, "players": buddy_sessions.players(root),
             "server_up": _server_up(), "running": pid is not None, "pid": pid, "tail": tail, "profiles": profiles,
+            "me": next((p for p in profiles if p["user"] == last), None),
             "games": games, "bot": P["username"], "command": cmd, "rotation": _rotation(), "default_bucket": bool(default_spec()),
             "formats": [(r, FORMATS[r].short) for r in reversed(REGULATIONS)] + [(f, SHOWDOWN_NAMES.get(f, f)) for f in [*YEAR_FORMATS.values(), *SV_REGS.values()]]}

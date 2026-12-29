@@ -3214,7 +3214,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "buddy":
             from urllib.parse import parse_qs as qs
             q = qs(urlparse(self.path).query)
-            return self._buddy_page(q.get("msg", [])[:1], who=q.get("who", [""])[0])
+            return self._buddy_page(q.get("msg", [])[:8], who=q.get("who", [""])[0])
         if path == "topcut":
             return self._page("topcut.html", active="topcut", history=self.jobs.history("topcut"))
         if path == "tournament":
@@ -3714,7 +3714,12 @@ class Handler(BaseHTTPRequestHandler):
                 msgs = [buddy.start_practice(ROOT) if action == "start" else buddy.stop_practice(ROOT)]
         else:
             return self._send("not found", "text/plain", 404)
-        return self._buddy_page(msgs)
+
+
+        from urllib.parse import urlencode
+        self.send_response(303)
+        self.send_header("Location", "/buddy?" + urlencode({"msg": msgs}, doseq=True))
+        self.end_headers()
 
     def do_POST(self) -> None:
         if self._foreign(True):
